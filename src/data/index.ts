@@ -12,3 +12,5 @@ export * from "./elections";
 export * from "./layers";
 export * from "./insights";
 export * from "./datasets";
+
+export * from "./infrabel";
