@@ -49,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "unemployment" | "rail" | "elections";
+export type LayerId = "municipalities" | "population" | "income" | "unemployment" | "rail" | "elections";
 
 export interface MapLayer {
   id: LayerId;
