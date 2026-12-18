@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -67,7 +67,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-census-labour-2021", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-census-labour-2021", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
@@ -75,6 +75,7 @@ describe("Belgium Insight data modules", () => {
     expect(getLayerRows("employmentRate")).toHaveLength(565);
     expect(getLayerRows("censusUnemploymentRate")).toHaveLength(565);
     expect(getLayerRows("rail")).toHaveLength(565);
+    expect(getLayerRows("transitStops")).toHaveLength(565);
     expect(getLayerRows("elections")).toHaveLength(565);
     expect(getLayerRows("electionsEuropean")).toHaveLength(565);
     expect(getLayerRows("electionsRegional")).toHaveLength(565);
@@ -84,6 +85,9 @@ describe("Belgium Insight data modules", () => {
     expect(getElectionLists(2019).length).toBeGreaterThan(0);
     for (const municipality of municipalities) {
       expect(getRailStationCount(municipality.id)).toBeGreaterThanOrEqual(0);
+      const transitCounts = getTransitStopCounts(municipality.id);
+      expect(getTransitStopCount(municipality.id)).toBe(transitCounts.total);
+      expect(transitCounts.total).toBe(transitCounts.delijn + transitCounts.stibmivb + transitCounts.tec);
       const census = getCensusLabourMarket(municipality.id);
       expect(census).toBeDefined();
       expect(census?.age20to64.employmentRate).toBeGreaterThanOrEqual(0);
@@ -154,14 +158,14 @@ describe("Belgium Insight data modules", () => {
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
     expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge"]);
     expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["employmentRate", "censusUnemploymentRate", "unemployment"]);
-    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail"]);
+    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
     const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
   it("covers all five sources in the catalogue", () => {
-    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections"]));
+    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility"]));
   });
 
   it("filters municipalities by region and by province", () => {
