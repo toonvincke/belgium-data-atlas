@@ -2,6 +2,7 @@ import { getElectionLists, getElectionListsByType, getElectionResult, getElectio
 import { formatValue, getIndicator, getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getRailStationCount } from "./infrabel";
+import { getTransitStopCount } from "./transit";
 import type { LayerGroup, LayerId, LayerRow, MapLayer } from "./types";
 
 const LAYERS: MapLayer[] = [
@@ -62,6 +63,13 @@ const LAYERS: MapLayer[] = [
     proposedSource: "infrabel",
   },
   {
+    id: "transitStops",
+    label: "OV-haltes",
+    kind: "overlay",
+    description: "Stoplocaties van De Lijn, MIVB/STIB en TEC. Alleen haltes en stations; geen dienstregelingen of reistijden.",
+    proposedSource: "mobility",
+  },
+  {
     id: "elections",
     label: "Kamerverkiezingen",
     kind: "fill",
@@ -98,7 +106,7 @@ const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
   { id: "demography", label: "Demografie", layers: ["medianAge"] },
   { id: "welfare", label: "Welvaart", layers: ["income"] },
   { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
-  { id: "mobility", label: "Mobiliteit", layers: ["rail"] },
+  { id: "mobility", label: "Mobiliteit", layers: ["rail", "transitStops"] },
   { id: "politics", label: "Politiek", layers: ["elections", "electionsEuropean", "electionsRegional"] },
 ];
 
@@ -151,6 +159,8 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Werkloosheidsgraad (15-64)";
     case "rail":
       return "Operationele punten";
+    case "transitStops":
+      return "OV-haltes";
     case "elections":
     case "electionsEuropean":
     case "electionsRegional":
@@ -181,6 +191,10 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       }
       case "rail": {
         const count = getRailStationCount(mId);
+        return { municipality, value: String(count), sortValue: count };
+      }
+      case "transitStops": {
+        const count = getTransitStopCount(mId);
         return { municipality, value: String(count), sortValue: count };
       }
       case "elections": {
