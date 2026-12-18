@@ -71,7 +71,7 @@ jobs:
           retention-days: 7
 
   inspect-age-structure:
-    if: \${{ github.event_name == 'workflow_dispatch' || contains(join(github.event.head_commit.modified, ','), 'scripts/ingest_statbel_age_structure.py') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(join(github.event.head_commit.modified, ','), 'scripts/ingest_statbel_age_structure.py') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
