@@ -5,13 +5,13 @@ import type { ElectionList, ElectionResult } from "./types";
 
 /** Fictional lists: the prototype deliberately avoids real parties and real results. */
 const LISTS: ElectionList[] = [
-  { id: "A", label: "List A" },
-  { id: "B", label: "List B" },
-  { id: "C", label: "List C" },
-  { id: "D", label: "List D" },
+  { id: "A", label: "Lijst A" },
+  { id: "B", label: "Lijst B" },
+  { id: "C", label: "Lijst C" },
+  { id: "D", label: "Lijst D" },
 ];
 
-export const ELECTION_LABEL = "Sample election (fictional lists)";
+export const ELECTION_LABEL = "Voorbeeldverkiezing (fictieve lijsten)";
 
 const RESULTS = new Map<string, ElectionResult>();
 for (const m of getMunicipalities()) {

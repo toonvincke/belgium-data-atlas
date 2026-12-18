@@ -1,40 +1,40 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, List, Search } from "lucide-react";
 import { useState } from "react";
 
 import { Chip } from "@/components/common/Chip";
 import { SectionLabel } from "@/components/common/Panel";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { getLayers, getMunicipalities, type LayerId, type Region } from "@/data";
+import { filterMunicipalities, getLayers, getMunicipalities, getProvinces, getRegions, type LayerId, type Region } from "@/data";
 import { cn } from "@/lib/utils";
-
-const REGIONS: Region[] = ["Flanders", "Wallonia", "Brussels"];
 
 export function LayerPanel({
   layers,
   onToggleLayer,
   selectedId,
   onSelect,
+  region,
+  province,
+  onFilter,
 }: {
   layers: ReadonlySet<LayerId>;
   onToggleLayer: (id: LayerId) => void;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
+  region: Region | undefined;
+  province: string | undefined;
+  onFilter: (next: { region: Region | undefined; province: string | undefined }) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState<Region | undefined>();
-
-  const q = query.trim().toLowerCase();
-  const results = getMunicipalities()
-    .filter((m) => (!region || m.region === region) && (!q || `${m.name} ${m.province}`.toLowerCase().includes(q)))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const results = filterMunicipalities({ region, province, query });
 
   return (
     <div className="flex flex-col gap-5 p-3.5 lg:h-full">
       <section aria-labelledby="layers-heading">
         <SectionLabel className="mb-2">
-          <span id="layers-heading">Map layers</span>
+          <span id="layers-heading">Kaartlagen</span>
         </SectionLabel>
         <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
           {getLayers().map((layer) => {
@@ -54,8 +54,8 @@ export function LayerPanel({
                 <Link
                   to="/layers/$layerId"
                   params={{ layerId: layer.id }}
-                  aria-label={`Open full list for ${layer.label}`}
-                  title="Open full list"
+                  aria-label={`Volledige lijst openen voor ${layer.label}`}
+                  title="Volledige lijst openen"
                   className="flex size-9 shrink-0 items-center justify-center text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   <ChevronRight className="size-4" aria-hidden />
@@ -68,7 +68,7 @@ export function LayerPanel({
 
       <section aria-labelledby="find-heading" className="flex min-h-0 flex-col lg:flex-1">
         <SectionLabel className="mb-2">
-          <span id="find-heading">Find a municipality</span>
+          <span id="find-heading">Steden en gemeenten</span>
         </SectionLabel>
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-subtle" aria-hidden />
@@ -76,26 +76,39 @@ export function LayerPanel({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name or province"
-            aria-label="Search municipalities"
+            placeholder="Zoek op naam of provincie"
+            aria-label="Steden en gemeenten zoeken"
             className="h-8 bg-card pl-8 text-[0.8125rem]"
           />
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <Chip active={!region} onClick={() => setRegion(undefined)}>
-            All
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Gewest">
+          <Chip active={!region} onClick={() => onFilter({ region: undefined, province: undefined })}>
+            Alles
           </Chip>
-          {REGIONS.map((r) => (
-            <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? undefined : r)}>
+          {getRegions().map((r) => (
+            <Chip key={r} active={region === r} onClick={() => onFilter({ region: region === r ? undefined : r, province: undefined })}>
               {r}
             </Chip>
           ))}
         </div>
+        <Select value={province ?? "all"} onValueChange={(v) => onFilter({ region, province: v === "all" ? undefined : v })}>
+          <SelectTrigger aria-label="Provincie" className="mt-2 h-8 bg-card text-[0.8125rem]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Alle provincies</SelectItem>
+            {getProvinces(region).map((p) => (
+              <SelectItem key={p} value={p}>
+                {p}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <ul
           className="mt-2 max-h-64 min-h-0 overflow-y-auto rounded-md border border-border bg-card lg:max-h-none lg:flex-1"
-          aria-label="Municipalities"
+          aria-label="Steden en gemeenten"
         >
-          {results.length === 0 && <li className="px-3 py-3 text-xs text-subtle">No municipality matches.</li>}
+          {results.length === 0 && <li className="px-3 py-3 text-xs text-subtle">Geen gemeente gevonden.</li>}
           {results.map((m) => {
             const active = m.id === selectedId;
             return (
@@ -116,7 +129,18 @@ export function LayerPanel({
             );
           })}
         </ul>
-        <p className="mt-2 text-xs text-subtle" aria-live="polite">{`${results.length} of ${getMunicipalities().length} municipalities`}</p>
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <p className="truncate text-xs text-subtle" aria-live="polite">{`${results.length} van ${getMunicipalities().length}`}</p>
+          <Link
+            to="/layers/$layerId"
+            params={{ layerId: "municipalities" }}
+            search={{ region, prov: province }}
+            className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <List className="size-3.5" aria-hidden />
+            Volledige lijst
+          </Link>
+        </div>
       </section>
     </div>
   );

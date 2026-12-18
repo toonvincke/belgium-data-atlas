@@ -4,7 +4,7 @@ import { DEMO_NOTICE, getSource, type SourceId } from "@/data";
 import { cn } from "@/lib/utils";
 
 /** Amber marker that keeps every sample value visibly labelled as illustrative. */
-export function DemoBadge({ label = "Demo data", className }: { label?: string; className?: string }) {
+export function DemoBadge({ label = "Voorbeelddata", className }: { label?: string; className?: string }) {
   return (
     <span
       title={DEMO_NOTICE}
@@ -23,7 +23,7 @@ export function DemoBadge({ label = "Demo data", className }: { label?: string; 
 export function SourceTag({ source, className }: { source: SourceId; className?: string }) {
   return (
     <span className={cn("tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle", className)}>
-      Proposed source · <span className="text-muted-foreground">{getSource(source).name}</span>
+      Voorgestelde bron · <span className="text-muted-foreground">{getSource(source).name}</span>
     </span>
   );
 }

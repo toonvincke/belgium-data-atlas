@@ -6,7 +6,7 @@
  * and the UI keeps working.
  */
 
-export type Region = "Flanders" | "Wallonia" | "Brussels";
+export type Region = "Vlaanderen" | "Wallonië" | "Brussel";
 
 export interface Municipality {
   /** NIS code of the municipality. */

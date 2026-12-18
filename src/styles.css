@@ -131,6 +131,9 @@
   --subtle: oklch(0.66 0.008 285);
   --map-land: oklch(0.275 0.006 285);
   --map-line: oklch(0.165 0.004 285);
+  --map-edge: oklch(0.105 0.004 285);
+  --map-shadow: oklch(0.04 0 0);
+  --map-backdrop: radial-gradient(ellipse 75% 70% at 50% 42%, oklch(0.25 0.006 285), oklch(0.165 0.004 285) 78%);
   --scale-pop: oklch(0.78 0.16 287);
   --scale-rate: oklch(0.76 0.18 50);
 }

@@ -9,10 +9,10 @@ Usage:  python3 scripts/build-boundaries.py <downloaded.geojson>   (needs `bunx 
 """
 import json, subprocess, sys, tempfile, os
 
-PROVINCES = {"10000": "Antwerp", "20001": "Flemish Brabant", "20002": "Walloon Brabant", "30000": "West Flanders",
-             "40000": "East Flanders", "50000": "Hainaut", "60000": "Liège", "70000": "Limburg",
-             "80000": "Luxembourg", "90000": "Namur"}
-REGIONS = {"02000": "Flanders", "03000": "Wallonia", "04000": "Brussels"}
+PROVINCES = {"10000": "Antwerpen", "20001": "Vlaams-Brabant", "20002": "Waals-Brabant", "30000": "West-Vlaanderen",
+             "40000": "Oost-Vlaanderen", "50000": "Henegouwen", "60000": "Luik", "70000": "Limburg",
+             "80000": "Luxemburg", "90000": "Namen"}
+REGIONS = {"02000": "Vlaanderen", "03000": "Wallonië", "04000": "Brussel"}
 
 data = json.load(open(sys.argv[1]))
 meta = []
@@ -26,7 +26,7 @@ for f in data["features"]:
         label = name(lang.split("-")[0].lower())
     nis = p["mun_code"][0]
     meta.append({"id": nis, "name": label,
-                 "province": PROVINCES.get((p.get("prov_code") or [None])[0], "Brussels-Capital Region"),
+                 "province": PROVINCES.get((p.get("prov_code") or [None])[0], "Brussels Hoofdstedelijk Gewest"),
                  "region": REGIONS[p["reg_code"][0]],
                  "lon": round(p["geo_point_2d"]["lon"], 4), "lat": round(p["geo_point_2d"]["lat"], 4)})
     f["properties"] = {"id": nis}

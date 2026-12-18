@@ -24,15 +24,15 @@ export const Route = createFileRoute("/intelligence")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Intelligence · Belgium Insight" },
+      { title: "Inzichten · Belgium Insight" },
       {
         name: "description",
-        content: "Discovery cards for possible relationships in Belgian public data. Correlation does not prove causation. Illustrative demo data.",
+        content: "Mogelijke verbanden in Belgische openbare data. Een correlatie bewijst geen oorzakelijk verband. Illustratieve voorbeelddata.",
       },
-      { property: "og:title", content: "Intelligence · Belgium Insight" },
+      { property: "og:title", content: "Inzichten · Belgium Insight" },
       {
         property: "og:description",
-        content: "Possible relationships worth a closer look. Correlation does not prove causation. Illustrative demo data.",
+        content: "Mogelijke verbanden die een nadere blik verdienen. Een correlatie bewijst geen oorzakelijk verband. Illustratieve voorbeelddata.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -69,12 +69,12 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
   const y = getMetricInfo(insight.y);
   const xs = stats.points.map((p) => p.x);
   const [xMin, xMax] = [Math.min(...xs), Math.max(...xs)];
-  const compact = (v: number) => new Intl.NumberFormat("en-GB", { notation: "compact" }).format(v);
+  const compact = (v: number) => new Intl.NumberFormat("nl-BE", { notation: "compact" }).format(v);
 
   return (
     <Panel
       title={insight.title}
-      aside={<DemoBadge label="Computed on demo data" />}
+      aside={<DemoBadge label="Berekend op voorbeelddata" />}
       bodyClassName="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
       <div className="min-w-0">
@@ -133,33 +133,33 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
           </ScatterChart>
         </ChartFrame>
         <p className="mt-1 text-xs text-subtle">
-          {`Vertical axis: ${y.label} (${y.unit}). Each dot is one municipality; the dashed line is a simple linear fit.`}
+          {`Verticale as: ${y.label} (${y.unit}). Elk punt is één gemeente; de stippellijn is een eenvoudige rechte door de punten.`}
         </p>
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-md border border-border bg-background p-3">
-          <SectionLabel>Pattern in the demo data</SectionLabel>
+          <SectionLabel>Patroon in de voorbeelddata</SectionLabel>
           <p className="mt-1.5 text-[0.9375rem] font-medium">{describeStrength(stats.r)}</p>
           <p className="mt-0.5 tabular-nums text-xs tabular-nums text-muted-foreground">
-            {`r = ${stats.r.toFixed(2)} · n = ${stats.points.length} municipalities`}
+            {`r = ${formatValue({ decimals: 2 }, stats.r)} · n = ${stats.points.length} gemeenten`}
           </p>
         </div>
 
         <div className="rounded-md border border-demo/30 bg-demo/5 p-3">
           <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-demo">
             <TriangleAlert className="size-4" aria-hidden />
-            Correlation does not prove causation
+            Een correlatie bewijst geen oorzakelijk verband
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            Two things moving together can share a hidden cause, influence each other in either direction, or line up by
-            chance. With {stats.points.length} generated demo points, this pattern is a prompt for a question, not
-            a finding.
+            Twee dingen die samen bewegen kunnen een verborgen gemeenschappelijke oorzaak hebben, elkaar in beide
+            richtingen beïnvloeden of toevallig samenvallen. Met {stats.points.length} gegenereerde voorbeeldpunten is
+            dit patroon een aanleiding voor een vraag, geen bevinding.
           </p>
         </div>
 
         <div>
-          <SectionLabel className="mb-1.5">Ways to read it</SectionLabel>
+          <SectionLabel className="mb-1.5">Hoe je dit kunt lezen</SectionLabel>
           <ul className="flex flex-col gap-1.5 text-[0.8125rem] text-muted-foreground">
             {insight.readings.map((r) => (
               <li key={r} className="border-l border-input pl-2.5">
@@ -170,7 +170,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
         </div>
 
         <div>
-          <SectionLabel className="mb-1.5">What else could explain it</SectionLabel>
+          <SectionLabel className="mb-1.5">Wat het nog kan verklaren</SectionLabel>
           <ul className="flex flex-wrap gap-1.5">
             {insight.confounders.map((c) => (
               <li key={c} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
@@ -198,13 +198,13 @@ function IntelligencePage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Possible relationships</h1>
+          <h1 className="text-lg font-bold tracking-tight">Mogelijke verbanden</h1>
           <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
-            Pairs of indicators that might be worth a closer look. Each card is a question to investigate, never a
-            conclusion: correlation does not prove causation.
+            Paren van indicatoren die een nadere blik kunnen verdienen. Elke kaart is een vraag om te onderzoeken, nooit
+            een conclusie: een correlatie bewijst geen oorzakelijk verband.
           </p>
         </div>
-        <DemoBadge label="Patterns computed on demo data" />
+        <DemoBadge label="Patronen berekend op voorbeelddata" />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -234,8 +234,8 @@ function IntelligencePage() {
               <span className="mt-3 flex items-end justify-between gap-3">
                 <MiniScatter stats={stats} />
                 <span className="text-right">
-                  <span className="block tabular-nums text-sm tabular-nums">{`r = ${stats.r.toFixed(2)}`}</span>
-                  <span className="block text-[0.6875rem] text-subtle">demo data</span>
+                  <span className="block tabular-nums text-sm tabular-nums">{`r = ${formatValue({ decimals: 2 }, stats.r)}`}</span>
+                  <span className="block text-[0.6875rem] text-subtle">voorbeelddata</span>
                 </span>
               </span>
             </Route.Link>

@@ -7,14 +7,16 @@ A **frontend-only prototype** of a Belgian public-data exploration tool.
 > statistic, municipality boundaries and names are real but the values shown on them are not,
 > the rail links are schematic, and the election lists are fictional.
 
+The interface is in Dutch.
+
 ## What is in it
 
 | Section | What it does |
 | --- | --- |
-| **Explore** | Schematic map of Belgium with switchable layers (municipalities, population, unemployment, rail stations, election results), municipality search and a detail panel. |
-| **Statistics** | Compare up to four municipalities for one indicator and period. |
-| **Intelligence** | Discovery cards for possible relationships between indicators. Correlation does not prove causation. |
-| **Database** | Searchable catalogue of proposed sources (Statbel, Infrabel, official election results), all pending ingestion and validation. |
+| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable layers, colour by theme, filters by region and province, a full-list screen and a collapsible detail panel. |
+| **Statistieken** (Statistics) | Compare up to four municipalities for one indicator and period. |
+| **Inzichten** (Intelligence) | Discovery cards for possible relationships between indicators. Correlation does not prove causation. |
+| **Databank** (Database) | Searchable catalogue of proposed sources (Statbel, Infrabel, official election results), all pending ingestion and validation. |
 
 ## What is deliberately not in it
 

@@ -27,15 +27,15 @@ export const Route = createFileRoute("/database")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Database · Belgium Insight" },
+      { title: "Databank · Belgium Insight" },
       {
         name: "description",
-        content: "Catalogue of proposed public data sources for Belgium Insight: Statbel, Infrabel and official election results, pending ingestion and validation.",
+        content: "Catalogus van voorgestelde openbare databronnen voor Belgium Insight: Statbel, Infrabel en officiële verkiezingsuitslagen, nog niet ingeladen of gevalideerd.",
       },
-      { property: "og:title", content: "Database · Belgium Insight" },
+      { property: "og:title", content: "Databank · Belgium Insight" },
       {
         property: "og:description",
-        content: "Proposed public data sources pending ingestion and validation: Statbel, Infrabel and official election results.",
+        content: "Voorgestelde openbare databronnen, nog niet ingeladen of gevalideerd: Statbel, Infrabel en officiële verkiezingsuitslagen.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +53,7 @@ function StatusBadge({ className }: { className?: string }) {
       )}
     >
       <span className="size-1.5 rounded-full bg-demo" aria-hidden />
-      Proposed
+      Voorgesteld
     </span>
   );
 }
@@ -61,12 +61,12 @@ function StatusBadge({ className }: { className?: string }) {
 function DatasetDetail({ dataset }: { dataset: Dataset }) {
   const source = getSource(dataset.source);
   const facts = [
-    ["Publisher", source.publisher],
-    ["Portal", source.portal],
-    ["Theme", dataset.theme],
-    ["Granularity", dataset.granularity],
-    ["Expected format", dataset.expectedFormat],
-    ["Expected update", dataset.expectedCadence],
+    ["Uitgever", source.publisher],
+    ["Portaal", source.portal],
+    ["Thema", dataset.theme],
+    ["Niveau", dataset.granularity],
+    ["Verwacht formaat", dataset.expectedFormat],
+    ["Verwachte update", dataset.expectedCadence],
   ] as const;
   return (
     <div className="flex flex-col gap-4">
@@ -78,7 +78,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
 
       <dl className="divide-y divide-border rounded-md border border-border text-[0.8125rem]">
         {facts.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2 px-3 py-1.5">
+          <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2 px-3 py-1.5">
             <dt className="text-subtle">{k}</dt>
             <dd className="min-w-0 break-words">{v}</dd>
           </div>
@@ -86,7 +86,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
       </dl>
 
       <div>
-        <SectionLabel className="mb-2">Ingestion status</SectionLabel>
+        <SectionLabel className="mb-2">Status van het inladen</SectionLabel>
         <ol className="flex flex-col gap-1.5">
           {PIPELINE_STEPS.map((step, i) => {
             const done = i < PIPELINE_DONE;
@@ -102,7 +102,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
                   {done && <Check className="size-3" strokeWidth={3} />}
                 </span>
                 {step}
-                {!done && <span className="ml-auto tabular-nums text-[0.625rem] uppercase tracking-wider">Pending</span>}
+                {!done && <span className="ml-auto tabular-nums text-[0.625rem] uppercase tracking-wider">Nog te doen</span>}
               </li>
             );
           })}
@@ -110,7 +110,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
       </div>
 
       <div>
-        <SectionLabel className="mb-2">Intended use in the app</SectionLabel>
+        <SectionLabel className="mb-2">Bedoeld gebruik in de app</SectionLabel>
         <ul className="flex flex-wrap gap-1.5">
           {dataset.feeds.map((f) => (
             <li key={f} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
@@ -121,8 +121,8 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
       </div>
 
       <p className="rounded-md border border-border bg-background p-3 text-xs leading-relaxed text-subtle">
-        This record describes a source we propose to use. Nothing has been downloaded or checked yet, so the details
-        above are expectations to confirm with the publisher, including licence terms.
+        Deze fiche beschrijft een bron die we voorstellen te gebruiken. Er is nog niets gedownload of nagekeken, dus de
+        gegevens hierboven zijn verwachtingen die we bij de uitgever moeten bevestigen, ook de licentievoorwaarden.
       </p>
     </div>
   );
@@ -161,10 +161,10 @@ function DatabasePage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Dataset catalogue</h1>
+          <h1 className="text-lg font-bold tracking-tight">Catalogus van datasets</h1>
           <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
-            Public sources we propose to build on. Every record is pending ingestion and validation; none of them
-            feeds the app yet.
+            Openbare bronnen waarop we willen voortbouwen. Elke fiche is nog niet ingeladen of gevalideerd; geen enkele
+            voedt de app al.
           </p>
         </div>
         <span className="rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 tabular-nums text-[0.625rem] uppercase tracking-wider text-demo">
@@ -179,14 +179,14 @@ function DatabasePage() {
             type="search"
             value={search.q ?? ""}
             onChange={(e) => update({ q: e.target.value })}
-            placeholder="Search datasets, themes, sources"
-            aria-label="Search datasets"
+            placeholder="Zoek op dataset, thema of bron"
+            aria-label="Datasets zoeken"
             className="h-8 bg-card pl-8 text-[0.8125rem]"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Chip active={!sourceFilter} onClick={() => update({ source: "" })}>
-            All sources
+            Alle bronnen
           </Chip>
           {sources.map((s) => (
             <Chip key={s.id} active={sourceFilter === s.id} onClick={() => update({ source: sourceFilter === s.id ? "" : s.id })}>
@@ -196,7 +196,7 @@ function DatabasePage() {
           ))}
         </div>
         <span className="ml-auto tabular-nums text-xs text-subtle" aria-live="polite">
-          {`${rows.length} of ${getDatasets().length} records`}
+          {`${rows.length} van ${getDatasets().length} fiches`}
         </span>
       </div>
 
@@ -206,9 +206,9 @@ function DatabasePage() {
             <thead>
               <tr className="border-b border-border text-left">
                 <th className="label-caps px-3.5 py-2 font-normal">Dataset</th>
-                <th className="label-caps px-3 py-2 font-normal">Source</th>
-                <th className="label-caps px-3 py-2 font-normal">Theme</th>
-                <th className="label-caps px-3 py-2 font-normal">Granularity</th>
+                <th className="label-caps px-3 py-2 font-normal">Bron</th>
+                <th className="label-caps px-3 py-2 font-normal">Thema</th>
+                <th className="label-caps px-3 py-2 font-normal">Niveau</th>
                 <th className="label-caps px-3 py-2 font-normal">Status</th>
               </tr>
             </thead>
@@ -216,7 +216,7 @@ function DatabasePage() {
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-3.5 py-10 text-center text-muted-foreground">
-                    No proposed dataset matches. Try a different search or source.
+                    Geen voorgestelde dataset gevonden. Probeer een andere zoekterm of bron.
                   </td>
                 </tr>
               )}
@@ -260,12 +260,12 @@ function DatabasePage() {
           </table>
         </Panel>
 
-        <Panel className="lg:sticky lg:top-5" title="Record" bodyClassName="p-4">
+        <Panel className="lg:sticky lg:top-5" title="Fiche" bodyClassName="p-4">
           {selected ? (
             <DatasetDetail dataset={selected} />
           ) : (
             <p className="py-8 text-center text-[0.8125rem] text-muted-foreground">
-              Select a dataset to see where it would come from and how it would be used.
+              Kies een dataset om te zien waar die vandaan zou komen en hoe die gebruikt zou worden.
             </p>
           )}
         </Panel>

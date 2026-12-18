@@ -38,15 +38,15 @@ export const Route = createFileRoute("/statistics")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Statistics · Belgium Insight" },
+      { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Compare indicators across Belgian municipalities and years. Prototype workspace with illustrative demo data.",
+        content: "Vergelijk indicatoren tussen Belgische steden en gemeenten en over de jaren. Prototype met illustratieve voorbeelddata.",
       },
-      { property: "og:title", content: "Statistics · Belgium Insight" },
+      { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Compare indicators across municipalities and years. Prototype with illustrative demo data.",
+        content: "Vergelijk indicatoren tussen gemeenten en jaren. Prototype met illustratieve voorbeelddata.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -73,7 +73,7 @@ function StatisticsPage() {
   const comparedIds = compared.map((m) => m.id);
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 
   const setCompared = (ids: string[]) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, cmp: ids }), replace: true, resetScroll: false });
@@ -100,12 +100,12 @@ function StatisticsPage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Comparison workspace</h1>
+          <h1 className="text-lg font-bold tracking-tight">Vergelijken</h1>
           <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
-            Put up to four municipalities side by side for one indicator and period.
+            Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode.
           </p>
         </div>
-        <DemoBadge label="All values are illustrative demo data" />
+        <DemoBadge label="Alle waarden zijn illustratieve voorbeelddata" />
       </div>
 
       <Panel bodyClassName="grid gap-4 md:grid-cols-[14rem_auto_minmax(0,1fr)]">
@@ -129,7 +129,7 @@ function StatisticsPage() {
         </div>
 
         <div>
-          <SectionLabel className="mb-1.5">Period</SectionLabel>
+          <SectionLabel className="mb-1.5">Periode</SectionLabel>
           <div className="flex items-center gap-2">
             {(["from", "to"] as const).map((key) => (
               <Select
@@ -148,7 +148,7 @@ function StatisticsPage() {
                   });
                 }}
               >
-                <SelectTrigger aria-label={key === "from" ? "From year" : "To year"} className="h-8 w-24 tabular-nums text-[0.8125rem]">
+                <SelectTrigger aria-label={key === "from" ? "Vanaf jaar" : "Tot en met jaar"} className="h-8 w-24 tabular-nums text-[0.8125rem]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -164,7 +164,7 @@ function StatisticsPage() {
         </div>
 
         <div className="min-w-0">
-          <SectionLabel className="mb-1.5">{`Municipalities · ${compared.length} of ${MAX_COMPARE}`}</SectionLabel>
+          <SectionLabel className="mb-1.5">{`Gemeenten · ${compared.length} van ${MAX_COMPARE}`}</SectionLabel>
           <div className="flex flex-wrap items-center gap-1.5">
             {compared.map((m) => (
               <span
@@ -175,7 +175,7 @@ function StatisticsPage() {
                 {m.name}
                 <button
                   type="button"
-                  aria-label={`Remove ${m.name}`}
+                  aria-label={`${m.name} verwijderen`}
                   onClick={() => setCompared(comparedIds.filter((id) => id !== m.id))}
                   className="flex size-6 items-center justify-center rounded-full text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -185,9 +185,9 @@ function StatisticsPage() {
             ))}
             {compared.length < MAX_COMPARE && (
               <Select key={comparedIds.join(",")} onValueChange={(id) => setCompared([...comparedIds, id])}>
-                <SelectTrigger aria-label="Add municipality" className="h-8 w-auto gap-1.5 rounded-full border-dashed text-[0.8125rem] text-muted-foreground">
+                <SelectTrigger aria-label="Gemeente toevoegen" className="h-8 w-auto gap-1.5 rounded-full border-dashed text-[0.8125rem] text-muted-foreground">
                   <Plus className="size-3.5" aria-hidden />
-                  <SelectValue placeholder="Add municipality" />
+                  <SelectValue placeholder="Gemeente toevoegen" />
                 </SelectTrigger>
                 <SelectContent>
                   {available.map((m) => (
@@ -210,7 +210,7 @@ function StatisticsPage() {
       {compared.length === 0 ? (
         <Panel>
           <p className="py-10 text-center text-[0.8125rem] text-muted-foreground">
-            Add a municipality above to start comparing.
+            Voeg hierboven een gemeente toe om te vergelijken.
           </p>
         </Panel>
       ) : (
@@ -234,8 +234,8 @@ function StatisticsPage() {
                   </p>
                   <p className="mt-1 tabular-nums text-xs tabular-nums text-muted-foreground">
                     {from === to || delta === undefined
-                      ? "Single year selected"
-                      : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} since ${from}${pct !== undefined ? ` (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)` : ""}`}
+                      ? "Eén jaar geselecteerd"
+                      : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} sinds ${from}${pct !== undefined ? ` (${pct >= 0 ? "+" : "−"}${formatValue({ decimals: 1 }, Math.abs(pct))} %)` : ""}`}
                   </p>
                 </div>
               );
@@ -243,7 +243,7 @@ function StatisticsPage() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <Panel title={`${indicator.label} over time`} aside={<DemoBadge />}>
+            <Panel title={`${indicator.label} doorheen de tijd`} aside={<DemoBadge />}>
               <ChartFrame className="h-72">
                 <LineChart data={trend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -254,7 +254,7 @@ function StatisticsPage() {
                     axisLine={false}
                     width={56}
                     domain={["auto", "auto"]}
-                    tickFormatter={(v: number) => new Intl.NumberFormat("en-GB", { notation: "compact" }).format(v)}
+                    tickFormatter={(v: number) => new Intl.NumberFormat("nl-BE", { notation: "compact" }).format(v)}
                   />
                   <Tooltip
                     {...TOOLTIP_STYLE}
@@ -285,7 +285,7 @@ function StatisticsPage() {
               </ul>
             </Panel>
 
-            <Panel title={`All municipalities · ${to}`} aside={<DemoBadge />}>
+            <Panel title={`Alle gemeenten · ${to}`} aside={<DemoBadge />}>
               <ChartFrame className="h-[19.5rem]">
                 <BarChart data={ranking} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -295,7 +295,7 @@ function StatisticsPage() {
                     tickLine={false}
                     axisLine={false}
                     width={56}
-                    tickFormatter={(v: number) => new Intl.NumberFormat("en-GB", { notation: "compact" }).format(v)}
+                    tickFormatter={(v: number) => new Intl.NumberFormat("nl-BE", { notation: "compact" }).format(v)}
                   />
                   <Tooltip
                     {...TOOLTIP_STYLE}
@@ -313,15 +313,15 @@ function StatisticsPage() {
                   </Bar>
                 </BarChart>
               </ChartFrame>
-              <p className="mt-2 text-xs text-subtle">Sorted high to low. Highlighted bars are the municipalities you are comparing.</p>
+              <p className="mt-2 text-xs text-subtle">Gesorteerd van hoog naar laag. De gekleurde balken zijn de gemeenten die je vergelijkt.</p>
             </Panel>
           </div>
 
-          <Panel title="Values by year" aside={<DemoBadge />} bodyClassName="overflow-x-auto p-0">
+          <Panel title="Waarden per jaar" aside={<DemoBadge />} bodyClassName="overflow-x-auto p-0">
             <table className="w-full min-w-[32rem] text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-border text-left">
-                  <th className="label-caps px-3.5 py-2 font-normal">Municipality</th>
+                  <th className="label-caps px-3.5 py-2 font-normal">Gemeente</th>
                   {years.map((y) => (
                     <th key={y} className="label-caps px-3 py-2 text-right font-normal">
                       {y}
@@ -355,10 +355,10 @@ function StatisticsPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-1.5 pb-2">
-        <span className="label-caps mr-1">Quick sets</span>
-        <Chip onClick={() => setCompared(["21004", "11002", "44021", "62063"])}>Largest cities</Chip>
-        <Chip onClick={() => setCompared(["63023", "82039", "91034"])}>Small towns</Chip>
-        <Chip onClick={() => setCompared(["31005", "35013", "34022"])}>West Flanders</Chip>
+        <span className="label-caps mr-1">Snelle keuzes</span>
+        <Chip onClick={() => setCompared(["21004", "11002", "44021", "62063"])}>Grootste steden</Chip>
+        <Chip onClick={() => setCompared(["63023", "82039", "91034"])}>Kleine gemeenten</Chip>
+        <Chip onClick={() => setCompared(["31005", "35013", "34022"])}>West-Vlaanderen</Chip>
       </div>
     </div>
   );

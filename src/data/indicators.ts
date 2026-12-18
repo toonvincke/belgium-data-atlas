@@ -9,38 +9,38 @@ export const LATEST_YEAR = 2024;
 const INDICATORS: Indicator[] = [
   {
     id: "population",
-    label: "Population",
-    shortLabel: "Population",
-    unit: "inhabitants",
+    label: "Bevolking",
+    shortLabel: "Bevolking",
+    unit: "inwoners",
     decimals: 0,
-    description: "Residents registered in the municipality on 1 January.",
+    description: "Inwoners ingeschreven in de gemeente op 1 januari.",
     proposedSource: "statbel",
   },
   {
     id: "unemployment",
-    label: "Unemployment rate",
-    shortLabel: "Unemployment",
+    label: "Werkloosheidsgraad",
+    shortLabel: "Werkloosheid",
     unit: "%",
     decimals: 1,
-    description: "Share of the labour force without work.",
+    description: "Aandeel van de beroepsbevolking zonder werk.",
     proposedSource: "statbel",
   },
   {
     id: "income",
-    label: "Median income index",
-    shortLabel: "Income index",
+    label: "Index mediaan inkomen",
+    shortLabel: "Inkomensindex",
     unit: "index",
     decimals: 1,
-    description: "Median net taxable income per declaration, indexed so the sample average is about 100.",
+    description: "Mediaan netto belastbaar inkomen per aangifte, als index waarbij het gemiddelde ongeveer 100 is.",
     proposedSource: "statbel",
   },
   {
     id: "medianAge",
-    label: "Median age",
-    shortLabel: "Median age",
-    unit: "years",
+    label: "Mediane leeftijd",
+    shortLabel: "Mediane leeftijd",
+    unit: "jaar",
     decimals: 1,
-    description: "Age that splits the resident population in two equal halves.",
+    description: "Leeftijd die de bevolking in twee gelijke helften verdeelt.",
     proposedSource: "statbel",
   },
 ];
@@ -48,29 +48,29 @@ const INDICATORS: Indicator[] = [
 const DERIVED_METRICS: Metric[] = [
   {
     id: "density",
-    label: "Population density",
-    shortLabel: "Density",
-    unit: "inh./km²",
+    label: "Bevolkingsdichtheid",
+    shortLabel: "Dichtheid",
+    unit: "inw./km²",
     decimals: 0,
-    description: "Residents per square kilometre.",
+    description: "Inwoners per vierkante kilometer.",
     proposedSource: "statbel",
   },
   {
     id: "railAccess",
-    label: "Rail accessibility score",
-    shortLabel: "Rail access",
+    label: "Score spoorbereikbaarheid",
+    shortLabel: "Spoorbereikbaarheid",
     unit: "/ 100",
     decimals: 0,
-    description: "Prototype score for how well a municipality is served by rail.",
+    description: "Voorlopige score voor hoe goed een gemeente per spoor bereikbaar is.",
     proposedSource: "infrabel",
   },
   {
     id: "listAShare",
-    label: "Vote share, List A",
-    shortLabel: "List A share",
+    label: "Stemaandeel Lijst A",
+    shortLabel: "Aandeel Lijst A",
     unit: "%",
     decimals: 1,
-    description: "Share of valid votes for the fictional List A.",
+    description: "Aandeel geldige stemmen voor de fictieve Lijst A.",
     proposedSource: "elections",
   },
 ];
@@ -168,7 +168,7 @@ export function getDerivedValue(municipalityId: string, metric: "density" | "rai
 
 export function formatValue(metric: Pick<Metric, "decimals">, value: number | undefined): string {
   if (value === undefined) return "–";
-  return new Intl.NumberFormat("en-GB", {
+  return new Intl.NumberFormat("nl-BE", {
     minimumFractionDigits: metric.decimals,
     maximumFractionDigits: metric.decimals,
   }).format(value);

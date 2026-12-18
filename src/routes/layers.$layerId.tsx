@@ -6,13 +6,13 @@ import { Chip } from "@/components/common/Chip";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { Input } from "@/components/ui/input";
-import { DATASET_STATUS, getDatasets, getLayer, getLayerColumn, getLayerRows, getSource, isLayerId, type Region } from "@/data";
-
-const REGIONS: Region[] = ["Flanders", "Wallonia", "Brussels"];
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DATASET_STATUS, getDatasets, getLayer, getLayerColumn, getLayerRows, getProvinces, getRegion, getRegions, getSource, isLayerId, matchesFilter } from "@/data";
 
 const searchSchema = z.object({
   q: z.string().optional(),
   region: z.string().optional(),
+  prov: z.string().optional(),
   sort: z.string().optional(),
 });
 
@@ -23,9 +23,9 @@ export const Route = createFileRoute("/layers/$layerId")({
     return null;
   },
   head: ({ params }) => {
-    const label = getLayer(params.layerId)?.label ?? "Layer";
-    const title = `${label} · full list · Belgium Insight`;
-    const description = `Full list of all Belgian municipalities for the ${label} layer, with the proposed source. Values are illustrative demo data.`;
+    const label = getLayer(params.layerId)?.label ?? "Laag";
+    const title = `${label} · volledige lijst · Belgium Insight`;
+    const description = `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}, met de voorgestelde bron. De waarden zijn illustratieve voorbeelddata.`;
     return {
       meta: [
         { title },
@@ -39,14 +39,14 @@ export const Route = createFileRoute("/layers/$layerId")({
   },
   notFoundComponent: () => (
     <div className="p-6">
-      <p className="text-sm text-muted-foreground">This layer does not exist.</p>
+      <p className="text-sm text-muted-foreground">Deze laag bestaat niet.</p>
       <Link to="/" className="mt-2 inline-block text-sm font-semibold text-primary">
-        Back to Explore
+        Terug naar Verkennen
       </Link>
     </div>
   ),
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <div className="p-6 text-sm text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</div>
+    <div className="p-6 text-sm text-muted-foreground">{error instanceof Error ? error.message : "Er ging iets mis."}</div>
   ),
   component: LayerListPage,
 });
@@ -63,15 +63,16 @@ function LayerListPage() {
   const source = getSource(layer.proposedSource);
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
-  const q = (search.q ?? "").trim().toLowerCase();
-  const region = REGIONS.find((r) => r === search.region);
+  const region = getRegion(search.region);
+  const provinces = getProvinces(region);
+  const province = provinces.find((p) => p === search.prov);
   const byValue = Boolean(column) && search.sort === "value";
 
   const rows = getLayerRows(layerId)
-    .filter(({ municipality: m }) => (!region || m.region === region) && (!q || `${m.name} ${m.province} ${m.id}`.toLowerCase().includes(q)))
-    .sort((a, b) => (byValue ? b.sortValue - a.sortValue : 0) || a.municipality.name.localeCompare(b.municipality.name));
+    .filter(({ municipality: m }) => matchesFilter(m, { region, province, query: search.q }))
+    .sort((a, b) => (byValue ? b.sortValue - a.sortValue : 0) || a.municipality.name.localeCompare(b.municipality.name, "nl"));
 
-  const setSearch = (patch: { q?: string | undefined; region?: string | undefined; sort?: string | undefined }) =>
+  const setSearch = (patch: { q?: string | undefined; region?: string | undefined; prov?: string | undefined; sort?: string | undefined }) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false });
 
   return (
@@ -79,21 +80,21 @@ function LayerListPage() {
       <div>
         <Link to="/" className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden />
-          Back to the map
+          Terug naar de kaart
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="label-caps">Map layer</p>
+            <p className="label-caps">Kaartlaag</p>
             <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">{layer.label}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{layer.description}</p>
           </div>
-          {column && <DemoBadge label="Values are illustrative demo data" />}
+          {column && <DemoBadge label="De waarden zijn illustratieve voorbeelddata" />}
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <Panel
-          title={`${rows.length} municipalities`}
+          title={`${rows.length} steden en gemeenten`}
           aside={column ? <DemoBadge /> : undefined}
           bodyClassName="p-0"
           className="order-2 min-w-0 lg:order-1"
@@ -105,28 +106,41 @@ function LayerListPage() {
                 type="search"
                 value={search.q ?? ""}
                 onChange={(e) => setSearch({ q: e.target.value || undefined })}
-                placeholder="Search name, province or NIS code"
-                aria-label="Search this list"
+                placeholder="Zoek op naam, provincie of NIS-code"
+                aria-label="Zoeken in deze lijst"
                 className="h-8 bg-background pl-8 text-[0.8125rem]"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <Chip active={!region} onClick={() => setSearch({ region: undefined })}>
-                All
+              <Chip active={!region} onClick={() => setSearch({ region: undefined, prov: undefined })}>
+                Heel België
               </Chip>
-              {REGIONS.map((r) => (
-                <Chip key={r} active={region === r} onClick={() => setSearch({ region: region === r ? undefined : r })}>
+              {getRegions().map((r) => (
+                <Chip key={r} active={region === r} onClick={() => setSearch({ region: region === r ? undefined : r, prov: undefined })}>
                   {r}
                 </Chip>
               ))}
             </div>
+            <Select value={province ?? "all"} onValueChange={(v) => setSearch({ prov: v === "all" ? undefined : v })}>
+              <SelectTrigger aria-label="Provincie" className="h-8 w-52 bg-background text-[0.8125rem]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Alle provincies</SelectItem>
+                {provinces.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {p}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {column && (
               <div className="flex gap-1.5">
                 <Chip active={!byValue} onClick={() => setSearch({ sort: undefined })}>
                   A–Z
                 </Chip>
                 <Chip active={byValue} onClick={() => setSearch({ sort: "value" })}>
-                  Highest first
+                  Hoogste eerst
                 </Chip>
               </div>
             )}
@@ -135,10 +149,10 @@ function LayerListPage() {
             <table className="w-full min-w-[34rem] text-left text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="label-caps px-3.5 py-2">Municipality</th>
-                  <th className="label-caps px-3 py-2">NIS code</th>
-                  <th className="label-caps px-3 py-2">Province</th>
-                  <th className="label-caps px-3 py-2">Region</th>
+                  <th className="label-caps px-3.5 py-2">Gemeente</th>
+                  <th className="label-caps px-3 py-2">NIS-code</th>
+                  <th className="label-caps px-3 py-2">Provincie</th>
+                  <th className="label-caps px-3 py-2">Gewest</th>
                   {column && <th className="label-caps px-3.5 py-2 text-right">{column}</th>}
                 </tr>
               </thead>
@@ -158,18 +172,18 @@ function LayerListPage() {
                 ))}
               </tbody>
             </table>
-            {rows.length === 0 && <p className="p-6 text-center text-[0.8125rem] text-muted-foreground">No municipality matches.</p>}
+            {rows.length === 0 && <p className="p-6 text-center text-[0.8125rem] text-muted-foreground">Geen gemeente gevonden.</p>}
           </div>
         </Panel>
 
-        <Panel title="Reference" className="order-1 lg:order-2">
-          <SectionLabel>Proposed source</SectionLabel>
+        <Panel title="Referentie" className="order-1 lg:order-2">
+          <SectionLabel>Voorgestelde bron</SectionLabel>
           <p className="mt-1 text-sm font-bold">{source.name}</p>
           <p className="text-[0.8125rem] text-muted-foreground">{source.publisher}</p>
           <p className="mt-0.5 text-[0.8125rem] text-subtle">{source.portal}</p>
           <p className="mt-2 text-xs font-semibold text-demo">{DATASET_STATUS}</p>
 
-          <SectionLabel className="mt-4">Related datasets</SectionLabel>
+          <SectionLabel className="mt-4">Verwante datasets</SectionLabel>
           <ul className="mt-1.5 flex flex-col gap-1">
             {datasets.map((d) => (
               <li key={d.id}>

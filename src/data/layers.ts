@@ -7,37 +7,37 @@ import type { LayerId, LayerRow, MapLayer } from "./types";
 const LAYERS: MapLayer[] = [
   {
     id: "municipalities",
-    label: "Municipalities",
+    label: "Steden en gemeenten",
     kind: "overlay",
-    description: "Boundaries and names of all Belgian municipalities.",
+    description: "Grenzen en namen van alle Belgische steden en gemeenten.",
     proposedSource: "statbel",
   },
   {
     id: "population",
-    label: "Population",
+    label: "Bevolking",
     kind: "fill",
-    description: "Municipalities shaded by number of residents.",
+    description: "Gemeenten ingekleurd volgens het aantal inwoners: hoe feller, hoe meer inwoners.",
     proposedSource: "statbel",
   },
   {
     id: "unemployment",
-    label: "Unemployment",
+    label: "Werkloosheid",
     kind: "fill",
-    description: "Municipalities shaded by unemployment rate.",
+    description: "Gemeenten ingekleurd volgens de werkloosheidsgraad: hoe feller, hoe hoger.",
     proposedSource: "statbel",
   },
   {
     id: "rail",
-    label: "Rail stations",
+    label: "Treinstations",
     kind: "overlay",
-    description: "Markers and schematic links for a small sample of stations.",
+    description: "Markeringen en schematische verbindingen voor een kleine selectie stations.",
     proposedSource: "infrabel",
   },
   {
     id: "elections",
-    label: "Election results",
+    label: "Verkiezingsuitslagen",
     kind: "fill",
-    description: "Municipalities coloured by the leading list of a fictional sample election.",
+    description: "Gemeenten ingekleurd volgens de grootste lijst van een fictieve voorbeeldverkiezing.",
     proposedSource: "elections",
   },
 ];
@@ -74,13 +74,13 @@ export function getLayerColumn(id: LayerId): string | undefined {
     case "municipalities":
       return undefined;
     case "population":
-      return "Population";
+      return "Bevolking";
     case "unemployment":
-      return "Unemployment rate";
+      return "Werkloosheidsgraad";
     case "rail":
       return "Station";
     case "elections":
-      return "Leading list";
+      return "Grootste lijst";
   }
 }
 
@@ -101,14 +101,35 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       }
       case "rail": {
         const station = hasStation(mId);
-        return { municipality, value: station ? "Sample station" : "–", sortValue: station ? 1 : 0 };
+        return { municipality, value: station ? "Voorbeeldstation" : "–", sortValue: station ? 1 : 0 };
       }
       case "elections": {
         const result = getElectionResult(mId);
         const share = result?.shares.find((s) => s.listId === result.leadingListId)?.share ?? 0;
         const label = lists.find((l) => l.id === result?.leadingListId)?.label ?? "–";
-        return { municipality, value: `${label} · ${share.toFixed(1)}%`, sortValue: share };
+        return { municipality, value: `${label} · ${formatValue({ decimals: 1 }, share)} %`, sortValue: share };
       }
     }
   });
+}
+
+/** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
+export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
+  if (id !== "population" && id !== "unemployment") return undefined;
+  const rows = getLayerRows(id);
+  const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
+  return {
+    label: getIndicator(id)?.label ?? "",
+    min: sorted[0]?.value ?? "–",
+    max: sorted[sorted.length - 1]?.value ?? "–",
+  };
+}
+
+/** Number of municipalities in which each list is the largest. */
+export function getLeadingListCounts(): { listId: string; label: string; count: number }[] {
+  return getElectionLists().map((l) => ({
+    listId: l.id,
+    label: l.label,
+    count: getMunicipalities().filter((m) => getElectionResult(m.id)?.leadingListId === l.id).length,
+  }));
 }

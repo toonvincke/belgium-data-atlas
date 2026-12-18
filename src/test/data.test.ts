@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, pearson, YEARS } from "@/data";
 
 describe("demo data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -41,5 +41,18 @@ describe("demo data modules", () => {
 
   it("covers the three proposed sources in the catalogue", () => {
     expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "infrabel", "elections"]));
+  });
+
+  it("filters municipalities by region and by province", () => {
+    expect(getProvinces("Vlaanderen")).toEqual(["Antwerpen", "Limburg", "Oost-Vlaanderen", "Vlaams-Brabant", "West-Vlaanderen"]);
+    expect(getProvinces()).toHaveLength(11);
+    const flanders = filterMunicipalities({ region: "Vlaanderen" });
+    expect(flanders).toHaveLength(285);
+    expect(flanders.every((m) => m.region === "Vlaanderen")).toBe(true);
+    const liege = filterMunicipalities({ province: "Luik" });
+    expect(liege).toHaveLength(84);
+    expect(liege.every((m) => m.province === "Luik" && m.region === "Wallonië")).toBe(true);
+    expect(filterMunicipalities({ region: "Vlaanderen", province: "Luik" })).toHaveLength(0);
+    expect(filterMunicipalities({ province: "West-Vlaanderen", query: "brug" }).map((m) => m.name)).toContain("Brugge");
   });
 });

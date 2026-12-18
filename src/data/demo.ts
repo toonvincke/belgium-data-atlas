@@ -1,7 +1,7 @@
 /** Deterministic helpers for generating illustrative demo values (no randomness at runtime). */
 
 export const DEMO_NOTICE =
-  "Illustrative demo data. Values are generated placeholders, not real Belgian statistics.";
+  "Illustratieve voorbeelddata. De waarden zijn gegenereerde invulwaarden, geen echte Belgische statistieken.";
 
 /** Stable pseudo-random number in [0, 1) derived from a string key. */
 export function hash01(key: string): number {

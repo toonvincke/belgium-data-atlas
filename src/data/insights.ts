@@ -6,51 +6,51 @@ import type { Insight, MetricId } from "./types";
 const INSIGHTS: Insight[] = [
   {
     id: "income-unemployment",
-    title: "Income vs unemployment",
-    question: "Do municipalities with higher incomes tend to have lower unemployment?",
+    title: "Inkomen en werkloosheid",
+    question: "Hebben gemeenten met hogere inkomens doorgaans minder werkloosheid?",
     x: "income",
     y: "unemployment",
     readings: [
-      "Local labour markets may shape both what people earn and how many are out of work.",
-      "The pattern could differ strongly between regions and between cities and smaller towns.",
+      "De lokale arbeidsmarkt kan zowel het inkomen als het aantal werklozen beïnvloeden.",
+      "Het patroon kan sterk verschillen tussen gewesten en tussen steden en kleinere gemeenten.",
     ],
-    confounders: ["Education levels", "Sector mix of local employers", "Commuting to nearby cities", "Age structure"],
+    confounders: ["Opleidingsniveau", "Sectoren van lokale werkgevers", "Pendel naar nabije steden", "Leeftijdsopbouw"],
   },
   {
     id: "rail-density",
-    title: "Rail accessibility vs population density",
-    question: "Are denser municipalities better connected by rail?",
+    title: "Spoorbereikbaarheid en bevolkingsdichtheid",
+    question: "Zijn dichtbevolkte gemeenten beter bereikbaar per spoor?",
     x: "density",
     y: "railAccess",
     readings: [
-      "Rail lines were often built to connect places that were already dense.",
-      "Good connections can also attract residents, so the direction is unclear.",
+      "Spoorlijnen werden vaak aangelegd tussen plaatsen die al dichtbevolkt waren.",
+      "Goede verbindingen kunnen ook inwoners aantrekken, dus de richting is onduidelijk.",
     ],
-    confounders: ["Historical network design", "Topography", "Distance to Brussels", "Bus and tram alternatives"],
+    confounders: ["Historische opbouw van het net", "Reliëf", "Afstand tot Brussel", "Alternatieven met bus en tram"],
   },
   {
     id: "age-election",
-    title: "Age structure vs election results",
-    question: "Does a municipality's median age relate to the vote share of a given list?",
+    title: "Leeftijdsopbouw en verkiezingsuitslagen",
+    question: "Hangt de mediane leeftijd van een gemeente samen met het stemaandeel van een lijst?",
     x: "medianAge",
     y: "listAShare",
     readings: [
-      "Voting patterns can vary with age, but municipalities are not individuals.",
-      "A municipal pattern says nothing certain about how any one person voted.",
+      "Stemgedrag kan verschillen met de leeftijd, maar gemeenten zijn geen individuen.",
+      "Een patroon per gemeente zegt niets zeker over hoe één persoon stemde.",
     ],
-    confounders: ["Region and language community", "Income and housing", "Urban or rural setting", "Local candidates"],
+    confounders: ["Gewest en taalgemeenschap", "Inkomen en wonen", "Stedelijk of landelijk", "Lokale kandidaten"],
   },
   {
     id: "size-age",
-    title: "Population size vs median age",
-    question: "Are larger municipalities younger on average?",
+    title: "Bevolkingsgrootte en mediane leeftijd",
+    question: "Zijn grotere gemeenten gemiddeld jonger?",
     x: "population",
     y: "medianAge",
     readings: [
-      "Cities with universities and jobs may draw younger residents.",
-      "Families may move out to smaller municipalities later in life.",
+      "Steden met universiteiten en jobs trekken mogelijk jongere inwoners aan.",
+      "Gezinnen verhuizen later mogelijk naar kleinere gemeenten.",
     ],
-    confounders: ["Student populations", "Housing prices", "Migration flows", "Care facilities"],
+    confounders: ["Studenten", "Woningprijzen", "Verhuisbewegingen", "Zorgvoorzieningen"],
   },
 ];
 
@@ -122,7 +122,7 @@ export function getInsightStats(insight: Insight): InsightStats {
 
 export function describeStrength(r: number): string {
   const a = Math.abs(r);
-  const strength = a < 0.2 ? "No clear" : a < 0.45 ? "Weak" : a < 0.7 ? "Moderate" : "Strong";
-  if (a < 0.2) return `${strength} relationship`;
-  return `${strength} ${r > 0 ? "positive" : "negative"} relationship`;
+  if (a < 0.2) return "Geen duidelijk verband";
+  const strength = a < 0.45 ? "Zwak" : a < 0.7 ? "Matig" : "Sterk";
+  return `${strength} ${r > 0 ? "positief" : "negatief"} verband`;
 }

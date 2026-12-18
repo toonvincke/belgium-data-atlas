@@ -12,6 +12,7 @@ import {
   getElectionResult,
   getFillLayer,
   getIndicator,
+  getLayerScale,
   getMunicipalities,
   getMunicipality,
   getRailLinks,
@@ -45,11 +46,11 @@ function clampView(v: View): View {
 }
 
 const NEIGHBOURS = [
-  { label: "North Sea", lon: 2.75, lat: 51.42 },
-  { label: "Netherlands", lon: 5.35, lat: 51.56 },
-  { label: "Germany", lon: 6.38, lat: 50.95 },
-  { label: "Luxembourg", lon: 6.2, lat: 49.78 },
-  { label: "France", lon: 3.6, lat: 50.05 },
+  { label: "Noordzee", lon: 2.75, lat: 51.42 },
+  { label: "Nederland", lon: 5.35, lat: 51.56 },
+  { label: "Duitsland", lon: 6.38, lat: 50.95 },
+  { label: "Luxemburg", lon: 6.2, lat: 49.78 },
+  { label: "Frankrijk", lon: 3.6, lat: 50.05 },
 ];
 
 export const LIST_COLORS: Record<string, string> = {
@@ -92,10 +93,12 @@ const Shapes = memo(function Shapes({
   shapes,
   fills,
   borders,
+  visibleIds,
 }: {
   shapes: MunicipalityShape[];
   fills: Map<string, string>;
   borders: boolean;
+  visibleIds: ReadonlySet<string> | undefined;
 }) {
   return (
     <g strokeLinejoin="round" fillRule="evenodd">
@@ -109,6 +112,7 @@ const Shapes = memo(function Shapes({
             fill={fill}
             stroke={borders ? "var(--map-line)" : fill}
             strokeWidth={borders ? 0.8 : 0.5}
+            opacity={visibleIds && !visibleIds.has(s.id) ? 0.22 : 1}
             vectorEffect="non-scaling-stroke"
           />
         );
@@ -125,10 +129,13 @@ export function BelgiumMap({
   layers,
   selectedId,
   onSelect,
+  visibleIds,
 }: {
   layers: ReadonlySet<LayerId>;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
+  /** When set, municipalities outside this set are dimmed (region or province filter). */
+  visibleIds?: ReadonlySet<string> | undefined;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -155,6 +162,9 @@ export function BelgiumMap({
   const show = (id: LayerId) => layers.has(id);
   const fillLayer = getFillLayer([...layers]);
   const fills = useMemo(() => buildFills(fillLayer), [fillLayer]);
+  const scale = useMemo(() => (fillLayer ? getLayerScale(fillLayer) : undefined), [fillLayer]);
+  // One outline of the whole country, used for the shadow, the raised edge and the light on top.
+  const landPath = useMemo(() => shapes.map((s) => s.d).join(""), [shapes]);
   const shapeById = useMemo(() => new Map(shapes.map((s) => [s.id, s])), [shapes]);
   const nodes = useMemo(() => getMunicipalities().map((m) => ({ m, ...project(m.lon, m.lat), station: hasStation(m.id) })), []);
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.m.id, n])), [nodes]);
@@ -274,13 +284,13 @@ export function BelgiumMap({
   const hoveredLeading = getElectionResult(hoveredId ?? "")?.leadingListId;
 
   return (
-    <div ref={wrapRef} className="relative h-full w-full overflow-hidden bg-background">
+    <div ref={wrapRef} className="relative h-full w-full overflow-hidden [background:var(--map-backdrop)]">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
         role="group"
-        aria-label="Map of Belgium with all municipalities. Use the municipality list to select one with the keyboard."
+        aria-label="Kaart van België met alle steden en gemeenten. Gebruik de lijst om er één te kiezen met het toetsenbord."
         data-ready={shapes.length > 0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -289,6 +299,13 @@ export function BelgiumMap({
         onPointerLeave={() => setHoveredId(undefined)}
         onClick={onClick}
       >
+        <defs>
+          <linearGradient id="land-light" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={MAP_WIDTH * 0.55} y2={MAP_HEIGHT}>
+            <stop offset="0" stopColor="var(--foreground)" stopOpacity={0.13} />
+            <stop offset="0.45" stopColor="var(--foreground)" stopOpacity={0} />
+            <stop offset="1" stopColor="var(--map-shadow)" stopOpacity={0.3} />
+          </linearGradient>
+        </defs>
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           {NEIGHBOURS.map((n) => {
             const p = project(n.lon, n.lat);
@@ -301,22 +318,56 @@ export function BelgiumMap({
             );
           })}
 
+          {/* Depth: a soft shadow and a raised edge under the country, light falling from the top left */}
+          {landPath && (
+            <g pointerEvents="none" aria-hidden>
+              {[4, 3, 2, 1].map((i) => (
+                <path
+                  key={i}
+                  d={landPath}
+                  transform={`translate(0 ${(8 + 4 * i) * inv})`}
+                  fill="var(--map-shadow)"
+                  stroke="var(--map-shadow)"
+                  strokeWidth={6 * i}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                  opacity={0.17}
+                />
+              ))}
+              <path
+                d={landPath}
+                transform={`translate(0 ${6 * inv})`}
+                fill="var(--map-edge)"
+                stroke="var(--map-edge)"
+                strokeWidth={1}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          )}
+
           <g className="cursor-pointer">
-            <Shapes shapes={shapes} fills={fills} borders={show("municipalities")} />
+            <Shapes shapes={shapes} fills={fills} borders={show("municipalities")} visibleIds={visibleIds} />
           </g>
+          {landPath && <path d={landPath} fill="url(#land-light)" pointerEvents="none" aria-hidden />}
 
           {hoveredShape && hoveredId !== selectedId && (
-            <path
-              d={hoveredShape.d}
-              fill="var(--foreground)"
-              fillOpacity={0.14}
-              fillRule="evenodd"
-              stroke="var(--foreground)"
-              strokeWidth={1.5}
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-              pointerEvents="none"
-            />
+            <g pointerEvents="none">
+              <path d={hoveredShape.d} fill="var(--map-shadow)" fillOpacity={0.6} fillRule="evenodd" transform={`translate(0 ${3 * inv})`} />
+              <g transform={`translate(0 ${-2.5 * inv})`}>
+                <path d={hoveredShape.d} fill={fills.get(hoveredId ?? "") ?? LAND} fillRule="evenodd" />
+                <path
+                  d={hoveredShape.d}
+                  fill="var(--foreground)"
+                  fillOpacity={0.14}
+                  fillRule="evenodd"
+                  stroke="var(--foreground)"
+                  strokeWidth={1.5}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            </g>
           )}
           {selectedShape && (
             <path
@@ -393,7 +444,7 @@ export function BelgiumMap({
 
       {shapes.length === 0 && (
         <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">
-          {loadFailed ? "The municipality boundaries could not be loaded. Reload to try again." : "Loading municipality boundaries…"}
+          {loadFailed ? "De gemeentegrenzen konden niet geladen worden. Herlaad de pagina om opnieuw te proberen." : "Gemeentegrenzen laden…"}
         </p>
       )}
 
@@ -409,15 +460,15 @@ export function BelgiumMap({
             <p className="truncate text-sm font-bold">{hovered.name}</p>
             <p className="truncate text-xs text-muted-foreground">{`${hovered.province} · ${hovered.region}`}</p>
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
-              <dt className="text-muted-foreground">Population</dt>
+              <dt className="text-muted-foreground">Bevolking</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
-              <dt className="text-muted-foreground">Unemployment</dt>
+              <dt className="text-muted-foreground">Werkloosheid</dt>
               <dd className="text-right font-semibold tabular-nums">
                 {unemployment ? `${formatValue(unemployment, getValue(hovered.id, "unemployment"))} %` : "–"}
               </dd>
               {show("elections") && hoveredLeading && (
                 <>
-                  <dt className="text-muted-foreground">Leading list</dt>
+                  <dt className="text-muted-foreground">Grootste lijst</dt>
                   <dd className="flex items-center justify-end gap-1.5 font-semibold">
                     <span className="size-2 rounded-full" style={{ background: LIST_COLORS[hoveredLeading] }} />
                     {lists.find((l) => l.id === hoveredLeading)?.label}
@@ -425,7 +476,7 @@ export function BelgiumMap({
                 </>
               )}
             </dl>
-            <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-demo">Demo values · click for more</p>
+            <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-demo">Voorbeeldwaarden · klik voor meer</p>
           </>
         )}
       </div>
@@ -435,14 +486,14 @@ export function BelgiumMap({
         <span className="rounded-sm border border-border bg-background/85 px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
           {BOUNDARY_NOTE}
         </span>
-        <DemoBadge label="Demo values" />
+        <DemoBadge label="Voorbeeldwaarden" />
       </div>
 
       <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-border bg-card/95 backdrop-blur-sm">
         {[
-          { label: "Zoom in", icon: Plus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1.6) },
-          { label: "Zoom out", icon: Minus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1 / 1.6) },
-          { label: "Reset view", icon: Maximize, run: () => setView(HOME) },
+          { label: "Inzoomen", icon: Plus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1.6) },
+          { label: "Uitzoomen", icon: Minus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1 / 1.6) },
+          { label: "Beeld herstellen", icon: Maximize, run: () => setView(HOME) },
         ].map(({ label, icon: Icon, run }) => (
           <button
             key={label}
@@ -459,25 +510,29 @@ export function BelgiumMap({
 
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2">
         <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground backdrop-blur-sm">
-          {layers.size === 0 && <span>No layers active. Turn one on in the layer panel.</span>}
-          {layers.size > 0 && !fillLayer && !show("rail") && <span>Hover a municipality for details, click to select it.</span>}
-          {(fillLayer === "population" || fillLayer === "unemployment") && (
-            <span className="flex items-center gap-1.5">
-              <span
-                className="h-2 w-14 rounded-full"
-                style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : "--scale-rate"}))` }}
-                aria-hidden
-              />
-              {fillLayer === "population" ? "Population, low to high" : "Unemployment, low to high"}
+          {layers.size === 0 && <span>Geen lagen actief. Zet er een aan in de lagenlijst.</span>}
+          {layers.size > 0 && !fillLayer && !show("rail") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
+          {scale && (
+            <span className="flex flex-col gap-1" data-testid="map-legend">
+              <span className="font-bold text-foreground">{`Kleur = ${scale.label}`}</span>
+              <span className="flex items-center gap-1.5 tabular-nums">
+                {`laag · ${scale.min}`}
+                <span
+                  className="h-2 w-20 rounded-full"
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : "--scale-rate"}))` }}
+                  aria-hidden
+                />
+                {`${scale.max} · hoog`}
+              </span>
             </span>
           )}
           {fillLayer === "elections" && (
-            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              Leading list
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1" data-testid="map-legend">
+              <span className="font-bold text-foreground">Kleur = grootste lijst</span>
               {lists.map((l) => (
                 <span key={l.id} className="flex items-center gap-1">
                   <span className="size-2.5 rounded-sm" style={{ background: LIST_COLORS[l.id] }} aria-hidden />
-                  {l.id}
+                  {l.label}
                 </span>
               ))}
             </span>
@@ -487,12 +542,12 @@ export function BelgiumMap({
               <svg width="14" height="14" aria-hidden>
                 <rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--foreground)" strokeWidth="1.5" />
               </svg>
-              Sample station · dashed = schematic link
+              Voorbeeldstation · stippellijn = schematische verbinding
             </span>
           )}
         </div>
         <span className="rounded-sm bg-background/80 px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums text-subtle">
-          {`zoom ${view.k.toFixed(1)}×`}
+          {`zoom ${view.k.toFixed(1).replace(".", ",")}×`}
         </span>
       </div>
     </div>

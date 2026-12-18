@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/common/DemoBadge";
 
 const NAV = [
-  { to: "/", label: "Explore", icon: Compass, blurb: "Map-led exploration of municipalities and layers" },
-  { to: "/statistics", label: "Statistics", icon: ChartLine, blurb: "Compare indicators across municipalities and years" },
-  { to: "/intelligence", label: "Intelligence", icon: Waypoints, blurb: "Possible relationships worth a closer look" },
-  { to: "/database", label: "Database", icon: Database, blurb: "Catalogue of proposed public data sources" },
+  { to: "/", label: "Verkennen", icon: Compass, blurb: "Steden en gemeenten verkennen op de kaart" },
+  { to: "/statistics", label: "Statistieken", icon: ChartLine, blurb: "Indicatoren vergelijken tussen gemeenten en jaren" },
+  { to: "/intelligence", label: "Inzichten", icon: Waypoints, blurb: "Mogelijke verbanden die een nadere blik verdienen" },
+  { to: "/database", label: "Databank", icon: Database, blurb: "Catalogus van voorgestelde openbare databronnen" },
 ] as const;
 
 export function LogoMark({ className }: { className?: string }) {
@@ -51,15 +51,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh overflow-hidden bg-background text-foreground">
       <aside className="hidden w-[5.25rem] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <Link to="/" className="flex h-12 items-center justify-center border-b border-sidebar-border" aria-label="Belgium Insight home">
+        <Link to="/" className="flex h-12 items-center justify-center border-b border-sidebar-border" aria-label="Belgium Insight, naar de startpagina">
           <LogoMark className="size-7" />
         </Link>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1 p-2">
+        <nav aria-label="Hoofdnavigatie" className="flex flex-1 flex-col gap-1 p-2">
           <NavLinks variant="rail" />
         </nav>
         <div className="border-t border-sidebar-border p-2 text-center">
-          <p className="label-caps">Sources</p>
-          <p className="mt-0.5 tabular-nums text-[0.6875rem] text-muted-foreground">0 / 3 live</p>
+          <p className="label-caps">Bronnen</p>
+          <p className="mt-0.5 tabular-nums text-[0.6875rem] text-muted-foreground">0 / 3 actief</p>
         </div>
       </aside>
 
@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </p>
             <p className="hidden truncate text-xs text-subtle lg:block">{current.blurb}</p>
           </div>
-          <DemoBadge label="Illustrative demo data" className="hidden sm:inline-flex" />
+          <DemoBadge label="Illustratieve voorbeelddata" className="hidden sm:inline-flex" />
           <DemoBadge className="sm:hidden" />
           <span className="hidden tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle sm:inline">
             Prototype
@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
 
-        <nav aria-label="Main" className="flex shrink-0 border-t border-border bg-sidebar md:hidden">
+        <nav aria-label="Hoofdnavigatie" className="flex shrink-0 border-t border-border bg-sidebar md:hidden">
           <NavLinks variant="bar" />
         </nav>
       </div>

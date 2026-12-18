@@ -13,62 +13,88 @@ import {
   getElectionLists,
   getElectionResult,
   getIndicators,
+  getLayer,
+  getLayerRows,
+  getLeadingListCounts,
   getMunicipalities,
   getMunicipality,
   getRailNeighbours,
   getSeries,
   getValue,
+  type LayerId,
+  type LayerRow,
   type Municipality,
 } from "@/data";
 
 import { LIST_COLORS } from "./BelgiumMap";
 
-function Overview({ onSelect }: { onSelect: (id: string) => void }) {
-  const ranked = getMunicipalities()
-    .map((m) => ({ m, rate: getValue(m.id, "unemployment") ?? 0, pop: getValue(m.id, "population") ?? 0 }))
-    .sort((a, b) => b.rate - a.rate);
-  const prompts = [
-    { label: "Highest unemployment", item: ranked[0] },
-    { label: "Lowest unemployment", item: ranked[ranked.length - 1] },
-    { label: "Largest population", item: [...ranked].sort((a, b) => b.pop - a.pop)[0] },
-  ];
+function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; onSelect: (id: string) => void }) {
+  return (
+    <div>
+      <SectionLabel className="mb-1.5">{title}</SectionLabel>
+      <ol className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+        {rows.map(({ municipality: m, value }, i) => (
+          <li key={m.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(m.id)}
+              className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-2 px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              <span className="tabular-nums text-xs text-subtle">{i + 1}</span>
+              <span className="truncate font-medium">{m.name}</span>
+              <span className="tabular-nums font-semibold">{value}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
+  // Highest and lowest follow the theme that colours the map; population when no such theme is on.
+  const theme = fillLayer === "unemployment" ? "unemployment" : "population";
+  const label = getLayer(theme)?.label ?? "";
+  const ranked = getLayerRows(theme).sort((x, y) => y.sortValue - x.sortValue);
+  const counts = getLeadingListCounts();
+  const total = getMunicipalities().length;
   return (
     <div className="flex flex-col gap-5 p-4">
       <div>
         <div className="flex size-9 items-center justify-center rounded-md border border-border bg-card text-primary">
           <MousePointerClick className="size-4" aria-hidden />
         </div>
-        <h2 className="mt-3 text-base font-bold tracking-tight">Pick a place to begin</h2>
+        <h2 className="mt-3 text-base font-bold tracking-tight">Kies een plaats om te beginnen</h2>
         <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
-          Select a municipality on the map or from the list to see its profile. Switch layers on and off to look at the
-          same places from different angles.
+          Klik op een stad of gemeente op de kaart of in de lijst om het profiel te zien. De kleur van de kaart volgt het
+          thema dat je links aanzet.
         </p>
       </div>
-      <div>
-        <SectionLabel className="mb-2">Starting points</SectionLabel>
-        <ul className="flex flex-col gap-1.5">
-          {prompts.map(({ label, item }) =>
-            item ? (
-              <li key={label}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(item.m.id)}
-                  className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-left transition-colors hover:border-primary/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-xs text-subtle">{label}</span>
-                    <span className="block truncate text-[0.8125rem] font-medium">{item.m.name}</span>
-                  </span>
-                  <ArrowUpRight className="size-4 text-subtle transition-colors group-hover:text-primary" aria-hidden />
-                </button>
+      {fillLayer === "elections" && (
+        <div>
+          <SectionLabel className="mb-1.5">Grootste lijst · aantal gemeenten</SectionLabel>
+          <ul className="flex flex-col gap-1.5 rounded-md border border-border bg-card p-3 text-xs">
+            {counts.map((c) => (
+              <li key={c.listId} className="grid grid-cols-[3.5rem_minmax(0,1fr)_2rem] items-center gap-2">
+                <span className="text-muted-foreground">{c.label}</span>
+                <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <span className="block h-full rounded-full" style={{ width: `${(c.count / total) * 100}%`, background: LIST_COLORS[c.listId] }} />
+                </span>
+                <span className="text-right font-semibold tabular-nums">{c.count}</span>
               </li>
-            ) : null,
-          )}
-        </ul>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-2">
+        <SectionLabel>{`${label} · ${LATEST_YEAR}`}</SectionLabel>
+        <DemoBadge />
       </div>
+      <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
+      <RankList title="Laagste" rows={ranked.slice(-5).reverse()} onSelect={onSelect} />
       <p className="rounded-md border border-demo/25 bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground">
-        <span className="font-medium text-demo">Everything here is illustrative.</span> Values are generated
-        placeholders so the interface can be explored. They are not real Belgian statistics.
+        <span className="font-medium text-demo">Alles hier is illustratief.</span> De waarden zijn gegenereerde
+        invulwaarden om de interface te kunnen verkennen. Het zijn geen echte Belgische statistieken.
       </p>
     </div>
   );
@@ -95,7 +121,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         <button
           type="button"
           onClick={onClear}
-          aria-label="Clear selection"
+          aria-label="Selectie wissen"
           className="flex size-7 items-center justify-center rounded-md text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-4" aria-hidden />
@@ -104,7 +130,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
 
       <section>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <SectionLabel>{`Indicators · ${LATEST_YEAR}`}</SectionLabel>
+          <SectionLabel>{`Indicatoren · ${LATEST_YEAR}`}</SectionLabel>
           <DemoBadge />
         </div>
         <dl className="grid grid-cols-2 gap-2">
@@ -126,13 +152,13 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       </section>
 
       <section>
-        <SectionLabel className="mb-2">Rail</SectionLabel>
+        <SectionLabel className="mb-2">Spoor</SectionLabel>
         <div className="rounded-md border border-border bg-card p-3">
           <div className="flex items-center gap-2 text-[0.8125rem]">
             <TrainFront className="size-4 text-primary" aria-hidden />
-            {neighbours.length > 0 ? "Station in sample set" : "No station in sample set"}
+            {neighbours.length > 0 ? "Station in de selectie" : "Geen station in de selectie"}
             <span className="ml-auto tabular-nums text-xs tabular-nums text-muted-foreground">
-              {`access ${getDerivedValue(m.id, "railAccess")}/100`}
+              {`score ${getDerivedValue(m.id, "railAccess")}/100`}
             </span>
           </div>
           {neighbours.length > 0 && (
@@ -167,7 +193,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
                 <li key={s.listId} className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full" style={{ background: LIST_COLORS[s.listId] }} aria-hidden />
                   <span className="text-muted-foreground">{lists.find((l) => l.id === s.listId)?.label}</span>
-                  <span className="ml-auto tabular-nums tabular-nums">{`${s.share.toFixed(1)}%`}</span>
+                  <span className="ml-auto tabular-nums tabular-nums">{`${formatValue({ decimals: 1 }, s.share)} %`}</span>
                 </li>
               ))}
             </ul>
@@ -181,7 +207,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         search={{ cmp: [m.id] }}
         className="inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-[0.8125rem] font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Compare in Statistics
+        Vergelijken in Statistieken
         <ArrowUpRight className="size-4" aria-hidden />
       </Link>
     </div>
@@ -190,13 +216,15 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
 
 export function DetailPanel({
   selectedId,
+  fillLayer,
   onSelect,
   onClear,
 }: {
   selectedId: string | undefined;
+  fillLayer: LayerId | undefined;
   onSelect: (id: string) => void;
   onClear: () => void;
 }) {
   const m = getMunicipality(selectedId);
-  return m ? <Profile m={m} onSelect={onSelect} onClear={onClear} /> : <Overview onSelect={onSelect} />;
+  return m ? <Profile m={m} onSelect={onSelect} onClear={onClear} /> : <Overview fillLayer={fillLayer} onSelect={onSelect} />;
 }
