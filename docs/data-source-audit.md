@@ -79,7 +79,7 @@ Reuse: Infrabel states that its published datasets use the CC0 Universal open li
 - The linework is clipped to the union of Belgian municipal boundaries and simplified for a responsive overview map. It is not intended for engineering or platform-level positioning.
 - Source update dates in the current import: main tracks 15 June 2026; operational points 18 October 2026.
 
-### 4. Federal Public Service Home Affairs — election results
+### Source review: Federal Public Service Home Affairs — election results
 
 Portal: https://verkiezingsresultaten.belgium.be/nl/information  
 API documentation: https://api.electionresults.belgium.be/swagger/index.html
@@ -95,15 +95,25 @@ Coverage and limitations:
 - Municipal elections after 2001 are handled by the regions/communities, so use the relevant regional official portals for those elections.
 - Validated imports: 2019/2024 Chamber results and 2024 European, Flemish, Walloon and Brussels Parliament results. The 2024 German-speaking Community Parliament results are retained as an additional profile result for 9 municipalities. Source XML structure, municipal coverage and list-vote totals have been validated.
 
-### 5. Belgian Mobility Open Data Portal — public transport (optional extension)
+### 5. Belgian Mobility Open Data Portal — GTFS stop locations
 
 Portal: https://data.belgianmobility.io/
 
 Terms: https://data.belgianmobility.io/en/terms.html
 
-Default licence: CC BY 4.0 unless a dataset states otherwise. Attribution must include the operator, open-data source and dataset update date. The anonymous tier is limited indicatively to 100 requests/day and 10 requests/minute; registration is not required for anonymous access.
+API documentation: https://docs.mobilitydata.be/
 
-Intended use: GTFS stop and service information as a complement to Infrabel's infrastructure. Do not add a runtime API dependency. Prefer a periodic static snapshot, with attribution and update date included.
+Feeds: De Lijn (`delijn`), MIVB/STIB (`stibmivb`) and TEC (`tec`) through the GTFS Static API:
+`https://opendata-discovery-gtfs-static.api.production.belgianmobility.io/api/gtfs/feed/{operator}/static`.
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Attribution includes the operator, Belgian Mobility Open Data Portal and retrieval date.
+
+- Importer: `scripts/ingest_transit_stops.py`.
+- Map data: `public/data/transit-stops.json`; municipal counts: `src/data/generated/transit-stop-counts.json`.
+- Only `stops.txt` is read. Stop/platform locations (GTFS `location_type=0`) and parent stations without child platforms (`location_type=1`) are retained. Parent stations with child platforms, entrances, generic nodes, boarding areas and out-of-Belgium locations are excluded.
+- Coordinates are assigned to the 565 current municipality polygons using point-in-polygon. Unassigned or ambiguous boundary points are counted separately. Identical coordinates within an operator are combined for map rendering; municipality counts retain the original selected stop rows.
+- Scope is deliberately limited to stop locations. No routes, trips, `stop_times.txt`, calendars, timetables, journey planning or accessibility calculations are imported.
+- Stop points are indicative GTFS locations, not platform-level precision or a measure of service frequency.
 
 ## Existing municipality boundaries
 
@@ -131,7 +141,8 @@ Decision: before public release, either confirm the exact licence and attributio
 3. RVA municipal UVW-WZ annual averages (2017–2026): imported as a precisely labelled administrative count, not an unemployment rate.
 4. Infrabel main tracks and operational points: imported as the real map overlay and municipal point counts.
 5. Official 2024 European and regional election results: validated and integrated from the IBZ XML exports; all 565 current municipalities are covered.
-6. Broader employment and registered-jobseeker indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
+6. Belgian Mobility GTFS stop locations: De Lijn, MIVB/STIB and TEC, imported as a static stops-only map layer.
+7. Broader employment and registered-jobseeker indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
 
 ## Ingestion status
 
@@ -143,12 +154,14 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **Infrabel main tracks and operational points are imported and validated.** GitHub Actions downloaded the CC0 GeoJSON exports, retained 951 active main-track geometries and 750 operational station/stop points, clipped and simplified the track geometry, and generated `public/data/infrabel-network.json` (400,076 bytes) plus `src/data/generated/infrabel-station-counts.json` (22,697 bytes). The importer is `scripts/ingest_infrabel.py`. All 750 points were assigned to one of the current 565 municipalities using point-in-polygon; the source's positional caveat is shown in the UI.
 
+**Belgian Mobility GTFS stop locations are imported and validated.** The importer downloads the static feeds for De Lijn, MIVB/STIB and TEC, reads only `stops.txt`, assigns stop points to current municipality polygons and generates `public/data/transit-stops.json` plus `src/data/generated/transit-stop-counts.json`. It intentionally excludes timetables, trips, routes and journey-planning data. Attribution is CC BY 4.0 and includes each operator and retrieval date.
+
 **NGI-IGN municipal boundaries 2025 are imported and validated.** The current map uses all 565 municipality geometries from NGI-IGN AdminVector, distributed through Opendatasoft's `georef-belgium-municipality` export and simplified by `scripts/build-boundaries.py`. The source's `ngi-standard-open` licence is covered by NGI's CC BY 4.0 open-data policy. The map displays the required attribution: `©NGI-IGN, 2025, licence CC BY 4.0`.
 
 ### 4. Federal, European and regional election results
 
 - Official open-data portal: https://verkiezingsresultaten.belgium.be/nl/open-data
-- Imported source files: `2019_Chamber.xml` and `2024_Chamber.xml`.
+- Imported source files: `2019_Chamber.xml`, `2024_Chamber.xml`, `2024_ParlementEurope.xml`, `2024_ParlementFlanders.xml`, `2024_ParlementWallonia.xml`, `2024_ParlementBrussels.xml` and `2024_ParlementGermanRegion.xml`.
 - The election portal's API documentation states that IBZ has waived copyright and related rights to the official election results to the extent possible under law (public-domain dedication): https://api.electionresults.belgium.be/
 - The 2019 XML contains 581 municipality result levels. The 2024 XML contains 592 municipality-labelled levels; 11 `E5` special voting centres are excluded, leaving 581 municipalities.
 - The election XML does not include NIS codes. Municipality names are matched to Statbel's REFNIS nomenclature valid on each election date. The 581 source municipality codes are then mapped to the current 565 NIS codes using Statbel's official merger table: https://statbel.fgov.be/nl/over-statbel/methodologie/classificaties/geografie
@@ -164,7 +177,7 @@ Decision: before public release, either confirm the exact licence and attributio
 - 2024 regional XML coverage: 300 Flemish source municipalities → 285 current municipalities; 262 Walloon source municipalities → 261 current municipalities; 19 Brussels municipalities → 19 current municipalities. The regional layers cover all 565 current municipalities without overlap. The Flemish XML also contains Brussels results, which are excluded from the Flemish layer and represented by Brussels Parliament results instead.
 - German-speaking Community Parliament results cover 9 municipalities and are shown as an additional profile result; the regional map layer uses Walloon Parliament results for Walloon municipalities.
 
-### 5. Census 2021 labour-market position
+### 6. Census 2021 labour-market position
 
 - Official Statbel source: https://statbel.fgov.be/nl/themas/census/arbeidsmarkt/situatie-op-de-arbeidsmarkt-werkgelegenheid-en-werkloosheid
 - Imported workbook: `T01_CAS_AGE_BE_NL.XLSX`, sheets for the population aged 15–64 and 20–64 in 2021.
