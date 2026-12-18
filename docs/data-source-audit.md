@@ -142,4 +142,16 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **NGI-IGN municipal boundaries 2025 are imported and validated.** The current map uses all 565 municipality geometries from NGI-IGN AdminVector, distributed through Opendatasoft's `georef-belgium-municipality` export and simplified by `scripts/build-boundaries.py`. The source's `ngi-standard-open` licence is covered by NGI's CC BY 4.0 open-data policy. The map displays the required attribution: `©NGI-IGN, 2025, licence CC BY 4.0`.
 
-The remaining source candidates in this audit are official election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
+### 4. Federal Chamber election results
+
+- Official open-data portal: https://verkiezingsresultaten.belgium.be/nl/open-data
+- Imported source files: `2019_Chamber.xml` and `2024_Chamber.xml`.
+- The election portal's API documentation states that IBZ has waived copyright and related rights to the official election results to the extent possible under law (public-domain dedication): https://api.electionresults.belgium.be/
+- The 2019 XML contains 581 municipality result levels. The 2024 XML contains 592 municipality-labelled levels; 11 `E5` special voting centres are excluded, leaving 581 municipalities.
+- The election XML does not include NIS codes. Municipality names are matched to Statbel's REFNIS nomenclature valid on each election date. The 581 source municipality codes are then mapped to the current 565 NIS codes using Statbel's official merger table: https://statbel.fgov.be/nl/over-statbel/methodologie/classificaties/geografie
+- The importer validates complete coverage of all 565 current municipalities for both years. Votes from municipalities merged in 2024/2025 are summed before party/list shares are calculated.
+- Six facility municipalities contain list votes for both language electoral colleges. The XML's declared valid/blank totals do not reconcile with the combined list votes in those municipalities. The importer uses the sum of all list votes as the share denominator and leaves blank-vote totals null for those six municipalities.
+- The municipality XML does not publish a registered-voter denominator, so turnout is not calculated.
+- Importer: `scripts/ingest_elections.py`; processed file: `src/data/generated/elections-chamber-2019-2024.json`.
+
+The remaining source candidates in this audit are regional election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
