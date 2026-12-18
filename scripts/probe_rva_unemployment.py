@@ -23,17 +23,27 @@ if len(payload) < 10_000:
 target.write_bytes(payload)
 
 book = xlrd.open_workbook(target, on_demand=True)
+municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
+current_names = {str(m["name"]).strip() for m in municipalities}
 preview = {"sourceUrl": URL, "bytes": len(payload), "sheets": []}
 for sheet in book.sheets():
     rows = []
     for row_index in range(min(sheet.nrows, 28)):
         values = [sheet.cell_value(row_index, col) for col in range(min(sheet.ncols, 16))]
         rows.append(values)
+    names = {str(sheet.cell_value(row_index, 0)).strip() for row_index in range(6, sheet.nrows) if sheet.cell_value(row_index, 0)}
+    matched = names & current_names
+    missing = sorted(current_names - names)
+    extra = sorted(names - current_names)
+    print(f"Municipality-name match: {len(matched)}/565; missing current names: {missing[:20]}; extra names: {extra[:20]}")
+    for key in ["Pajottegem", "Galmaarden", "Gooik", "Herne", "Beveren-Kruibeke-Zwijndrecht", "Beveren", "Kruibeke", "Zwijndrecht", "Tessenderlo-Ham", "Tessenderlo", "Ham"]:
+        if key in names:
+            print(f"MERGER NAME PRESENT: {key}")
     preview["sheets"].append({
         "name": sheet.name,
         "rows": sheet.nrows,
         "columns": sheet.ncols,
-        "preview": rows,
+        "preview": rows, "municipalityNameMatches": len(matched), "missingNames": missing, "extraNames": extra,
     })
     print(f"\nSHEET {sheet.name}: {sheet.nrows} rows x {sheet.ncols} columns")
     for row in rows[:20]:
