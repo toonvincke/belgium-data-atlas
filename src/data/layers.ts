@@ -1,4 +1,4 @@
-import { getElectionLists, getElectionResult } from "./elections";
+import { getElectionLists, getElectionListsByType, getElectionResult, getElectionResultByType } from "./elections";
 import { formatValue, getIndicator, getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getRailStationCount } from "./infrabel";
@@ -63,9 +63,23 @@ const LAYERS: MapLayer[] = [
   },
   {
     id: "elections",
-    label: "Verkiezingsuitslagen",
+    label: "Kamerverkiezingen",
     kind: "fill",
-    description: "Officiële Kamerverkiezingen van 2019 en 2024, geaggregeerd naar de huidige 565 gemeenten. Kleur = grootste lijst in 2024.",
+    description: "Officiële federale Kamerverkiezingen van 2019 en 2024, geaggregeerd naar de huidige 565 gemeenten. Kleur = grootste lijst in 2024.",
+    proposedSource: "elections",
+  },
+  {
+    id: "electionsEuropean",
+    label: "Europese verkiezingen",
+    kind: "fill",
+    description: "Officiële verkiezingen voor het Europees Parlement van 9 juni 2024, geharmoniseerd naar de huidige 565 gemeenten.",
+    proposedSource: "elections",
+  },
+  {
+    id: "electionsRegional",
+    label: "Regionale verkiezingen",
+    kind: "fill",
+    description: "Officiële resultaten van het Vlaams, Waals en Brussels Hoofdstedelijk Parlement van 9 juni 2024. Elke gemeente wordt gekoppeld aan het bevoegde regionale parlement.",
     proposedSource: "elections",
   },
 ];
@@ -85,7 +99,7 @@ const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
   { id: "welfare", label: "Welvaart", layers: ["income"] },
   { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
   { id: "mobility", label: "Mobiliteit", layers: ["rail"] },
-  { id: "politics", label: "Politiek", layers: ["elections"] },
+  { id: "politics", label: "Politiek", layers: ["elections", "electionsEuropean", "electionsRegional"] },
 ];
 
 const byId = (id: LayerId): MapLayer => LAYERS.find((l) => l.id === id) as MapLayer;
@@ -138,6 +152,8 @@ export function getLayerColumn(id: LayerId): string | undefined {
     case "rail":
       return "Operationele punten";
     case "elections":
+    case "electionsEuropean":
+    case "electionsRegional":
       return "Grootste lijst";
   }
 }
@@ -145,6 +161,8 @@ export function getLayerColumn(id: LayerId): string | undefined {
 /** Every municipality with what the given layer shows for it. */
 export function getLayerRows(id: LayerId): LayerRow[] {
   const lists = getElectionLists();
+  const europeanLists = getElectionListsByType("european");
+  const regionalLists = getElectionListsByType("regional");
   return getMunicipalities().map((municipality) => {
     const mId = municipality.id;
     switch (id) {
@@ -169,6 +187,15 @@ export function getLayerRows(id: LayerId): LayerRow[] {
         const result = getElectionResult(mId);
         const share = result?.leadingListShare ?? 0;
         const label = lists.find((l) => l.id === result?.leadingListId)?.label ?? "–";
+        return { municipality, value: `${label} · ${formatValue({ decimals: 1 }, share)} %`, sortValue: share };
+      }
+      case "electionsEuropean":
+      case "electionsRegional": {
+        const type = id === "electionsEuropean" ? "european" : "regional";
+        const result = getElectionResultByType(mId, type);
+        const sourceLists = type === "european" ? europeanLists : regionalLists;
+        const share = result?.leadingListShare ?? 0;
+        const label = sourceLists.find((l) => l.id === result?.leadingListId)?.label ?? "–";
         return { municipality, value: `${label} · ${formatValue({ decimals: 1 }, share)} %`, sortValue: share };
       }
     }

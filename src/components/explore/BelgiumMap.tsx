@@ -11,6 +11,7 @@ import {
   getElectionListColor,
   getLeadingListCounts,
   getElectionResult,
+  getElectionResultByType,
   getFillLayer,
   getIndicator,
   getLayerScale,
@@ -111,9 +112,12 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = ((rates[i] ?? 0) - min) / span;
       fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
     });
-  } else if (layer === "elections") {
+  } else if (layer === "elections" || layer === "electionsEuropean" || layer === "electionsRegional") {
     for (const m of all) {
-      const leading = getElectionResult(m.id)?.leadingListId;
+      const result = layer === "elections"
+        ? getElectionResult(m.id)
+        : getElectionResultByType(m.id, layer === "electionsEuropean" ? "european" : "regional");
+      const leading = result?.leadingListId;
       fills.set(m.id, `color-mix(in oklab, ${getElectionListColor(leading ?? "unknown")} 82%, ${LAND})`);
     }
   }
@@ -343,14 +347,25 @@ export function BelgiumMap({
   const hoveredShape = shapeById.get(hoveredId ?? "");
   const hovered = getMunicipality(hoveredId);
   const lists = getElectionLists(2024);
-  const leadingLists = getLeadingListCounts(2024);
+  const europeanLists = getElectionListsByType("european");
+  const regionalLists = getElectionListsByType("regional");
+  const activeElectionLists = fillLayer === "electionsEuropean" ? europeanLists : fillLayer === "electionsRegional" ? regionalLists : lists;
+  const leadingLists = fillLayer === "electionsEuropean"
+    ? getLeadingListCountsByType("european")
+    : fillLayer === "electionsRegional"
+      ? getLeadingListCountsByType("regional")
+      : getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
   const unemployment = getIndicator("unemployment");
   const income = getIndicator("income");
   const employmentRate = getIndicator("employmentRate");
   const censusUnemploymentRate = getIndicator("censusUnemploymentRate");
-  const hoveredElection = getElectionResult(hoveredId ?? "", 2024);
+  const hoveredElection = fillLayer === "electionsEuropean"
+    ? getElectionResultByType(hoveredId ?? "", "european")
+    : fillLayer === "electionsRegional"
+      ? getElectionResultByType(hoveredId ?? "", "regional")
+      : getElectionResult(hoveredId ?? "", 2024);
   const hoveredLeading = hoveredElection?.leadingListId;
 
   return (
@@ -588,12 +603,12 @@ export function BelgiumMap({
                   <dd className="text-right font-semibold tabular-nums">{censusUnemploymentRate ? `${formatValue(censusUnemploymentRate, getValue(hovered.id, "censusUnemploymentRate"))}%` : "–"}</dd>
                 </>
               )}
-              {show("elections") && hoveredLeading && (
+              {(show("elections") || show("electionsEuropean") || show("electionsRegional")) && hoveredLeading && (
                 <>
                   <dt className="text-muted-foreground">Grootste lijst</dt>
                   <dd className="flex items-center justify-end gap-1.5 font-semibold">
                     <span className="size-2 rounded-full" style={{ background: getElectionListColor(hoveredLeading) }} />
-                    {lists.find((l) => l.id === hoveredLeading)?.label} · {formatValue({ decimals: 1 }, hoveredElection?.leadingListShare)}%
+                    {activeElectionLists.find((l) => l.id === hoveredLeading)?.label} · {formatValue({ decimals: 1 }, hoveredElection?.leadingListShare)}%
                   </dd>
                 </>
               )}
@@ -647,7 +662,7 @@ export function BelgiumMap({
               </span>
             </span>
           )}
-          {fillLayer === "elections" && (
+          {(fillLayer === "elections" || fillLayer === "electionsEuropean" || fillLayer === "electionsRegional") && (
             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1" data-testid="map-legend">
               <span className="font-bold text-foreground">Kleur = grootste lijst</span>
               {leadingLists.map((l) => (

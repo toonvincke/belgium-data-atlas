@@ -1,13 +1,18 @@
 import electionData from "./generated/elections-chamber-2019-2024.json";
-import type { ElectionList, ElectionResult } from "./types";
+import additionalElectionData from "./generated/elections-2024-european-regional.json";
+import type { ElectionList, ElectionResult, ElectionResultType } from "./types";
 
 export type ElectionYear = 2019 | 2024;
 export const ELECTION_YEARS: ElectionYear[] = [2019, 2024];
 export const ELECTION_LABEL = "Federale Kamerverkiezingen";
 
 type ElectionRecord = (typeof electionData.municipalities)[number];
+type AdditionalElectionRecord = (typeof additionalElectionData.municipalities)[number];
 const RESULTS_BY_MUNICIPALITY = new Map(
   electionData.municipalities.map((row) => [row.id, row] as const),
+);
+const ADDITIONAL_RESULTS_BY_MUNICIPALITY = new Map(
+  additionalElectionData.municipalities.map((row) => [row.id, row] as const),
 );
 
 function colourHash(value: string): number {
@@ -70,6 +75,66 @@ export function getLeadingListCounts(year: ElectionYear = 2024): (ElectionList &
   const counts = new Map<string, number>();
   for (const municipality of electionData.municipalities) {
     const result = municipality.elections[String(year) as "2019" | "2024"];
+    counts.set(result.leadingListId, (counts.get(result.leadingListId) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([id, count]) => ({ ...(lists.get(id) ?? { id, label: id, color: getElectionListColor(id) }), count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "nl"))
+    .slice(0, 6);
+}
+
+
+/** Official 2024 European, regional and German-speaking Community parliament results. */
+export function getElectionResultByType(
+  municipalityId: string,
+  type: ElectionResultType,
+): ElectionResult | undefined {
+  const record = ADDITIONAL_RESULTS_BY_MUNICIPALITY.get(municipalityId) as AdditionalElectionRecord | undefined;
+  const raw = record?.[type];
+  if (!raw) return undefined;
+  return {
+    municipalityId,
+    year: 2024,
+    parliament: "parliament" in raw ? raw.parliament : undefined,
+    validVotes: raw.validVotes,
+    blankVotes: raw.blankVotes,
+    blankShare: raw.blankShare,
+    shares: raw.lists.map((list) => ({
+      listId: list.id,
+      label: list.name,
+      votes: list.votes,
+      share: list.share,
+    })),
+    leadingListId: raw.leadingListId,
+    leadingListShare: raw.leadingListShare,
+  };
+}
+
+export function getElectionListsByType(type: ElectionResultType): ElectionList[] {
+  const labels = new Map<string, Map<string, number>>();
+  for (const municipality of additionalElectionData.municipalities) {
+    const raw = municipality[type];
+    if (!raw) continue;
+    for (const list of raw.lists) {
+      const variants = labels.get(list.id) ?? new Map<string, number>();
+      variants.set(list.name, (variants.get(list.name) ?? 0) + 1);
+      labels.set(list.id, variants);
+    }
+  }
+  return [...labels.entries()]
+    .map(([id, variants]) => {
+      const label = [...variants.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "nl"))[0]?.[0] ?? id;
+      return { id, label, color: getElectionListColor(id) };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, "nl"));
+}
+
+export function getLeadingListCountsByType(type: ElectionResultType): (ElectionList & { count: number })[] {
+  const lists = new Map(getElectionListsByType(type).map((list) => [list.id, list] as const));
+  const counts = new Map<string, number>();
+  for (const municipality of additionalElectionData.municipalities) {
+    const result = municipality[type];
+    if (!result) continue;
     counts.set(result.leadingListId, (counts.get(result.leadingListId) ?? 0) + 1);
   }
   return [...counts.entries()]

@@ -93,7 +93,7 @@ Coverage and limitations:
 - Results for elections from 2004 onward include preference votes.
 - Before 2014, results were only published at canton level; municipal-level historical data are therefore not available for all elections.
 - Municipal elections after 2001 are handled by the regions/communities, so use the relevant regional official portals for those elections.
-- Intended first import: 2024 federal, regional and European election results, after confirming the precise geographic level and API response schema.
+- Validated imports: 2019/2024 Chamber results and 2024 European, Flemish, Walloon and Brussels Parliament results. The 2024 German-speaking Community Parliament results are retained as an additional profile result for 9 municipalities. Source XML structure, municipal coverage and list-vote totals have been validated.
 
 ### 5. Belgian Mobility Open Data Portal — public transport (optional extension)
 
@@ -130,7 +130,7 @@ Decision: before public release, either confirm the exact licence and attributio
 2. Statbel fiscal statistics by municipality (income year 2024): imported as the official wealth index.
 3. RVA municipal UVW-WZ annual averages (2017–2026): imported as a precisely labelled administrative count, not an unemployment rate.
 4. Infrabel main tracks and operational points: imported as the real map overlay and municipal point counts.
-5. Official 2024 federal/regional/European election results: integrate only after confirming API schema and municipality-level availability.
+5. Official 2024 European and regional election results: validated and integrated from the IBZ XML exports; all 565 current municipalities are covered.
 6. Broader employment and registered-jobseeker indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
 
 ## Ingestion status
@@ -145,7 +145,7 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **NGI-IGN municipal boundaries 2025 are imported and validated.** The current map uses all 565 municipality geometries from NGI-IGN AdminVector, distributed through Opendatasoft's `georef-belgium-municipality` export and simplified by `scripts/build-boundaries.py`. The source's `ngi-standard-open` licence is covered by NGI's CC BY 4.0 open-data policy. The map displays the required attribution: `©NGI-IGN, 2025, licence CC BY 4.0`.
 
-### 4. Federal Chamber election results
+### 4. Federal, European and regional election results
 
 - Official open-data portal: https://verkiezingsresultaten.belgium.be/nl/open-data
 - Imported source files: `2019_Chamber.xml` and `2024_Chamber.xml`.
@@ -155,7 +155,14 @@ Decision: before public release, either confirm the exact licence and attributio
 - The importer validates complete coverage of all 565 current municipalities for both years. Votes from municipalities merged in 2024/2025 are summed before party/list shares are calculated.
 - Six facility municipalities contain list votes for both language electoral colleges. The XML's declared valid/blank totals do not reconcile with the combined list votes in those municipalities. The importer uses the sum of all list votes as the share denominator and leaves blank-vote totals null for those six municipalities.
 - The municipality XML does not publish a registered-voter denominator, so turnout is not calculated.
-- Importer: `scripts/ingest_elections.py`; processed file: `src/data/generated/elections-chamber-2019-2024.json`.
+- Chamber importer: `scripts/ingest_elections.py`; processed file: `src/data/generated/elections-chamber-2019-2024.json`.
+- 2024 European/regional importer: `scripts/ingest_elections_2024.py`; processed file: `src/data/generated/elections-2024-european-regional.json`.
+- European 2024 XML: 593 municipality nodes, of which 12 E5 special voting centres are excluded; 581 source municipalities map to all 565 current municipalities. All declared valid-vote totals reconcile with the sum of list votes.
+- Regional XML coverage: 300 Flemish source municipalities map to 285 current municipalities; 262 Walloon source municipalities map to 261 current municipalities; 19 Brussels municipalities map to 19 current municipalities. The regional layer covers all 565 current municipalities without overlap.
+- The Flemish Parliament XML also contains 19 Brussels municipalities; these are excluded from the Flemish layer and represented by Brussels Parliament results. The German-speaking Community Parliament export covers 9 municipalities and is retained as an additional profile result; the regional layer uses Walloon Parliament results for Walloon municipalities.
+- 2024 European XML: 593 municipality nodes, of which 12 E5 special voting centres are excluded; 581 source municipalities map to all 565 current municipalities. All declared valid-vote totals reconcile with the sum of list votes.
+- 2024 regional XML coverage: 300 Flemish source municipalities → 285 current municipalities; 262 Walloon source municipalities → 261 current municipalities; 19 Brussels municipalities → 19 current municipalities. The regional layers cover all 565 current municipalities without overlap. The Flemish XML also contains Brussels results, which are excluded from the Flemish layer and represented by Brussels Parliament results instead.
+- German-speaking Community Parliament results cover 9 municipalities and are shown as an additional profile result; the regional map layer uses Walloon Parliament results for Walloon municipalities.
 
 ### 5. Census 2021 labour-market position
 
@@ -171,4 +178,4 @@ Decision: before public release, either confirm the exact licence and attributio
 - Caveat: Census 2021 is based on linked administrative registers and is not the Labour Force Survey (EAK). Its methodology differs from EAK and from the 2011 Census. Treat it as a 2021 municipal snapshot, not as an annual time series.
 - Importer: `scripts/ingest_census_employment.py`; processed file: `src/data/generated/census-labour-market-2021.json`.
 
-The remaining source candidates in this audit are regional election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
+The remaining source candidates in this audit are broader non-benefit registered-jobseeker/employment indicators. The 2024 European and regional election datasets are now validated and integrated.
