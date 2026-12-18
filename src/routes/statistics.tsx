@@ -41,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten. Bevolking (1992–2026) en de welvaartsindex (inkomstenjaar 2024) zijn officiële Statbel-data; werkloosheid en mediane leeftijd zijn illustratief.",
+        content: "Vergelijk Belgische gemeenten. Bevolking (1992–2026), de welvaartsindex (2024) en RVA-werkzoekenden (2017–2026) zijn officiële data; mediane leeftijd is illustratief.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en inkomensgegevens en duidelijk gemarkeerde voorbeeldindicatoren.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en inkomensgegevens, RVA-werkloosheidsstatistieken en duidelijk gemarkeerde voorbeeldindicatoren.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -108,7 +108,7 @@ function StatisticsPage() {
         eyebrow="02 — Statistieken"
         title="Vergelijken, helder en precies."
         description="Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode. Lees de trend, het verschil en de onderliggende waarden in één werkomgeving."
-        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Werkloosheid & leeftijd: demo" /><SourceTag source="statbel" status="actual" /></div>}
+        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Mediane leeftijd: demo" /><SourceTag source="statbel" status="actual" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
