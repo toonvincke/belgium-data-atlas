@@ -21,10 +21,12 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 - Geography: 1992–2018 source sheets use 589 municipalities; 2019–2024 use 581; 2025–2026 use 565. Historical counts are summed to the current 565 municipalities using Statbel's official 2019 and 2025 REFNIS changes. The importer validates all 565 codes and reconciles each year's municipal total exactly to Statbel's Belgium total.
 
 **Population structure**
-- Dataset: Population by place of residence, nationality, marital status, age and sex.
-- Open-data catalogue includes recent annual files (including 2025/2026).
+- Dataset: *Population by place of residence, nationality, marital status, age and sex* (Statbel dataset family `TF_SOC_POP_STRUCT`).
+- The Statbel open-data catalogue lists annual files for 2025 and 2026: https://statbel.fgov.be/en/open-data?category=89
+- First candidate for integration: the 2026 edition, reference date 1 January 2026. Direct archive: https://statbel.fgov.be/sites/default/files/files/opendata/bevolking%20naar%20woonplaats%2C%20nationaliteit%20burgelijke%20staat%20%2C%20leeftijd%20en%20geslacht/TF_SOC_POP_STRUCT_2026.zip
 - Intended use: age structure, median age and demographic composition.
-- Granularity and variable definitions must be read from the chosen annual file's metadata before processing.
+- Before integration, inspect the archive's actual schema and validate that it contains municipality-level records, determine whether ages are single years or grouped, confirm all 565 current NIS codes, and reconcile municipality totals against the official 2026 population series.
+- Do not mark the dataset validated or display a real median age until those checks pass. Do not infer municipality-level values from regional totals.
 
 **Fiscal income**
 - Dataset: Fiscal statistics by municipality.
