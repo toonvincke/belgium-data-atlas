@@ -81,6 +81,20 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
       fills.set(m.id, `color-mix(in oklab, var(--scale-income) ${Math.round(6 + t * 90)}%, ${LAND})`);
     });
+  } else if (layer === "employmentRate") {
+    const values = all.map((m) => getValue(m.id, "employmentRate") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-employment) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
+  } else if (layer === "censusUnemploymentRate") {
+    const values = all.map((m) => getValue(m.id, "censusUnemploymentRate") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
   } else if (layer === "unemployment") {
     const rates = all.map((m) => getValue(m.id, "unemployment") ?? 0);
     const min = Math.min(...rates);
@@ -326,6 +340,8 @@ export function BelgiumMap({
   const population = getIndicator("population");
   const unemployment = getIndicator("unemployment");
   const income = getIndicator("income");
+  const employmentRate = getIndicator("employmentRate");
+  const censusUnemploymentRate = getIndicator("censusUnemploymentRate");
   const hoveredElection = getElectionResult(hoveredId ?? "", 2024);
   const hoveredLeading = hoveredElection?.leadingListId;
 
@@ -542,6 +558,18 @@ export function BelgiumMap({
                   <dd className="text-right font-semibold tabular-nums">{income ? formatValue(income, getValue(hovered.id, "income")) : "–"}</dd>
                 </>
               )}
+              {show("employmentRate") && (
+                <>
+                  <dt className="text-muted-foreground">Werkgelegenheidsgraad 20-64 (2021)</dt>
+                  <dd className="text-right font-semibold tabular-nums">{employmentRate ? `${formatValue(employmentRate, getValue(hovered.id, "employmentRate"))}%` : "–"}</dd>
+                </>
+              )}
+              {show("censusUnemploymentRate") && (
+                <>
+                  <dt className="text-muted-foreground">Werkloosheidsgraad 15-64 (2021)</dt>
+                  <dd className="text-right font-semibold tabular-nums">{censusUnemploymentRate ? `${formatValue(censusUnemploymentRate, getValue(hovered.id, "censusUnemploymentRate"))}%` : "–"}</dd>
+                </>
+              )}
               {show("elections") && hoveredLeading && (
                 <>
                   <dt className="text-muted-foreground">Grootste lijst</dt>
@@ -594,7 +622,7 @@ export function BelgiumMap({
                 {`laag · ${scale.min}`}
                 <span
                   className="h-2 w-20 rounded-full"
-                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : "--scale-rate"}))` }}
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
                   aria-hidden
                 />
                 {`${scale.max} · hoog`}
