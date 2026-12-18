@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -42,6 +42,30 @@ describe("Belgium Insight data modules", () => {
       expect(getPopulation(municipality.id)?.populationByYear).toHaveLength(35);
       expect(getValue(municipality.id, "population")).toBe(getPopulation(municipality.id)?.populationByYear[34]);
       expect(getRvaUnemployment(municipality.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
+    }
+  });
+
+  it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
+    const datasets = getDatasets();
+    for (const id of ["ngi-municipal-boundaries", "infrabel-main-tracks", "infrabel-stations", "elections-chamber-2019-2024"]) {
+      expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
+    }
+    const municipalities = getMunicipalities();
+    expect(getLayerRows("rail")).toHaveLength(565);
+    expect(getLayerRows("elections")).toHaveLength(565);
+    expect(getLeadingListCounts(2024).length).toBeGreaterThan(0);
+    expect(getElectionLists(2019).length).toBeGreaterThan(0);
+    for (const municipality of municipalities) {
+      expect(getRailStationCount(municipality.id)).toBeGreaterThanOrEqual(0);
+      for (const year of [2019, 2024] as const) {
+        const result = getElectionResult(municipality.id, year);
+        expect(result).toBeDefined();
+        expect(result?.validVotes).toBeGreaterThan(0);
+        expect(result?.shares[0]?.listId).toBe(result?.leadingListId);
+        expect(result?.leadingListShare).toBe(result?.shares[0]?.share);
+        expect(result?.shares.reduce((sum, item) => sum + item.votes, 0)).toBe(result?.validVotes);
+        expect(result?.shares.reduce((sum, item) => sum + item.share, 0)).toBeCloseTo(100, 0);
+      }
     }
   });
 
