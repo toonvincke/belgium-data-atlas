@@ -304,9 +304,9 @@ export function BelgiumMap({
             <path d="M72 0H0V72" fill="none" stroke="var(--foreground)" strokeOpacity={0.045} strokeWidth={1} />
           </pattern>
           <linearGradient id="land-light" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={MAP_WIDTH * 0.55} y2={MAP_HEIGHT}>
-            <stop offset="0" stopColor="var(--foreground)" stopOpacity={0.13} />
-            <stop offset="0.45" stopColor="var(--foreground)" stopOpacity={0} />
-            <stop offset="1" stopColor="var(--map-shadow)" stopOpacity={0.3} />
+            <stop offset="0" stopColor="var(--map-highlight)" stopOpacity={0.35} />
+            <stop offset="0.45" stopColor="var(--map-highlight)" stopOpacity={0} />
+            <stop offset="1" stopColor="var(--map-shadow)" stopOpacity={0.12} />
           </linearGradient>
         </defs>
         <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#atlas-grid)" pointerEvents="none" aria-hidden />

@@ -6,16 +6,13 @@ import { z } from "zod";
 import { BelgiumMap } from "@/components/explore/BelgiumMap";
 import { DetailPanel } from "@/components/explore/DetailPanel";
 import { LayerPanel } from "@/components/explore/LayerPanel";
-import { PageHeader } from "@/components/layout/PageHeader";
 import {
   DEFAULT_LAYERS,
   filterMunicipalities,
   getFillLayer,
-  getMunicipalities,
   getMunicipality,
   getProvinces,
   getRegion,
-  getRegions,
   isLayerId,
   toggleLayer as nextLayers,
   type LayerId,
@@ -96,18 +93,7 @@ function ExplorePage() {
 
   return (
     <div className="flex flex-col lg:h-full">
-      <PageHeader
-        eyebrow="01 — Verkennen"
-        title="België in kaart."
-        description="Verken alle steden en gemeenten, schakel een thema in en klik door naar het profiel van een plaats. De kleur volgt steeds de actieve kaartlaag."
-        aside={
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-muted-foreground">
-            <span><strong className="mr-1.5 text-lg font-extrabold text-foreground">{getMunicipalities().length}</strong> steden en gemeenten</span>
-            <span><strong className="mr-1.5 text-lg font-extrabold text-foreground">{getRegions().length}</strong> gewesten</span>
-            <span><strong className="mr-1.5 text-lg font-extrabold text-foreground">{getProvinces().length}</strong> provincies</span>
-          </div>
-        }
-      />
+      <h1 className="sr-only">Verkennen: kaart van alle steden en gemeenten</h1>
       <div
         className={cn(
           "flex flex-col lg:grid lg:min-h-0 lg:flex-1",
