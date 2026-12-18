@@ -28,13 +28,6 @@ const LAYERS: MapLayer[] = [
     proposedSource: "statbel",
   },
   {
-    id: "density",
-    label: "Bevolkingsdichtheid",
-    kind: "fill",
-    description: "Officiële Statbel-bevolkingsdichtheid per km² op 1 januari. De historische tijdreeks loopt van 1992 tot 2026 en houdt rekening met de oppervlakte per jaar.",
-    proposedSource: "statbel",
-  },
-  {
     id: "medianAge",
     label: "Mediane leeftijd",
     kind: "fill",
@@ -163,8 +156,6 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Bevolking";
     case "medianAge":
       return "Mediane leeftijd";
-    case "density":
-      return "Inwoners per km²";
     case "density":
       return "Inwoners per km²";
     case "income":
