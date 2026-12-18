@@ -19,8 +19,10 @@ import {
   getMunicipality,
   getRailStationCount,
   loadInfrabelNetwork,
+  loadTransitStops,
   getValue,
   type InfrabelNetwork,
+  type TransitStop,
   loadMunicipalityShapes,
   project,
   type LayerId,
@@ -30,6 +32,11 @@ import {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 10;
 const LAND = "var(--map-land)";
+const TRANSIT_COLOURS: Record<TransitStop["operator"], string> = {
+  delijn: "#2878c8",
+  stibmivb: "#009b70",
+  tec: "#e45151",
+};
 
 interface View {
   k: number;
@@ -183,6 +190,8 @@ export function BelgiumMap({
   const [loadFailed, setLoadFailed] = useState(false);
   const [infrabel, setInfrabel] = useState<InfrabelNetwork | null>(null);
   const [railLoadFailed, setRailLoadFailed] = useState(false);
+  const [transitStops, setTransitStops] = useState<TransitStop[]>([]);
+  const [transitLoadFailed, setTransitLoadFailed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
 
@@ -211,6 +220,18 @@ export function BelgiumMap({
     };
   }, [layers, infrabel]);
 
+  useEffect(() => {
+    if (!layers.has("transitStops") || transitStops.length > 0) return;
+    let alive = true;
+    loadTransitStops().then(
+      (data) => alive && setTransitStops(data.stops),
+      () => alive && setTransitLoadFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [layers, transitStops.length]);
+
   const projectedRailLines = useMemo(
     () => (infrabel?.lines ?? []).map((line) => ({
       id: line.id,
@@ -229,6 +250,19 @@ export function BelgiumMap({
     () => new Set(projectedStations.map((station) => station.municipalityId).filter((id): id is string => Boolean(id))),
     [projectedStations],
   );
+  const projectedTransitStops = useMemo(
+    () => transitStops.map((stop) => ({ ...stop, ...project(stop.lon, stop.lat) })),
+    [transitStops],
+  );
+  const visibleTransitStops = useMemo(
+    () => projectedTransitStops.filter((stop) => {
+      const x = stop.x * view.k + view.x;
+      const y = stop.y * view.k + view.y;
+      return x >= -12 && x <= MAP_WIDTH + 12 && y >= -12 && y <= MAP_HEIGHT + 12;
+    }),
+    [projectedTransitStops, view],
+  );
+
   const fillLayer = getFillLayer([...layers]);
   const fills = useMemo(() => buildFills(fillLayer), [fillLayer]);
   const scale = useMemo(() => (fillLayer ? getLayerScale(fillLayer) : undefined), [fillLayer]);
@@ -525,6 +559,29 @@ export function BelgiumMap({
             </text>
           )}
 
+          {show("transitStops") && view.k >= 2.2 && (
+            <g pointerEvents="none">
+              {visibleTransitStops.map((stop) => (
+                <circle
+                  key={stop.id}
+                  cx={stop.x}
+                  cy={stop.y}
+                  r={1.35 * inv}
+                  fill={selectedId === stop.municipalityId ? "var(--primary)" : TRANSIT_COLOURS[stop.operator]}
+                  stroke="var(--background)"
+                  strokeWidth={0.45}
+                  vectorEffect="non-scaling-stroke"
+                  opacity={selectedId && stop.municipalityId !== selectedId ? 0.55 : 0.9}
+                />
+              ))}
+            </g>
+          )}
+          {show("transitStops") && transitStops.length === 0 && view.k >= 2.2 && (
+            <text x={MAP_WIDTH / 2} y={MAP_HEIGHT / 2} textAnchor="middle" className="fill-muted-foreground text-sm" pointerEvents="none">
+              {transitLoadFailed ? "OV-haltes konden niet geladen worden." : "OV-haltes laden…"}
+            </text>
+          )}
+
           {/* Names: more appear as you zoom in */}
           <g pointerEvents="none">
             {nodes.map((n) => {
@@ -647,7 +704,7 @@ export function BelgiumMap({
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2">
         <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground shadow-depth backdrop-blur-sm">
           {layers.size === 0 && <span>Geen lagen actief. Zet er een aan in de lagenlijst.</span>}
-          {layers.size > 0 && !fillLayer && !show("rail") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
+          {layers.size > 0 && !fillLayer && !show("rail") && !show("transitStops") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
           {scale && (
             <span className="flex flex-col gap-1" data-testid="map-legend">
               <span className="font-bold text-foreground">{`Kleur = ${scale.label}`}</span>
@@ -671,6 +728,15 @@ export function BelgiumMap({
                   {l.label} ({l.count})
                 </span>
               ))}
+            </span>
+          )}
+          {show("transitStops") && (
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-bold text-foreground">OV-haltes</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.delijn }} aria-hidden />De Lijn</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.stibmivb }} aria-hidden />MIVB/STIB</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.tec }} aria-hidden />TEC</span>
+              <span className="text-subtle">{view.k < 2.2 ? "Zoom in om haltes te zien" : transitLoadFailed ? "Gegevens niet geladen" : `${visibleTransitStops.length.toLocaleString("nl-BE")} zichtbaar`}</span>
             </span>
           )}
           {show("rail") && (
