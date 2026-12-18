@@ -62,12 +62,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Opnieuw proberen
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Naar de startpagina
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Belgium Insight" },
       {
         name: "description",
-        content: "Een prototype om Belgische openbare data te verkennen. Alle waarden zijn illustratieve voorbeelddata.",
+        content: "Verken officiële Belgische openbare data over bevolking, bevolkingsdichtheid, werk, welvaart, mobiliteit en verkiezingen.",
       },
       { property: "og:title", content: "Belgium Insight" },
       {
