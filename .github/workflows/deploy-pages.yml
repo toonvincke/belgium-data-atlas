@@ -42,6 +42,7 @@ jobs:
       - name: Add GitHub Pages SPA fallback and verify static assets
         run: |
           cp "$PAGES_OUTPUT_DIR/index.html" "$PAGES_OUTPUT_DIR/404.html"
+          touch "$PAGES_OUTPUT_DIR/.nojekyll"
           test -f "$PAGES_OUTPUT_DIR/index.html"
           test -f "$PAGES_OUTPUT_DIR/404.html"
           test -f "$PAGES_OUTPUT_DIR/data/municipalities.geojson"
