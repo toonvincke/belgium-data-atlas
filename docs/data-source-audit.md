@@ -194,4 +194,4 @@ Decision: before public release, either confirm the exact licence and attributio
 - Caveat: Census 2021 is based on linked administrative registers and is not the Labour Force Survey (EAK). Its methodology differs from EAK and from the 2011 Census. Treat it as a 2021 municipal snapshot, not as an annual time series.
 - Importer: `scripts/ingest_census_employment.py`; processed file: `src/data/generated/census-labour-market-2021.json`.
 
-The remaining source candidates in this audit are broader non-benefit registered-jobseeker/employment indicators. The 2024 European and regional election datasets are now validated and integrated.
+The remaining source candidates are broader non-benefit registered-jobseeker/employment indicators. The 2024 European and regional election datasets, Belgian public-transport stop locations and Statbel municipal density series are now validated and integrated. The synthetic rail-access score and demo correlations are no longer presented.
