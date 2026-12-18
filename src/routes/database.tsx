@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Input } from "@/components/ui/input";
 import {
   DATASET_STATUS,
-  PIPELINE_DONE,
   PIPELINE_STEPS,
   getDataset,
   getDatasets,
@@ -31,12 +30,12 @@ export const Route = createFileRoute("/database")({
       { title: "Databank · Belgium Insight" },
       {
         name: "description",
-        content: "Catalogus van voorgestelde openbare databronnen voor Belgium Insight: Statbel, Infrabel en officiële verkiezingsuitslagen, nog niet ingeladen of gevalideerd.",
+        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. De Statbel-fiscale inkomensdata voor 2024 zijn ingeladen en gevalideerd.",
       },
       { property: "og:title", content: "Databank · Belgium Insight" },
       {
         property: "og:description",
-        content: "Voorgestelde openbare databronnen, nog niet ingeladen of gevalideerd: Statbel, Infrabel en officiële verkiezingsuitslagen.",
+        content: "Belgische open databronnen met bronvermelding, licentie en actuele inleesstatus.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -45,16 +44,17 @@ export const Route = createFileRoute("/database")({
   component: DatabasePage,
 });
 
-function StatusBadge({ className }: { className?: string }) {
+function StatusBadge({ className, status = "proposed" }: { className?: string; status?: "proposed" | "validated" }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm border border-demo/30 bg-demo/10 px-1.5 py-0.5 tabular-nums text-[0.625rem] uppercase tracking-wider text-demo",
+        "inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 tabular-nums text-[0.625rem] uppercase tracking-wider",
+        status === "validated" ? "border-primary/30 bg-primary/10 text-primary" : "border-demo/30 bg-demo/10 text-demo",
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-demo" aria-hidden />
-      Voorgesteld
+      <span className={cn("size-1.5 rounded-full", status === "validated" ? "bg-primary" : "bg-demo")} aria-hidden />
+      {status === "validated" ? "Ingeladen · gevalideerd" : "Voorgesteld"}
     </span>
   );
 }
@@ -68,11 +68,13 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
     ["Niveau", dataset.granularity],
     ["Verwacht formaat", dataset.expectedFormat],
     ["Verwachte update", dataset.expectedCadence],
+    ["Referentieperiode", dataset.referencePeriod ?? "Nog te bepalen"],
+    ["Licentie", dataset.license ?? "Nog te bevestigen"],
   ] as const;
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <StatusBadge />
+        <StatusBadge status={dataset.status} />
         <h2 className="mt-2 text-base font-bold tracking-tight">{dataset.title}</h2>
         <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{dataset.description}</p>
       </div>
@@ -90,7 +92,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
         <SectionLabel className="mb-2">Status van het inladen</SectionLabel>
         <ol className="flex flex-col gap-1.5">
           {PIPELINE_STEPS.map((step, i) => {
-            const done = i < PIPELINE_DONE;
+            const done = i < (dataset.status === "validated" ? PIPELINE_STEPS.length : 1);
             return (
               <li key={step} className={cn("flex items-center gap-2 text-[0.8125rem]", done ? "text-foreground" : "text-subtle")}>
                 <span
@@ -122,8 +124,9 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
       </div>
 
       <p className="rounded-md border border-border bg-background p-3 text-xs leading-relaxed text-subtle">
-        Deze fiche beschrijft een bron die we voorstellen te gebruiken. Er is nog niets gedownload of nagekeken, dus de
-        gegevens hierboven zijn verwachtingen die we bij de uitgever moeten bevestigen, ook de licentievoorwaarden.
+        {dataset.status === "validated"
+          ? "Deze dataset is effectief gedownload, gekoppeld aan alle 565 gemeenten en gecontroleerd op volledige NIS-code-dekking. De verwerkte JSON staat in de repository; de ruwe bron blijft bij Statbel."
+          : "Deze fiche beschrijft een bron die we voorstellen te gebruiken. De gegevens, licentie en technische structuur moeten nog verder worden bevestigd voordat ze in de app worden ingeladen."}
       </p>
     </div>
   );
@@ -163,9 +166,9 @@ function DatabasePage() {
       <PageHeader
         eyebrow="04 — Databank"
         title="Van bron naar betrouwbare data."
-        description="Openbare bronnen waarop we willen voortbouwen. Elke fiche is nog niet ingeladen of gevalideerd; geen enkele voedt de app al."
+        description="Openbare Belgische databronnen met hun licentie, geografisch niveau en verwerkingsstatus. De Statbel-inkomensdata voor 2024 voeden inmiddels de statistieken."
         aside={
-          <span className="inline-flex rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-demo">
+          <span className="inline-flex rounded-sm border border-primary/30 bg-primary/10 px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-primary">
             {DATASET_STATUS}
           </span>
         }
@@ -216,7 +219,7 @@ function DatabasePage() {
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-3.5 py-10 text-center text-muted-foreground">
-                    Geen voorgestelde dataset gevonden. Probeer een andere zoekterm of bron.
+                    Geen dataset gevonden. Probeer een andere zoekterm of bron.
                   </td>
                 </tr>
               )}
@@ -251,7 +254,7 @@ function DatabasePage() {
                     <td className="px-3 py-2.5 text-muted-foreground">{d.theme}</td>
                     <td className="px-3 py-2.5 text-muted-foreground">{d.granularity}</td>
                     <td className="px-3 py-2.5">
-                      <StatusBadge />
+                      <StatusBadge status={d.status} />
                     </td>
                   </tr>
                 );
@@ -265,7 +268,7 @@ function DatabasePage() {
             <DatasetDetail dataset={selected} />
           ) : (
             <p className="py-8 text-center text-[0.8125rem] text-muted-foreground">
-              Kies een dataset om te zien waar die vandaan zou komen en hoe die gebruikt zou worden.
+              Kies een dataset om de bron, licentie, referentieperiode en het gebruik in de app te bekijken.
             </p>
           )}
         </Panel>
