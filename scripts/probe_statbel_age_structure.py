@@ -94,7 +94,7 @@ def main() -> None:
     }
     preview_path = OUT_DIR / "preview.json"
     preview_path.write_text(
-        json.dumps(preview, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(preview, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     print(f"Archive files: {names}")
