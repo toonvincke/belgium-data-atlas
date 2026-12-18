@@ -6,13 +6,13 @@ import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
 import {
   ELECTION_LABEL,
-  FIRST_YEAR,
   LATEST_YEAR,
   formatValue,
   getDerivedValue,
   getElectionLists,
   getElectionResult,
   getIndicators,
+  isRealIndicator,
   getLayer,
   getLayerRows,
   getLeadingListCounts,
@@ -131,24 +131,35 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       <section>
         <div className="mb-2 flex items-center justify-between gap-2">
           <SectionLabel>{`Indicatoren · ${LATEST_YEAR}`}</SectionLabel>
-          <DemoBadge />
         </div>
         <dl className="grid grid-cols-2 gap-2">
-          {getIndicators().map((ind) => (
+          {getIndicators().map((ind) => {
+            const series = getSeries(m.id, ind.id);
+            const periodLabel = series.length === 1
+              ? String(series[0]?.year ?? LATEST_YEAR)
+              : series.length > 1
+                ? `${series[0]?.year}–${String(series[series.length - 1]?.year ?? LATEST_YEAR).slice(2)}`
+                : "Geen data";
+            return (
             <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
-              <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
+              <div className="flex items-center justify-between gap-1">
+                <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
+                {isRealIndicator(ind.id)
+                  ? <SourceTag source={ind.proposedSource} status="actual" />
+                  : <DemoBadge label="Demo" />}
+              </div>
               <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
                 {formatValue(ind, getValue(m.id, ind.id))}
                 <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
               </dd>
               <div className="mt-1.5 flex items-center justify-between">
-                <Sparkline series={getSeries(m.id, ind.id)} />
-                <span className="tabular-nums text-[0.5625rem] text-subtle">{`${FIRST_YEAR}–${String(LATEST_YEAR).slice(2)}`}</span>
+                <Sparkline series={series} />
+                <span className="tabular-nums text-[0.5625rem] text-subtle">{periodLabel}</span>
               </div>
             </div>
-          ))}
+          );
+          })}
         </dl>
-        <SourceTag source="statbel" className="mt-2 block" />
       </section>
 
       <section>
