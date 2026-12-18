@@ -130,7 +130,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
 
       <section>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <SectionLabel>{`Indicatoren · ${LATEST_YEAR}`}</SectionLabel>
+          <SectionLabel>Indicatoren</SectionLabel>
         </div>
         <dl className="grid grid-cols-2 gap-2">
           {getIndicators().map((ind) => {
