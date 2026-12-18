@@ -2,11 +2,12 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Two official Statbel datasets are imported and validated for all 565 current municipalities:
-> - Population on 1 January, 1992–2026.
-> - Fiscal income statistics, income year 2024 (including the official wealth index).
+> **Data status:** Three official datasets are imported and validated for all 565 current municipalities:
+> - Statbel population on 1 January, 1992–2026.
+> - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
+> - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 >
-> Unemployment, median age, rail-access scores and election results are still clearly labelled illustrative demo values. Municipality names and NIS codes are real; rail links are schematic and election lists are fictional.
+> Median age, rail-access scores and election results remain clearly labelled illustrative demo values. Municipality names and NIS codes are real; rail links are schematic and election lists are fictional.
 
 The interface is in Dutch.
 
@@ -15,9 +16,9 @@ The interface is in Dutch.
 | Section | What it does |
 | --- | --- |
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable layers, colour by theme, filters by region and province, a full-list screen and a collapsible detail panel. |
-| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends are real for 1992–2026; the Statbel wealth index is real for 2024. Other indicators remain demo values. |
+| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age remains a demo value. |
 | **Inzichten** (Intelligence) | Discovery cards for possible relationships between demo indicators. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; the two Statbel datasets are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; the two Statbel datasets and the RVA dataset are validated and integrated. |
 
 ## What is deliberately not in it
 
@@ -32,19 +33,19 @@ All data access goes through `src/data` (imported as `@/data`):
 
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: real municipality list plus a demo size class used by sample indicators.
-- `indicators.ts`: real Statbel population and wealth-index values, plus generated demo values for unemployment and median age.
+- `indicators.ts`: real Statbel population and wealth-index values and real RVA-UVW-WZ counts, plus generated demo values for median age.
 - `rail.ts`, `elections.ts`: schematic rail links and fictional election results.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
 - `generated/statbel-population-1992-2026.json`: population by municipality, sex and year, harmonised to current 2025 NIS codes.
-- `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
+- `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.\n- `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
 - `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
 Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
-- `scripts/ingest_statbel_income.py`
+- `scripts/ingest_statbel_income.py`\n- `scripts/ingest_rva_unemployment.py`
 
-GitHub Actions downloads the official Statbel workbooks, validates NIS-code coverage and totals, then commits the processed JSON. Raw workbooks are not committed. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
+GitHub Actions downloads the official Statbel and RVA workbooks, validates municipality coverage and totals where available, then commits the processed JSON. Raw workbooks are not committed. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
 ## Running locally
 
