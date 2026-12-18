@@ -2,12 +2,13 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Five official datasets are imported and validated:
+> **Data status:** Six official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 > - Infrabel main tracks in operation.
 > - Infrabel operational stations and stops (750 points).
+> - NGI-IGN 2025 municipal boundaries for all 565 municipalities (CC BY 4.0).
 >
 > Median age, the rail-access correlation indicator and election results remain illustrative demo values. The map's railway geometry and station/stop points are real; election lists are fictional.
 
@@ -80,7 +81,4 @@ React, TypeScript, TanStack Router, Tailwind CSS and Recharts.
 
 ## Municipality boundaries
 
-Boundaries, names and NIS codes are real (2025 list, 565 municipalities). They come from
-Opendatasoft's `georef-belgium-municipality` export and are simplified for display by
-`scripts/build-boundaries.py`. Confirm the licence and attribution of that exact export,
-or replace it with Statbel's own boundary files, before public release.
+Boundaries, names and NIS codes are real (2025 list, 565 municipalities). The source is NGI-IGN AdminVector, distributed through Opendatasoft as `georef-belgium-municipality`. The NGI identifies its `ngi-standard-open` licence as CC BY 4.0. Geometry is simplified for display by `scripts/build-boundaries.py`. Attribution: `©NGI-IGN, 2025, licence CC BY 4.0`.
