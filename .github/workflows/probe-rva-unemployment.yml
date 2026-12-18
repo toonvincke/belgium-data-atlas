@@ -1,0 +1,30 @@
+name: Inspect RVA municipal unemployment source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/probe-rva-unemployment.yml"
+      - "scripts/probe_rva_unemployment.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-rva:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official RVA workbook
+        run: |
+          python -m pip install --quiet xlrd
+          python scripts/probe_rva_unemployment.py
+      - name: Store source and preview as short-lived artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rva-municipal-unemployment-inspection
+          path: rva-unemployment/
+          retention-days: 7
