@@ -3,6 +3,7 @@ import { getMunicipalities, getMunicipality } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
+import { getCensusLabourMarket } from "./census";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
