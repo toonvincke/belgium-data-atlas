@@ -1,0 +1,66 @@
+name: Deploy static site to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build static GitHub Pages site
+        run: bun run build:pages
+      - name: Locate static output
+        run: |
+          if [ -d ".output/public" ]; then
+            echo "PAGES_OUTPUT_DIR=.output/public" >> "$GITHUB_ENV"
+          elif [ -d "dist" ]; then
+            echo "PAGES_OUTPUT_DIR=dist" >> "$GITHUB_ENV"
+          else
+            echo "No static output directory found."
+            find . -maxdepth 3 -type d \( -name public -o -name dist \) -print
+            exit 1
+          fi
+      - name: Verify all application routes were prerendered
+        run: |
+          for route in index.html statistics/index.html intelligence/index.html database/index.html; do
+            if [ ! -f "$PAGES_OUTPUT_DIR/$route" ]; then
+              echo "Missing prerendered route: $route"
+              find "$PAGES_OUTPUT_DIR" -maxdepth 3 -type f | head -100
+              exit 1
+            fi
+          done
+          test -f "$PAGES_OUTPUT_DIR/data/municipalities.geojson"
+          test -f "$PAGES_OUTPUT_DIR/data/infrabel-network.json"
+          test -f "$PAGES_OUTPUT_DIR/data/transit-stops.json"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.PAGES_OUTPUT_DIR }}
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
