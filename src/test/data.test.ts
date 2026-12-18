@@ -112,6 +112,7 @@ describe("Belgium Insight data modules", () => {
     expect(all).toHaveLength(565);
     expect(new Set(all.map((m) => m.id)).size).toBe(565);
     expect(getLayerRows("population")).toHaveLength(565);
+    expect(getLayerRows("medianAge")).toHaveLength(565);
   });
 
   it("keeps only one colour layer on at a time", () => {
@@ -125,6 +126,7 @@ describe("Belgium Insight data modules", () => {
   it("lists every layer once: population on its own, the rest under a main theme", () => {
     const groups = getLayerGroups();
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
+    expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge"]);
     expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["employmentRate", "censusUnemploymentRate", "unemployment"]);
     expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections"]);
