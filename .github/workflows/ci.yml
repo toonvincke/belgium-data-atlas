@@ -43,6 +43,7 @@ jobs:
             exit 1
           fi
           cp "$output/index.html" "$output/404.html"
+          touch "$output/.nojekyll"
           for route in index.html 404.html; do
             test -f "$output/$route" || { echo "Missing prerendered route: $route"; exit 1; }
           done
