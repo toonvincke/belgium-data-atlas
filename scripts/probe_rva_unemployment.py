@@ -74,28 +74,26 @@ def norm_name(value):
 
 ref_wb = load_workbook(ref_path, read_only=True, data_only=True)
 ref_sheet = ref_wb["TU_COM_REFNIS"]
-aliases = {}
-collisions = []
 current_codes = {str(m["id"]).zfill(5) for m in municipalities}
+alias_candidates = {}
 for row in ref_sheet.iter_rows(min_row=2, values_only=True):
-    level, code, _parent, german, french, dutch, _start, end = row[:8]
-    if str(level) != "4" or str(code).zfill(5) not in current_codes:
-        continue
-    end_text = str(end)
-    if "9999" not in end_text:
-        continue
+    level, code, _parent, german, _french, dutch, _start, end = row[:8]
     code = str(code).zfill(5)
-    for name in (german, french, dutch):
+    if str(level) != "4" or code not in current_codes or "9999" not in str(end):
+        continue
+    for name in (dutch, german):
         if not name:
             continue
-        key = norm_name(name)
-        if key in aliases and aliases[key] != code:
-            collisions.append((name, aliases[key], code))
-        else:
-            aliases[key] = code
+        variants = [str(name).strip()]
+        if " (" in str(name):
+            variants.append(str(name).split(" (", 1)[0].strip())
+        for variant in variants:
+            key = norm_name(variant)
+            alias_candidates.setdefault(key, set()).add(code)
 
-print(f"Current municipality REFNIS aliases: {len(aliases)}; collisions: {collisions[:10]}")
-current_codes = {str(m["id"]).zfill(5) for m in municipalities}
+aliases = {name: next(iter(codes)) for name, codes in alias_candidates.items() if len(codes) == 1}
+collisions = sorted(name for name, codes in alias_candidates.items() if len(codes) > 1)
+print(f"Current municipality REFNIS aliases: {len(aliases)}; ambiguous aliases: {collisions[:20]}")
 for sheet in book.sheets():
     mapped = set()
     unknown = []
