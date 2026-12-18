@@ -1,10 +1,14 @@
 import { clamp, hash01, round } from "./demo";
 import { getMunicipalities, getMunicipality } from "./municipalities";
+import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
 export const FIRST_YEAR = 2019;
 export const LATEST_YEAR = 2024;
+
+type FiscalIncomeRecord = (typeof fiscalIncome.municipalities)[number];
+const INCOME_BY_MUNICIPALITY = new Map(fiscalIncome.municipalities.map((row) => [row.id, row] as const));
 
 const INDICATORS: Indicator[] = [
   {
@@ -27,11 +31,11 @@ const INDICATORS: Indicator[] = [
   },
   {
     id: "income",
-    label: "Index mediaan inkomen",
-    shortLabel: "Inkomensindex",
+    label: "Welvaartsindex",
+    shortLabel: "Welvaartsindex",
     unit: "index",
     decimals: 1,
-    description: "Mediaan netto belastbaar inkomen per aangifte, als index waarbij het gemiddelde ongeveer 100 is.",
+    description: "Gemiddeld fiscaal inkomen per inwoner vergeleken met het Belgische gemiddelde (België = 100). Statbel, inkomstenjaar 2024.",
     proposedSource: "statbel",
   },
   {
@@ -90,7 +94,7 @@ export function latent(m: Municipality): { urban: number; wealth: number } {
   return { urban, wealth };
 }
 
-function latestValue(m: Municipality, id: IndicatorId): number {
+function latestValue(m: Municipality, id: Exclude<IndicatorId, "income">): number {
   const { urban, wealth } = latent(m);
   const n = hash01(`${m.id}:${id}`);
   switch (id) {
@@ -98,14 +102,16 @@ function latestValue(m: Municipality, id: IndicatorId): number {
       return Math.round((POPULATION_BASE[m.sizeClass] * (0.8 + 0.4 * n)) / 100) * 100;
     case "unemployment":
       return round(3 + 5.5 * urban + 4.5 * (1 - wealth) + 1.6 * (n - 0.5), 1);
-    case "income":
-      return round(82 + 34 * wealth - 5 * urban + 5 * (n - 0.5), 1);
     case "medianAge":
       return round(45.5 - 6.5 * urban + 2.4 * (n - 0.5), 1);
   }
 }
 
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
+  if (id === "income") {
+    const record = INCOME_BY_MUNICIPALITY.get(m.id);
+    return record ? [{ year: 2024, value: record.wealthIndex }] : [];
+  }
   const latest = latestValue(m, id);
   const t = hash01(`${m.id}:${id}:trend`);
   return YEARS.map((year) => {
@@ -116,8 +122,6 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
         return { year, value: Math.round((latest * (1 - (0.002 + 0.007 * t) * back)) / 10) * 10 };
       case "unemployment":
         return { year, value: round(Math.max(1.5, latest + (t - 0.4) * 0.5 * back + 0.5 * wobble), 1) };
-      case "income":
-        return { year, value: round(latest - (0.4 + 0.8 * t) * back + 0.8 * wobble, 1) };
       case "medianAge":
         return { year, value: round(latest - 0.12 * (0.5 + t) * back + 0.1 * wobble, 1) };
     }
@@ -127,6 +131,18 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
 const SERIES = new Map<string, SeriesPoint[]>();
 for (const m of getMunicipalities()) {
   for (const ind of INDICATORS) SERIES.set(`${m.id}:${ind.id}`, buildSeries(m, ind.id));
+}
+
+export function getIndicatorYears(indicator: IndicatorId): number[] {
+  return indicator === "income" ? [2024] : [...YEARS];
+}
+
+export function isRealIndicator(indicator: IndicatorId): boolean {
+  return indicator === "income";
+}
+
+export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
+  return INCOME_BY_MUNICIPALITY.get(municipalityId);
 }
 
 export function getIndicators(): Indicator[] {
