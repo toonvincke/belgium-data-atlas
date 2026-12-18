@@ -34,6 +34,20 @@ const LAYERS: MapLayer[] = [
     proposedSource: "rva",
   },
   {
+    id: "employmentRate",
+    label: "Werkgelegenheidsgraad",
+    kind: "fill",
+    description: "Statbel Census 2021: werkende bevolking als aandeel van alle 20-64-jarigen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "censusUnemploymentRate",
+    label: "Werkloosheidsgraad",
+    kind: "fill",
+    description: "Statbel Census 2021: werklozen als aandeel van de actieve bevolking van 15-64 jaar.",
+    proposedSource: "statbel",
+  },
+  {
     id: "rail",
     label: "Spoorwegnet & stations",
     kind: "overlay",
@@ -103,6 +117,8 @@ export function getLayerRows(id: LayerId): LayerRow[] {
         return { municipality, value: undefined, sortValue: 0 };
       case "population":
       case "income":
+      case "employmentRate":
+      case "censusUnemploymentRate":
       case "unemployment": {
         const indicator = getIndicator(id);
         const v = getValue(mId, id);
@@ -125,7 +141,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
 
 /** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
 export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
-  if (id !== "population" && id !== "income" && id !== "unemployment") return undefined;
+  if (id !== "population" && id !== "income" && id !== "employmentRate" && id !== "censusUnemploymentRate" && id !== "unemployment") return undefined;
   const rows = getLayerRows(id);
   const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
   return {
