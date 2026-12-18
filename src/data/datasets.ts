@@ -9,7 +9,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "1 dataset ingeladen en gevalideerd";
+export const DATASET_STATUS = "2 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -21,11 +21,15 @@ const DATASETS: Dataset[] = [
     title: "Bevolking per gemeente",
     source: "statbel",
     theme: "Demografie",
-    description: "Aantal inwoners per gemeente, bedoeld voor de laag Bevolking en de tijdreeksen.",
-    granularity: "Gemeente",
-    expectedFormat: "Tabel (CSV / XLSX)",
+    description: "Officiële bevolking op 1 januari per gemeente, 1992-2026. Historische gemeentecijfers zijn via de officiële REFNIS-fusietabellen geharmoniseerd naar de huidige 565 gemeenten.",
+    granularity: "565 gemeenten",
+    expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
     feeds: ["Verkennen · Bevolking", "Statistieken · Bevolking"],
+    status: "validated",
+    referencePeriod: "1 januari 1992–2026",
+    license: "Statbel Open Data — gratis herbruikbaar voor commercieel en niet-commercieel gebruik.",
+    sourceUrl: "https://statbel.fgov.be/en/themes/population/structure-population",
   },
   {
     id: "statbel-age-structure",
