@@ -112,6 +112,8 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
             ) : theme === "density" ? (
               <><span className="font-medium text-primary">Statbel 1992–2026.</span> Bevolkingsdichtheid is het aantal inwoners per km² op 1 januari. De berekening gebruikt de officiële bevolking en de oppervlakte van dat jaar.</>
+            ) : theme === "density" ? (
+              <><span className="font-medium text-primary">Statbel 1992–2026.</span> Bevolkingsdichtheid is het aantal inwoners per km² op 1 januari. De berekening gebruikt de officiële bevolking en de oppervlakte van dat jaar.</>
             ) : theme === "medianAge" ? (
               <><span className="font-medium text-primary">Statbel 2026.</span> De mediane leeftijd is berekend uit de verdeling per leeftijdsjaar, nadat nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd.</>
             ) : theme === "income" ? (
