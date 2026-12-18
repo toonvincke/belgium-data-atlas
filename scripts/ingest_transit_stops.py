@@ -78,10 +78,12 @@ def parse_feed(operator: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 feed_version = str(feed_info_row.get("feed_version", "")).strip() or None
     feed_update_date = None
     if feed_version:
-        if len(feed_version) == 8 and feed_version.isdigit():
-            feed_update_date = f"{feed_version[:4]}-{feed_version[4:6]}-{feed_version[6:8]}"
-        else:
-            feed_update_date = feed_version
+        version_date = re.search(r"(20\\d{6})", feed_version)
+        if version_date:
+            try:
+                feed_update_date = datetime.strptime(version_date.group(1), "%Y%m%d").date().isoformat()
+            except ValueError:
+                feed_update_date = None
     elif last_modified:
         try:
             feed_update_date = parsedate_to_datetime(last_modified).date().isoformat()
@@ -232,8 +234,9 @@ def main() -> None:
         raise SystemExit("Municipality-assigned and unassigned stop counts do not reconcile to source rows.")
 
     retrieved_at = datetime.now(timezone.utc).isoformat()
+    attribution_names = {"delijn": "De Lijn", "stibmivb": "STIB-MIVB", "tec": "LETEC"}
     attribution = "; ".join(
-        f"Source: {item['operatorLabel']} – Open Data – {item['feedUpdateDate']}"
+        f"Source: {attribution_names[item['operator']]} – Open Data – {item['feedUpdateDate']}"
         for item in operator_metadata
     ) + ". Data accessed via the Belgian Mobility Open Data Portal."
     metadata = {
