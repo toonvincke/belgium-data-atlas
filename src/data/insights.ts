@@ -5,18 +5,6 @@ import type { Insight, MetricId } from "./types";
 
 const INSIGHTS: Insight[] = [
   {
-    id: "income-unemployment",
-    title: "Inkomen en werkloosheid",
-    question: "Hebben gemeenten met hogere inkomens doorgaans minder werkloosheid?",
-    x: "income",
-    y: "unemployment",
-    readings: [
-      "De lokale arbeidsmarkt kan zowel het inkomen als het aantal werklozen beïnvloeden.",
-      "Het patroon kan sterk verschillen tussen gewesten en tussen steden en kleinere gemeenten.",
-    ],
-    confounders: ["Opleidingsniveau", "Sectoren van lokale werkgevers", "Pendel naar nabije steden", "Leeftijdsopbouw"],
-  },
-  {
     id: "rail-density",
     title: "Spoorbereikbaarheid en bevolkingsdichtheid",
     question: "Zijn dichtbevolkte gemeenten beter bereikbaar per spoor?",
