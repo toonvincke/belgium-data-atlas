@@ -1,0 +1,116 @@
+# Belgium Insight — data source audit
+
+Last checked: 18 December 2026
+
+This document records the first source and reuse review. A source being public does not automatically mean every dataset on its portal has identical terms. Dataset-level metadata must be retained with every imported file.
+
+## Approved source candidates
+
+### 1. Statbel — population and income
+
+Portal: https://statbel.fgov.be/en/open-data  
+Reuse statement: Statbel describes its open data as public, non-personal, standardised and reusable, free of charge and without restriction for commercial and non-commercial use. Check the specific dataset page and any third-party credits before each import.
+
+**Population by municipality**
+- Official series: Population per municipality on 1 January, 1992–2026.
+- Publisher page: https://statbel.fgov.be/en/themes/population/structure-population
+- Granularity: municipality.
+- Intended use: population time series, population growth and map layer.
+- Important: municipality boundaries and codes change over time. Do not compare municipality series across mergers without a documented harmonisation method.
+
+**Population structure**
+- Dataset: Population by place of residence, nationality, marital status, age and sex.
+- Open-data catalogue includes recent annual files (including 2025/2026).
+- Intended use: age structure, median age and demographic composition.
+- Granularity and variable definitions must be read from the chosen annual file's metadata before processing.
+
+**Fiscal income**
+- Dataset: Fiscal statistics by municipality.
+- Latest file identified in this review: income year 2023, published in November 2025.
+- Dataset page: https://statbel.fgov.be/en/themes/households/taxable-income
+- Direct file identified: https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2023_C_NL.xlsx
+- Granularity: municipality.
+- Important interpretation: this is income subject to personal income tax. Average net taxable income per declaration is not the same as average income per resident or disposable income. The source warns that averages are influenced by outliers; use the median where appropriate and label the metric precisely.
+- Release lag: Statbel says results are available about two years after the reference period.
+
+**Employment and unemployment**
+- Statbel's high-value employment and unemployment datasets cover recent years but should not be assumed to provide municipal values.
+- The employment-rate dataset found in this review covers ages 20–64 and the 2021–2025 period.
+- Municipal employment characteristics from the Census are a 2021 snapshot, not an annual time series.
+- Decision: do not populate a municipality-level annual unemployment layer from national/regional survey figures. Assess VDAB, Actiris and Forem municipality-level administrative statistics separately, preserving each provider's definition and reference date.
+
+### 2. Infrabel — railway infrastructure
+
+Portal: https://opendata.infrabel.be/
+
+Reuse: Infrabel states that its published datasets use the CC0 Universal open licence. Reuse, modification and redistribution are permitted, including commercial reuse. Source acknowledgement is appreciated. Data are supplied “as is”.
+
+**Operational points**
+- Dataset identifier: `operationele-punten-van-het-netwerk`
+- Dataset page: https://opendata.infrabel.be/explore/dataset/operationele-punten-van-het-netwerk/
+- Export formats include GeoJSON, CSV and JSON.
+- Intended use: identify railway operational points and candidate passenger stations.
+- Important: Infrabel explicitly warns that locations are schematic (maximum scale 1:25,000); a single point can represent a long platform area. Filter the dataset's classification carefully before calling a point a passenger station.
+
+**Railway line geometry**
+- Dataset: List and geographical position of the main tracks / railway line sections.
+- Catalogue: https://opendata.infrabel.be/explore/?flg=nl-nl&refine.theme=Infrastructuur
+- Intended use: real railway network overlay on the map.
+- Important: line sections and operational points are related datasets. Use the main-track geometry for map display where higher positional accuracy is required; do not treat schematic line sections as precise engineering geometry.
+
+### 3. Federal Public Service Home Affairs — election results
+
+Portal: https://verkiezingsresultaten.belgium.be/nl/information  
+API documentation: https://api.electionresults.belgium.be/swagger/index.html
+
+Reuse: the API page states that, to the extent possible under law, the publisher has waived copyright and related rights in the election results. Preserve source, election, date, level and extraction metadata regardless.
+
+Formats: official results can be downloaded as CSV, XML and JSON.
+
+Coverage and limitations:
+- The portal covers European, federal and regional elections.
+- Results for elections from 2004 onward include preference votes.
+- Before 2014, results were only published at canton level; municipal-level historical data are therefore not available for all elections.
+- Municipal elections after 2001 are handled by the regions/communities, so use the relevant regional official portals for those elections.
+- Intended first import: 2024 federal, regional and European election results, after confirming the precise geographic level and API response schema.
+
+### 4. Belgian Mobility Open Data Portal — public transport (optional extension)
+
+Portal: https://data.belgianmobility.io/
+
+Terms: https://data.belgianmobility.io/en/terms.html
+
+Default licence: CC BY 4.0 unless a dataset states otherwise. Attribution must include the operator, open-data source and dataset update date. The anonymous tier is limited indicatively to 100 requests/day and 10 requests/minute; registration is not required for anonymous access.
+
+Intended use: GTFS stop and service information as a complement to Infrabel's infrastructure. Do not add a runtime API dependency. Prefer a periodic static snapshot, with attribution and update date included.
+
+## Existing municipality boundaries
+
+The current app uses a 2025 municipality boundary export from Opendatasoft's `georef-belgium-municipality` dataset. The repository README correctly flags that its licence and attribution still need confirmation.
+
+Source: https://public.opendatasoft.com/explore/dataset/georef-belgium-municipality/
+
+Decision: before public release, either confirm the exact licence and attribution for the specific export or replace it with an official Statbel boundary source. Do not assume the current polygon file is cleared merely because the data are publicly accessible.
+
+## Implementation rules
+
+1. No fabricated or estimated values may be presented as official statistics.
+2. Keep raw source files separate from processed files. Processed data should be reproducible from scripts committed to this repository.
+3. Every processed dataset must carry: publisher, dataset title/identifier, source URL, licence, reference period, geographic level, retrieval date, source update date (if available), and transformation notes.
+4. Use NIS codes as municipality keys. Keep them as strings to preserve leading zeroes.
+5. Handle municipality mergers and code changes explicitly. A municipality's current boundary must not be used to imply that historical figures refer to the same geography.
+6. Store static processed JSON/GeoJSON in the repository or release artefacts. The public website must not depend on paid APIs, API keys, a database or live third-party requests.
+7. Display metric definitions, reference years and source attribution in the UI.
+8. Keep indicators unavailable where the source does not support the required geographic level or period.
+
+## First implementation order
+
+1. Statbel population per municipality (1992–2026): first real time series and choropleth.
+2. Statbel fiscal statistics by municipality (income year 2023): first real income indicator, with a precise label and definition.
+3. Infrabel operational points and main-track geometry: replace schematic rail links with real infrastructure data.
+4. Official 2024 federal/regional/European election results: integrate only after confirming API schema and municipality-level availability.
+5. Municipal labour-market indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
+
+## Ingestion status
+
+This is a source review, not a claim that the source files have already been downloaded or validated. The first file import must record the exact source file, inspect its columns and definitions, test NIS-code coverage, and reconcile row counts before the app stops labelling the relevant indicator as demo data.
