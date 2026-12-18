@@ -20,10 +20,10 @@ export function DemoBadge({ label = "Voorbeelddata", className }: { label?: stri
 }
 
 /** Provenance line: where real values are expected to come from. */
-export function SourceTag({ source, className }: { source: SourceId; className?: string }) {
+export function SourceTag({ source, className, status = "proposed" }: { source: SourceId; className?: string; status?: "proposed" | "actual" }) {
   return (
     <span className={cn("tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle", className)}>
-      Voorgestelde bron · <span className="text-muted-foreground">{getSource(source).name}</span>
+      {status === "actual" ? "Bron" : "Voorgestelde bron"} · <span className="text-muted-foreground">{getSource(source).name}</span>
     </span>
   );
 }
