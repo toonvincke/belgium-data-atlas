@@ -9,6 +9,7 @@ import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,7 @@ OPERATORS = {
 COLOURS = {"delijn": "#2878c8", "stibmivb": "#009b70", "tec": "#e45151"}
 
 
-def download_feed(operator: str) -> tuple[bytes, str]:
+def download_feed(operator: str) -> tuple[bytes, str, str | None]:
     url = f"{API_BASE}/{operator}/static"
     request = urllib.request.Request(
         url,
@@ -43,12 +44,13 @@ def download_feed(operator: str) -> tuple[bytes, str]:
             raise SystemExit(f"{operator} GTFS feed returned HTTP {response.status}")
         payload = response.read()
         content_type = response.headers.get("Content-Type", "")
+        last_modified = response.headers.get("Last-Modified")
     if not payload.startswith(b"PK"):
         raise SystemExit(
             f"{operator} feed did not return a ZIP archive (Content-Type: {content_type}, "
             f"first bytes: {payload[:40]!r})"
         )
-    return payload, url
+    return payload, url, last_modified
 
 
 def find_stops_file(archive: zipfile.ZipFile) -> str:
@@ -59,10 +61,34 @@ def find_stops_file(archive: zipfile.ZipFile) -> str:
 
 
 def parse_feed(operator: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    payload, url = download_feed(operator)
+    payload, url, last_modified = download_feed(operator)
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         stops_path = find_stops_file(archive)
         raw = archive.read(stops_path)
+        feed_info_path = next(
+            (name for name in archive.namelist() if name.lower().endswith("feed_info.txt")),
+            None,
+        )
+        feed_version = None
+        if feed_info_path:
+            feed_info_text = archive.read(feed_info_path).decode("utf-8-sig")
+            feed_info_reader = csv.DictReader(io.StringIO(feed_info_text))
+            feed_info_row = next(feed_info_reader, None)
+            if feed_info_row:
+                feed_version = str(feed_info_row.get("feed_version", "")).strip() or None
+    feed_update_date = None
+    if feed_version:
+        if len(feed_version) == 8 and feed_version.isdigit():
+            feed_update_date = f"{feed_version[:4]}-{feed_version[4:6]}-{feed_version[6:8]}"
+        else:
+            feed_update_date = feed_version
+    elif last_modified:
+        try:
+            feed_update_date = parsedate_to_datetime(last_modified).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            feed_update_date = None
+    if not feed_update_date:
+        feed_update_date = datetime.now(timezone.utc).date().isoformat()
     text = raw.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     required = {"stop_id", "stop_name", "stop_lat", "stop_lon"}
@@ -120,6 +146,9 @@ def parse_feed(operator: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         "operator": operator,
         "operatorLabel": OPERATORS[operator]["label"],
         "feedUrl": url,
+        "feedUpdateDate": feed_update_date,
+        "feedVersion": feed_version,
+        "lastModified": last_modified,
         "zipBytes": len(payload),
         "stopsFile": stops_path,
         "sourceStopRows": len(rows),
@@ -203,12 +232,12 @@ def main() -> None:
         raise SystemExit("Municipality-assigned and unassigned stop counts do not reconcile to source rows.")
 
     retrieved_at = datetime.now(timezone.utc).isoformat()
-    attribution = (
-        "Source: De Lijn, MIVB/STIB and TEC via the Belgian Mobility Open Data Portal; "
-        "GTFS stop locations only; CC BY 4.0."
-    )
+    attribution = "; ".join(
+        f"Source: {item['operatorLabel']} – Open Data – {item['feedUpdateDate']}"
+        for item in operator_metadata
+    ) + ". Data accessed via the Belgian Mobility Open Data Portal."
     metadata = {
-        "publisher": "Belgian Mobility Open Data Portal; De Lijn; MIVB/STIB; TEC",
+        "publisher": "De Lijn; STIB-MIVB; LETEC, distributed via the Belgian Mobility Open Data Portal",
         "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
         "attribution": attribution,
         "sourcePage": "https://data.belgianmobility.io/",
