@@ -109,6 +109,7 @@ Feeds: De Lijn (`delijn`), MIVB/STIB (`stibmivb`) and TEC (`tec`) through the GT
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Attribution includes the operator, Belgian Mobility Open Data Portal and retrieval date.
 
 - Importer: `scripts/ingest_transit_stops.py`.
+- Refresh: manual `workflow_dispatch` in the GitHub Actions workflow; no timetable or real-time refresh is configured.
 - Map data: `public/data/transit-stops.json`; municipal counts: `src/data/generated/transit-stop-counts.json`.
 - Only `stops.txt` is read. Stop/platform locations (GTFS `location_type=0`) and parent stations without child platforms (`location_type=1`) are retained. Parent stations with child platforms, entrances, generic nodes, boarding areas and out-of-Belgium locations are excluded.
 - Coordinates are assigned to the 565 current municipality polygons using point-in-polygon. Unassigned or ambiguous boundary points are counted separately. Identical coordinates within an operator are combined for map rendering; municipality counts retain the original selected stop rows.
