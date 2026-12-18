@@ -16,7 +16,7 @@ export const DATASET_STATUS = "13 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
-export const PIPELINE_DONE = PIPELINE_STEPS.length;
+export const PIPELINE_DONE = 1;
 
 const DATASETS: Dataset[] = [
   {
