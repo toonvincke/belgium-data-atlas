@@ -1,0 +1,28 @@
+name: Inspect official election XML
+
+on:
+  push:
+    paths:
+      - ".github/workflows/probe-elections.yml"
+      - "scripts/probe_elections.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-elections:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and inspect official XML
+        run: python scripts/probe_elections.py
+      - name: Upload source samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-election-xml-inspection
+          path: elections-inspection/
+          retention-days: 7
