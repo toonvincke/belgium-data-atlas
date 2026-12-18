@@ -88,13 +88,16 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       )}
       <div className="flex items-center justify-between gap-2">
         <SectionLabel>{`${label} · ${LATEST_YEAR}`}</SectionLabel>
-        <DemoBadge />
+        {theme === "population" ? <SourceTag source="statbel" status="actual" /> : <DemoBadge />}
       </div>
       <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
       <RankList title="Laagste" rows={ranked.slice(-5).reverse()} onSelect={onSelect} />
-      <p className="border-l-2 border-demo bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground">
-        <span className="font-medium text-demo">Alles hier is illustratief.</span> De waarden zijn gegenereerde
-        invulwaarden om de interface te kunnen verkennen. Het zijn geen echte Belgische statistieken.
+      <p className={theme === "population" ? "border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground" : "border-l-2 border-demo bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground"}>
+        {theme === "population" ? (
+          <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
+        ) : (
+          <><span className="font-medium text-demo">Voorbeelddata.</span> De werkloosheidswaarden zijn gegenereerde invulwaarden en geen echte Belgische statistieken.</>
+        )}
       </p>
     </div>
   );
