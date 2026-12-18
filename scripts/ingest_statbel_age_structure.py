@@ -5,7 +5,8 @@ The source is a pipe-delimited TXT file in the official Statbel ZIP archive.
 Nationality and marital-status dimensions are summed to obtain the resident
 population by municipality, sex and single year of age. The resulting totals
 must reconcile exactly with the existing Statbel 2026 municipality population
-series before the file is written.
+series before the file is written. This job is sequenced before other dataset commits
+to avoid concurrent pushes to the same working branch.
 """
 from __future__ import annotations
 
