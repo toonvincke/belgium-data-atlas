@@ -141,9 +141,11 @@ def main() -> None:
             ignored_aggregate_rows += 1
             continue
         sex = str(row.get("CD_SEX", "")).strip().upper()
-        sex_codes.add(sex)
+        if sex == "T":
+            continue
         if sex not in {"M", "F"}:
             raise SystemExit(f"Unexpected sex code for municipality {code}: {sex!r}")
+        sex_codes.add(sex)
         age = as_age(row.get("CD_AGE"))
         value_text = str(row.get("MS_POPULATION", "")).strip()
         value = int(value_text) if value_text else 0
