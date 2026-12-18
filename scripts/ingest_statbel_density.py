@@ -134,7 +134,7 @@ def main() -> None:
             source_rows = 0
 
             for row in sheet.iter_rows(min_row=header_row_index + 1, values_only=True):
-                code = as_code(row[columns["Woonplaats"]] if len(row) > columns["Woonplaats"] else None)
+                code = as_code(row[columns["Level"]] if len(row) > columns["Level"] else None)
                 if code == "01000":
                     country = (
                         int(row[columns["Bevolking"]]),
