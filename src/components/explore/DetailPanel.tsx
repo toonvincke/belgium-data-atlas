@@ -9,12 +9,14 @@ import {
   LATEST_YEAR,
   formatValue,
   getElectionResult,
+  getElectionResultByType,
   getElectionListColor,
   getIndicators,
   isRealIndicator,
   getLayer,
   getLayerRows,
   getLeadingListCounts,
+  getLeadingListCountsByType,
   getMunicipalities,
   getMunicipality,
   getSeries,
@@ -50,11 +52,19 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 }
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
-  const isElectionLayer = fillLayer === "elections";
+  const isElectionLayer = fillLayer === "elections" || fillLayer === "electionsEuropean" || fillLayer === "electionsRegional";
   const theme = fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
-  const label = isElectionLayer ? "Kamerverkiezingen 2024" : getLayer(theme)?.label ?? "";
+  const label = fillLayer === "electionsEuropean"
+    ? "Europese verkiezingen 2024"
+    : fillLayer === "electionsRegional"
+      ? "Regionale verkiezingen 2024"
+      : isElectionLayer ? "Kamerverkiezingen 2024" : getLayer(theme)?.label ?? "";
   const ranked = getLayerRows(theme).sort((x, y) => y.sortValue - x.sortValue);
-  const counts = getLeadingListCounts(2024);
+  const counts = fillLayer === "electionsEuropean"
+    ? getLeadingListCountsByType("european")
+    : fillLayer === "electionsRegional"
+      ? getLeadingListCountsByType("regional")
+      : getLeadingListCounts(2024);
   const total = getMunicipalities().length;
 
   return (
@@ -72,7 +82,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
 
       {isElectionLayer && (
         <div>
-          <SectionLabel className="mb-1.5">Grootste lijst in 2024 · aantal gemeenten</SectionLabel>
+          <SectionLabel className="mb-1.5">{`Grootste lijst · ${label} · aantal gemeenten`}</SectionLabel>
           <ul className="flex flex-col gap-1.5 rounded-md border border-border bg-card p-3 text-xs">
             {counts.map((item) => (
               <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_4rem_2rem] items-center gap-2">
@@ -116,7 +126,11 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
 
       {isElectionLayer && (
         <p className="border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-medium text-primary">Officiële IBZ-resultaten.</span> De kaart toont per huidige gemeente de grootste lijst bij de Kamerverkiezingen van 2024. Het profiel bevat ook de resultaten van 2019.
+          <span className="font-medium text-primary">Officiële IBZ-resultaten.</span> {fillLayer === "electionsEuropean"
+            ? "De kaart toont per huidige gemeente de grootste lijst bij de Europese verkiezingen van 2024."
+            : fillLayer === "electionsRegional"
+              ? "De kaart toont per gemeente de grootste lijst voor het bevoegde regionale parlement in 2024: Vlaams, Waals of Brussels Hoofdstedelijk Parlement."
+              : "De kaart toont per huidige gemeente de grootste lijst bij de Kamerverkiezingen van 2024. Het profiel bevat ook de resultaten van 2019."}
         </p>
       )}
     </div>
@@ -126,6 +140,9 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
 function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: string) => void; onClear: () => void }) {
   const election2019 = getElectionResult(m.id, 2019);
   const election2024 = getElectionResult(m.id, 2024);
+  const european2024 = getElectionResultByType(m.id, "european");
+  const regional2024 = getElectionResultByType(m.id, "regional");
+  const germanCommunity2024 = getElectionResultByType(m.id, "germanCommunity");
   const railPointCount = getRailStationCount(m.id);
 
   return (
@@ -206,6 +223,45 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
               <div key={result.year} className="rounded-md border border-border bg-card p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-sm font-bold">{result.year}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">{formatValue({ decimals: 0 }, result.validVotes)} geldige stemmen</span>
+                </div>
+                <div className="flex h-2 overflow-hidden rounded-full" aria-hidden>
+                  {result.shares.map((share) => (
+                    <span key={share.listId} style={{ width: `${share.share}%`, background: getElectionListColor(share.listId) }} />
+                  ))}
+                </div>
+                <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                  {result.shares.slice(0, 6).map((share) => (
+                    <li key={share.listId} className="flex min-w-0 items-center gap-1.5">
+                      <span className="size-2 shrink-0 rounded-full" style={{ background: getElectionListColor(share.listId) }} aria-hidden />
+                      <span className="truncate text-muted-foreground">{share.label}</span>
+                      <span className="ml-auto shrink-0 tabular-nums font-medium">{formatValue({ decimals: 1 }, share.share)}%</span>
+                    </li>
+                  ))}
+                </ul>
+                {result.blankShare !== null && (
+                  <p className="mt-2 text-[0.6875rem] text-subtle">
+                    Blanco/ongeldige stemmen: {formatValue({ decimals: 1 }, result.blankShare)}%
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+          <SourceTag source="elections" status="actual" className="mt-2 block" />
+        </section>
+      )}
+      {european2024 && regional2024 && (
+        <section>
+          <SectionLabel className="mb-2">Europese en regionale verkiezingen · 2024</SectionLabel>
+          <div className="flex flex-col gap-3">
+            {[
+              { title: "Europees Parlement", result: european2024 },
+              { title: regional2024.parliament ?? "Regionaal parlement", result: regional2024 },
+              ...(germanCommunity2024 ? [{ title: germanCommunity2024.parliament ?? "Parlement van de Duitstalige Gemeenschap", result: germanCommunity2024 }] : []),
+            ].map(({ title, result }) => (
+              <div key={title} className="rounded-md border border-border bg-card p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold">{title}</span>
                   <span className="text-xs tabular-nums text-muted-foreground">{formatValue({ decimals: 0 }, result.validVotes)} geldige stemmen</span>
                 </div>
                 <div className="flex h-2 overflow-hidden rounded-full" aria-hidden>
