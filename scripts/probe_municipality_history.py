@@ -19,13 +19,13 @@ for suffix in ("", "/records?limit=1"):
         print("RECORD SAMPLE PROPERTIES:", {k: v for k, v in data["results"][0].items() if k != "geo_shape"})
 
 for year in (2019, 2024, 2025):
-    url = BASE + f"/exports/geojson?where=year%3D%27{year}%27"
+    url = BASE + f"/records?where=year%3D%27{year}%27&limit=1"
     request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
     with urllib.request.urlopen(request, timeout=120) as response:
         payload = response.read()
         print(f"YEAR {year}: HTTP {response.status}; {len(payload):,} bytes; {response.headers.get('Content-Type')}")
     data = json.loads(payload)
-    features = data.get("features", [])
-    print(f"YEAR {year} features: {len(features)}")
-    if features:
-        print("SAMPLE PROPERTIES:", data["features"][0].get("properties", {}))
+    records = data.get("results", [])
+    print(f"YEAR {year} total_count: {data.get('total_count')}; sample_count: {len(records)}")
+    if records:
+        print("SAMPLE PROPERTIES:", {k: v for k, v in records[0].items() if k != "geo_shape"})
