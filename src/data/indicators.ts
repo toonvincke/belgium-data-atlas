@@ -2,7 +2,6 @@ import { getMunicipalities } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
-import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
 import ageStructureData from "./generated/statbel-age-structure-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
 import { getCensusLabourMarket } from "./census";
@@ -17,12 +16,10 @@ export const LATEST_YEAR = 2024;
 type FiscalIncomeRecord = (typeof fiscalIncome.municipalities)[number];
 type PopulationRecord = (typeof populationData.municipalities)[number];
 type PopulationDensityRecord = (typeof populationDensityData.municipalities)[number];
-type PopulationDensityRecord = (typeof populationDensityData.municipalities)[number];
 type AgeStructureRecord = (typeof ageStructureData.municipalities)[number];
 type RvaRecord = (typeof rvaData.municipalities)[number];
 const INCOME_BY_MUNICIPALITY = new Map(fiscalIncome.municipalities.map((row) => [row.id, row] as const));
 const POPULATION_BY_MUNICIPALITY = new Map(populationData.municipalities.map((row) => [row.id, row] as const));
-const POPULATION_DENSITY_BY_MUNICIPALITY = new Map(populationDensityData.municipalities.map((row) => [row.id, row] as const));
 const POPULATION_DENSITY_BY_MUNICIPALITY = new Map(populationDensityData.municipalities.map((row) => [row.id, row] as const));
 const AGE_BY_MUNICIPALITY = new Map(ageStructureData.municipalities.map((row) => [row.id, row] as const));
 const RVA_BY_MUNICIPALITY = new Map(rvaData.municipalities.map((row) => [row.id, row] as const));
@@ -35,15 +32,6 @@ const INDICATORS: Indicator[] = [
     unit: "inwoners",
     decimals: 0,
     description: "Inwoners ingeschreven in de gemeente op 1 januari.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "density",
-    label: "Bevolkingsdichtheid",
-    shortLabel: "Dichtheid",
-    unit: "inwoners/km²",
-    decimals: 1,
-    description: "Officiële Statbel-bevolkingsdichtheid per gemeente op 1 januari, 1992–2026. De historische oppervlakte per jaar is meegenomen.",
     proposedSource: "statbel",
   },
   {
@@ -133,15 +121,6 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
         })
       : [];
   }
-  if (id === "density") {
-    const record = POPULATION_DENSITY_BY_MUNICIPALITY.get(m.id);
-    return record
-      ? POPULATION_YEARS.flatMap((year, index) => {
-          const value = record.densityByYear[index];
-          return value === undefined ? [] : [{ year, value }];
-        })
-      : [];
-  }
   if (id === "unemployment") {
     const record = RVA_BY_MUNICIPALITY.get(m.id);
     return record
@@ -196,10 +175,6 @@ export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | un
 
 export function getPopulation(municipalityId: string): PopulationRecord | undefined {
   return POPULATION_BY_MUNICIPALITY.get(municipalityId);
-}
-
-export function getPopulationDensity(municipalityId: string): PopulationDensityRecord | undefined {
-  return POPULATION_DENSITY_BY_MUNICIPALITY.get(municipalityId);
 }
 
 export function getPopulationDensity(municipalityId: string): PopulationDensityRecord | undefined {
