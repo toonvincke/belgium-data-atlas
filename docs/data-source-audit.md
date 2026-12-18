@@ -58,24 +58,23 @@ Reuse: the RVA permits free reuse for private, association, scientific and comme
 
 ### 3. Infrabel — railway infrastructure
 
-### 2. Infrabel — railway infrastructure
-
 Portal: https://opendata.infrabel.be/
 
 Reuse: Infrabel states that its published datasets use the CC0 Universal open licence. Reuse, modification and redistribution are permitted, including commercial reuse. Source acknowledgement is appreciated. Data are supplied “as is”.
 
 **Operational points**
 - Dataset identifier: `operationele-punten-van-het-netwerk`
-- Dataset page: https://opendata.infrabel.be/explore/dataset/operationele-punten-van-het-netwerk/
+- Dataset page: https://opendata.infrabel.be/explore/dataset/operationele-punten-van-het-netwerk/information/
 - Export formats include GeoJSON, CSV and JSON.
-- Intended use: identify railway operational points and candidate passenger stations.
-- Important: Infrabel explicitly warns that locations are schematic (maximum scale 1:25,000); a single point can represent a long platform area. Filter the dataset's classification carefully before calling a point a passenger station.
+- Imported filter: 425 `Station` and 325 `Stop in open track` points (750 total); yards, junctions and other operational classes are excluded.
+- Municipality counts are calculated by point-in-polygon against the current 2025 municipal boundaries. All 750 points were assigned; the assignment is indicative because Infrabel warns that large-station coordinates can be off by up to 3 km.
 
 **Railway line geometry**
-- Dataset: List and geographical position of the main tracks / railway line sections.
-- Catalogue: https://opendata.infrabel.be/explore/?flg=nl-nl&refine.theme=Infrastructuur
-- Intended use: real railway network overlay on the map.
-- Important: line sections and operational points are related datasets. Use the main-track geometry for map display where higher positional accuracy is required; do not treat schematic line sections as precise engineering geometry.
+- Dataset identifier: `geosporen` (main tracks).
+- Dataset page: https://opendata.infrabel.be/explore/dataset/geosporen/information/
+- Imported filter: active main tracks only. The source has 995 features (952 in operation, 43 out of service); 951 active line geometries are retained after excluding one point geometry.
+- The linework is clipped to the union of Belgian municipal boundaries and simplified for a responsive overview map. It is not intended for engineering or platform-level positioning.
+- Source update dates in the current import: main tracks 15 June 2026; operational points 18 October 2026.
 
 ### 4. Federal Public Service Home Affairs — election results
 
@@ -127,7 +126,7 @@ Decision: before public release, either confirm the exact licence and attributio
 1. Statbel population per municipality (1992–2026): first real time series and choropleth.
 2. Statbel fiscal statistics by municipality (income year 2024): imported as the official wealth index.
 3. RVA municipal UVW-WZ annual averages (2017–2026): imported as a precisely labelled administrative count, not an unemployment rate.
-4. Infrabel operational points and main-track geometry: replace schematic rail links with real infrastructure data.
+4. Infrabel main tracks and operational points: imported as the real map overlay and municipal point counts.
 5. Official 2024 federal/regional/European election results: integrate only after confirming API schema and municipality-level availability.
 6. Broader employment and registered-jobseeker indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
 
@@ -139,4 +138,6 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **RVA municipal UVW-WZ 2017–2026 is imported and validated.** GitHub Actions downloaded the official 1,437,696-byte RVA workbook and the 146,190-byte Statbel REFNIS workbook, matched 565/565 municipalities in each of 10 years, and generated `src/data/generated/rva-unemployment-2017-2026.json` (276,312 bytes). The importer is `scripts/ingest_rva_unemployment.py`. The RVA workbook contains annual averages, not a monthly time series; 2026 is updated through October. Source-suppressed values are stored as null and flagged. The UI labels the indicator as RVA-UVW-WZ and explicitly states that it is not an unemployment rate.
 
-The remaining source candidates in this audit (Infrabel infrastructure, official election results, and broader non-benefit registered-jobseeker/employment indicators) have not yet been imported. Their status remains proposed until the same checks are completed.
+**Infrabel main tracks and operational points are imported and validated.** GitHub Actions downloaded the CC0 GeoJSON exports, retained 951 active main-track geometries and 750 operational station/stop points, clipped and simplified the track geometry, and generated `public/data/infrabel-network.json` (400,076 bytes) plus `src/data/generated/infrabel-station-counts.json` (22,697 bytes). The importer is `scripts/ingest_infrabel.py`. All 750 points were assigned to one of the current 565 municipalities using point-in-polygon; the source's positional caveat is shown in the UI.
+
+The remaining source candidates in this audit are official election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
