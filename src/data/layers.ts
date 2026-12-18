@@ -16,7 +16,7 @@ const LAYERS: MapLayer[] = [
     id: "population",
     label: "Bevolking",
     kind: "fill",
-    description: "Gemeenten ingekleurd volgens het aantal inwoners: hoe feller, hoe meer inwoners.",
+    description: "Officiële Statbel-bevolking op 1 januari 2026: gemeenten ingekleurd volgens het aantal inwoners. De tijdreeks loopt van 1992 tot 2026.",
     proposedSource: "statbel",
   },
   {
