@@ -8,7 +8,6 @@ import {
   ELECTION_LABEL,
   LATEST_YEAR,
   formatValue,
-  getDerivedValue,
   getElectionLists,
   getElectionResult,
   getIndicators,
@@ -18,8 +17,8 @@ import {
   getLeadingListCounts,
   getMunicipalities,
   getMunicipality,
-  getRailNeighbours,
   getSeries,
+  getRailStationCount,
   getValue,
   type LayerId,
   type LayerRow,
@@ -106,9 +105,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
 function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: string) => void; onClear: () => void }) {
   const election = getElectionResult(m.id);
   const lists = getElectionLists();
-  const neighbours = getRailNeighbours(m.id)
-    .map((id) => getMunicipality(id))
-    .filter((x): x is Municipality => Boolean(x));
+  const railPointCount = getRailStationCount(m.id);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -166,31 +163,18 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       </section>
 
       <section>
-        <SectionLabel className="mb-2">Spoor</SectionLabel>
+        <SectionLabel className="mb-2">Spoorwegpunten</SectionLabel>
         <div className="rounded-md border border-border bg-card p-3">
           <div className="flex items-center gap-2 text-[0.8125rem]">
             <TrainFront className="size-4 text-primary" aria-hidden />
-            {neighbours.length > 0 ? "Station in de selectie" : "Geen station in de selectie"}
-            <span className="ml-auto tabular-nums text-xs tabular-nums text-muted-foreground">
-              {`score ${getDerivedValue(m.id, "railAccess")}/100`}
-            </span>
+            <span>{railPointCount === 0 ? "Geen operationeel spoorwegpunt in de telling" : `${railPointCount} stations/stopplaatsen`}</span>
+            <span className="ml-auto text-xs text-muted-foreground">Infrabel</span>
           </div>
-          {neighbours.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {neighbours.map((n) => (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={() => onSelect(n.id)}
-                  className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {n.name}
-                </button>
-              ))}
-            </div>
-          )}
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Telling van operationele punten binnen de gemeentegrens. De Infrabel-coördinaten zijn indicatief; bij grote stations kan de positie tot 3 km afwijken.
+          </p>
         </div>
-        <SourceTag source="infrabel" className="mt-2 block" />
+        <SourceTag source="infrabel" status="actual" className="mt-2 block" />
       </section>
 
       {election && (
