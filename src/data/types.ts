@@ -105,6 +105,10 @@ export interface Dataset {
   expectedFormat: string;
   expectedCadence: string;
   feeds: string[];
+  status?: "proposed" | "validated";
+  referencePeriod?: string;
+  license?: string;
+  sourceUrl?: string;
 }
 
 /** One line of a layer's full list: a municipality and what the layer says about it. */
