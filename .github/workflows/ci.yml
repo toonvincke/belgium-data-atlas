@@ -28,3 +28,23 @@ jobs:
         run: bun run test
       - name: Production build
         run: bun run build
+      - name: Static GitHub Pages build
+        env:
+          GITHUB_PAGES: "true"
+        run: bun run build:pages
+      - name: Verify static pages output
+        run: |
+          if [ -d ".output/public" ]; then
+            output=".output/public"
+          elif [ -d "dist" ]; then
+            output="dist"
+          else
+            echo "No static output directory found."
+            exit 1
+          fi
+          for route in index.html statistics/index.html intelligence/index.html database/index.html; do
+            test -f "$output/$route" || { echo "Missing prerendered route: $route"; exit 1; }
+          done
+          test -f "$output/data/municipalities.geojson"
+          test -f "$output/data/infrabel-network.json"
+          test -f "$output/data/transit-stops.json"
