@@ -15,3 +15,4 @@ export * from "./insights";
 export * from "./datasets";
 
 export * from "./infrabel";
+export * from "./transit";
