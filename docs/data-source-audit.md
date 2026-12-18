@@ -37,10 +37,26 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 - Release lag: Statbel says results are available about two years after the reference period.
 
 **Employment and unemployment**
-- Statbel's high-value employment and unemployment datasets cover recent years but should not be assumed to provide municipal values.
-- The employment-rate dataset found in this review covers ages 20–64 and the 2021–2025 period.
-- Municipal employment characteristics from the Census are a 2021 snapshot, not an annual time series.
-- Decision: do not populate a municipality-level annual unemployment layer from national/regional survey figures. A stronger nationwide candidate is the RVA monthly statistics by status, municipality, arrondissement and province (https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie). This measures administrative benefit recipients, not every person who is unemployed or seeking work; the RVA's own description distinguishes its population from VDAB/Actiris/Forem registered jobseekers. Review the exact workbook definitions and reuse terms before importing. Regional sources remain useful complements: VDAB Arvastat for Flanders (https://www.vdab.be/trends-en-cijfers/arvastat), Actiris ViewStat for Brussels (https://viewstat.actiris.brussels/?lang=nl), and Forem Stats Emploi for Wallonia (https://www.leforem.be/chiffres-et-analyses/chiffres.html). Keep the source methodology visible and do not splice unlike definitions into one supposedly homogeneous rate.
+- Statbel's high-value employment and unemployment datasets cover recent years but should not be assumed to provide municipal values. The employment-rate dataset found in this review covers ages 20–64 and the 2021–2025 period; municipal Census employment characteristics are a 2021 snapshot.
+- Decision: do not label a national/regional survey figure as a municipal unemployment rate. For a current municipality-level administrative measure, the app now uses the RVA's UVW-WZ category described below. Regional sources remain useful complements for broader registered-jobseeker data: VDAB Arvastat for Flanders (https://www.vdab.be/trends-en-cijfers/arvastat), Actiris ViewStat for Brussels (https://viewstat.actiris.brussels/?lang=nl), and Forem Stats Emploi for Wallonia (https://www.leforem.be/chiffres-et-analyses/chiffres.html). Keep the source methodology visible and do not splice unlike definitions into one supposedly homogeneous rate.
+
+### 2. RVA — municipal full-unemployment benefit recipients
+
+Source page: https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie  
+Workbook: https://www.rva.be/sites/default/files/assets/statistiques/113/CCI_Commune_Statut_UP_NL.xls  
+Reuse: the RVA permits free reuse for private, association, scientific and commercial purposes, provided the RVA source and update date are cited.
+
+**What the measure means**
+- Workbook title: "Volledige werkloosheid per gemeente en statuut"; unit: physical units, annual average.
+- Selected field: UVW-WZ — uitkeringsgerechtigde volledig werklozen who are registered as jobseekers.
+- This is an administrative count of benefit recipients, not the ILO unemployment rate and not all people seeking work. It excludes jobseekers who do not receive these benefits and should not be described as a percentage of the labour force.
+- The workbook also contains UVW-NWZ (non-jobseekers) and their combined total; these are retained in the processed file for context.
+- Coverage: annual averages 2017–2026. The 2026 workbook is updated through October 2026, so that year is year-to-date, not a completed full-year average.
+- Important break: unemployment-benefit reform in 2026 affects eligibility and the composition of the UVW-WZ population. Interpret comparisons between 2026 and earlier years with care.
+- Geography: the RVA workbook has municipality names but no NIS codes. Names are matched to current municipality codes using Statbel's 2025 bilingual REFNIS file (Dutch/German names preferred, unambiguous French aliases as fallback). All 565 municipalities match in every year.
+- Suppression: source values shown as "<10" are stored as null and flagged; no values are imputed.
+
+### 3. Infrabel — railway infrastructure
 
 ### 2. Infrabel — railway infrastructure
 
@@ -61,7 +77,7 @@ Reuse: Infrabel states that its published datasets use the CC0 Universal open li
 - Intended use: real railway network overlay on the map.
 - Important: line sections and operational points are related datasets. Use the main-track geometry for map display where higher positional accuracy is required; do not treat schematic line sections as precise engineering geometry.
 
-### 3. Federal Public Service Home Affairs — election results
+### 4. Federal Public Service Home Affairs — election results
 
 Portal: https://verkiezingsresultaten.belgium.be/nl/information  
 API documentation: https://api.electionresults.belgium.be/swagger/index.html
@@ -77,7 +93,7 @@ Coverage and limitations:
 - Municipal elections after 2001 are handled by the regions/communities, so use the relevant regional official portals for those elections.
 - Intended first import: 2024 federal, regional and European election results, after confirming the precise geographic level and API response schema.
 
-### 4. Belgian Mobility Open Data Portal — public transport (optional extension)
+### 5. Belgian Mobility Open Data Portal — public transport (optional extension)
 
 Portal: https://data.belgianmobility.io/
 
@@ -109,10 +125,11 @@ Decision: before public release, either confirm the exact licence and attributio
 ## First implementation order
 
 1. Statbel population per municipality (1992–2026): first real time series and choropleth.
-2. Statbel fiscal statistics by municipality (income year 2023): first real income indicator, with a precise label and definition.
-3. Infrabel operational points and main-track geometry: replace schematic rail links with real infrastructure data.
-4. Official 2024 federal/regional/European election results: integrate only after confirming API schema and municipality-level availability.
-5. Municipal labour-market indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
+2. Statbel fiscal statistics by municipality (income year 2024): imported as the official wealth index.
+3. RVA municipal UVW-WZ annual averages (2017–2026): imported as a precisely labelled administrative count, not an unemployment rate.
+4. Infrabel operational points and main-track geometry: replace schematic rail links with real infrastructure data.
+5. Official 2024 federal/regional/European election results: integrate only after confirming API schema and municipality-level availability.
+6. Broader employment and registered-jobseeker indicators: evaluate VDAB, Actiris and Forem as separate sources; do not force a false single national series.
 
 ## Ingestion status
 
@@ -120,4 +137,6 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **Statbel fiscal income 2024 is imported and validated.** GitHub Actions downloaded the official 398,829-byte workbook, inspected its sheets and metadata, matched 565 of 565 current municipality NIS codes, and generated `src/data/generated/statbel-fiscal-income-2024.json` (196,191 bytes). The reproducible importer is `scripts/ingest_statbel_income.py`; the raw workbook is not committed. The UI uses Statbel's official wealth index (Belgium = 100) and labels the reference year and source. No values were estimated or interpolated.
 
-The remaining source candidates in this audit (municipal labour-market data, Infrabel infrastructure and election results) have not yet been imported. Their status remains proposed until the same checks are completed.
+**RVA municipal UVW-WZ 2017–2026 is imported and validated.** GitHub Actions downloaded the official 1,437,696-byte RVA workbook and the 146,190-byte Statbel REFNIS workbook, matched 565/565 municipalities in each of 10 years, and generated `src/data/generated/rva-unemployment-2017-2026.json` (276,027 bytes). The importer is `scripts/ingest_rva_unemployment.py`. The RVA workbook contains annual averages, not a monthly time series; 2026 is updated through October. Source-suppressed values are stored as null and flagged. The UI labels the indicator as RVA-UVW-WZ and explicitly states that it is not an unemployment rate.
+
+The remaining source candidates in this audit (Infrabel infrastructure, official election results, and broader non-benefit registered-jobseeker/employment indicators) have not yet been imported. Their status remains proposed until the same checks are completed.
