@@ -80,6 +80,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
     >
       <div className="min-w-0">
         <p className="text-[0.8125rem] text-muted-foreground">{insight.question}</p>
+        <p className="mt-1 text-xs text-subtle">Referentieperiode: {insight.referencePeriod}</p>
         <ChartFrame className="mt-3 h-80">
           <ScatterChart margin={{ top: 8, right: 16, bottom: 22, left: 4 }}>
             <CartesianGrid stroke={GRID_STROKE} />
@@ -125,7 +126,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
                 { x: xMin, y: stats.intercept + stats.slope * xMin },
                 { x: xMax, y: stats.intercept + stats.slope * xMax },
               ]}
-              stroke="var(--demo)"
+              stroke="var(--primary)"
               strokeDasharray="5 4"
               strokeOpacity={0.7}
               ifOverflow="extendDomain"
@@ -140,15 +141,15 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-md border border-border bg-background p-3">
-          <SectionLabel>"Patroon in de officiële data"</SectionLabel>
+          <SectionLabel>Patroon in de officiële data</SectionLabel>
           <p className="mt-1.5 text-[0.9375rem] font-medium">{describeStrength(stats.r)}</p>
           <p className="mt-0.5 tabular-nums text-xs tabular-nums text-muted-foreground">
             {`r = ${formatValue({ decimals: 2 }, stats.r)} · n = ${stats.points.length} gemeenten`}
           </p>
         </div>
 
-        <div className="rounded-md border border-demo/30 bg-demo/5 p-3">
-          <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-demo">
+        <div className="rounded-md border border-border bg-muted/30 p-3">
+          <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-foreground">
             <TriangleAlert className="size-4" aria-hidden />
             Een correlatie bewijst geen oorzakelijk verband
           </p>
