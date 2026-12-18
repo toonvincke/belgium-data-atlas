@@ -15,18 +15,20 @@ const INSIGHTS: Insight[] = [
       "Goede verbindingen kunnen ook inwoners aantrekken, dus de richting is onduidelijk.",
     ],
     confounders: ["Historische opbouw van het net", "Reliëf", "Afstand tot Brussel", "Alternatieven met bus en tram"],
+    dataStatus: "demo",
   },
   {
-    id: "age-election",
-    title: "Leeftijdsopbouw en verkiezingsuitslagen",
-    question: "Hangt de mediane leeftijd van een gemeente samen met het stemaandeel van een lijst?",
-    x: "medianAge",
-    y: "listAShare",
+    id: "income-election",
+    title: "Welvaart en concentratie van stemmen",
+    question: "Hangt het aandeel van de grootste lijst bij de Kamerverkiezingen van 2024 samen met de fiscale welvaartsindex?",
+    x: "income",
+    y: "leadingListShare",
     readings: [
-      "Stemgedrag kan verschillen met de leeftijd, maar gemeenten zijn geen individuen.",
-      "Een patroon per gemeente zegt niets zeker over hoe één persoon stemde.",
+      "Een groot aandeel voor de grootste lijst wijst op minder versnipperde stemmen, niet op steun voor één specifieke ideologie.",
+      "De grootste lijst kan per gemeente verschillen; deze maatstaf vergelijkt stemconcentratie, niet de populariteit van één partij.",
     ],
-    confounders: ["Gewest en taalgemeenschap", "Inkomen en wonen", "Stedelijk of landelijk", "Lokale kandidaten"],
+    confounders: ["Gewest en kieskring", "Taalgebied", "Stedelijkheid", "Lokale coalities", "Leeftijdsopbouw"],
+    dataStatus: "real",
   },
 ];
 
@@ -38,14 +40,14 @@ export function getInsight(id: string | undefined): Insight | undefined {
   return INSIGHTS.find((i) => i.id === id);
 }
 
-/** Latest demo value of any metric for a municipality. */
+/** Latest available value of any metric for a municipality. */
 export function getMetricValue(municipalityId: string, metric: MetricId): number {
   switch (metric) {
     case "density":
     case "railAccess":
       return getDerivedValue(municipalityId, metric);
-    case "listAShare":
-      return getElectionResult(municipalityId)?.shares.find((s) => s.listId === "A")?.share ?? 0;
+    case "leadingListShare":
+      return getElectionResult(municipalityId, 2024)?.leadingListShare ?? 0;
     default:
       return getValue(municipalityId, metric) ?? 0;
   }
@@ -60,7 +62,7 @@ export interface InsightPoint {
 
 export interface InsightStats {
   points: InsightPoint[];
-  /** Pearson correlation coefficient computed on the demo values. */
+  /** Pearson correlation coefficient computed on the selected dataset values. */
   r: number;
   slope: number;
   intercept: number;
