@@ -15,9 +15,9 @@ import {
   getLayerScale,
   getMunicipalities,
   getMunicipality,
-  getRailLinks,
+  loadInfrabelNetwork,
   getValue,
-  hasStation,
+  type InfrabelNetwork,
   loadMunicipalityShapes,
   project,
   type LayerId,
@@ -35,6 +35,15 @@ interface View {
 }
 
 const HOME: View = { k: 1, x: 0, y: 0 };
+
+function pathForCoordinates(coordinates: [number, number][]): string {
+  return coordinates
+    .map(([lon, lat], index) => {
+      const point = project(lon, lat);
+      return `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
+    })
+    .join("");
+}
 
 function clampView(v: View): View {
   const k = clamp(v.k, MIN_ZOOM, MAX_ZOOM);
@@ -144,7 +153,7 @@ export function BelgiumMap({
   const [pxPerUnit, setPxPerUnit] = useState(0.62);
   const [hoveredId, setHoveredId] = useState<string | undefined>();
   const [shapes, setShapes] = useState<MunicipalityShape[]>([]);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);\n  const [infrabel, setInfrabel] = useState<InfrabelNetwork | null>(null);\n  const [railLoadFailed, setRailLoadFailed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
 
@@ -160,13 +169,44 @@ export function BelgiumMap({
   }, []);
 
   const show = (id: LayerId) => layers.has(id);
+
+  useEffect(() => {
+    if (!layers.has("rail") || infrabel) return;
+    let alive = true;
+    loadInfrabelNetwork().then(
+      (network) => alive && setInfrabel(network),
+      () => alive && setRailLoadFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [layers, infrabel]);
+
+  const projectedRailLines = useMemo(
+    () => (infrabel?.lines ?? []).map((line) => ({
+      id: line.id,
+      d: line.paths.map(pathForCoordinates).join(""),
+    })),
+    [infrabel],
+  );
+  const projectedStations = useMemo(
+    () => (infrabel?.stations ?? []).map((station) => ({
+      ...station,
+      ...project(station.lon, station.lat),
+    })),
+    [infrabel],
+  );
+  const stationMunicipalityIds = useMemo(
+    () => new Set(projectedStations.map((station) => station.municipalityId).filter((id): id is string => Boolean(id))),
+    [projectedStations],
+  );
   const fillLayer = getFillLayer([...layers]);
   const fills = useMemo(() => buildFills(fillLayer), [fillLayer]);
   const scale = useMemo(() => (fillLayer ? getLayerScale(fillLayer) : undefined), [fillLayer]);
   // One outline of the whole country, used for the shadow, the raised edge and the light on top.
   const landPath = useMemo(() => shapes.map((s) => s.d).join(""), [shapes]);
   const shapeById = useMemo(() => new Map(shapes.map((s) => [s.id, s])), [shapes]);
-  const nodes = useMemo(() => getMunicipalities().map((m) => ({ m, ...project(m.lon, m.lat), station: hasStation(m.id) })), []);
+  const nodes = useMemo(() => getMunicipalities().map((m) => ({ m, ...project(m.lon, m.lat) })), []);
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.m.id, n])), [nodes]);
 
   /** Convert a screen position into the SVG's viewBox coordinates. */
@@ -387,37 +427,57 @@ export function BelgiumMap({
             />
           )}
 
-          {/* Rail links and stations (small schematic sample) */}
-          {show("rail") && (
+          {/* Infrabel main tracks and operational stations/stops */}
+          {show("rail") && infrabel && (
             <g pointerEvents="none">
-              {getRailLinks().map((l) => {
-                const a = nodeById.get(l.from);
-                const b = nodeById.get(l.to);
-                if (!a || !b) return null;
-                const active = selectedId === l.from || selectedId === l.to;
-                return (
-                  <line
-                    key={`${l.from}-${l.to}`}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke={active ? "var(--primary)" : "var(--foreground)"}
-                    strokeOpacity={active ? 1 : 0.65}
-                    strokeWidth={active ? 2 : 1.25}
-                    strokeDasharray="5 4"
+              {projectedRailLines.map((line) => (
+                <path
+                  key={line.id}
+                  d={line.d}
+                  fill="none"
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.52}
+                  strokeWidth={1.1}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+              {projectedStations
+                .filter((station) => station.type === "station" || view.k >= 2.2)
+                .map((station) => (
+                  <circle
+                    key={station.id}
+                    cx={station.x}
+                    cy={station.y}
+                    r={(station.type === "station" ? 2.2 : 1.6) * inv}
+                    fill={selectedId === station.municipalityId ? "var(--primary)" : "var(--background)"}
+                    stroke={selectedId === station.municipalityId ? "var(--primary)" : "var(--foreground)"}
+                    strokeWidth={1}
                     vectorEffect="non-scaling-stroke"
                   />
-                );
-              })}
-              {nodes
-                .filter((n) => n.station)
-                .map((n) => (
-                  <g key={n.m.id} transform={`translate(${n.x} ${n.y}) scale(${inv})`}>
-                    <rect x={-5} y={-5} width={10} height={10} transform="rotate(45)" fill="var(--background)" stroke="var(--foreground)" strokeWidth={1.5} />
-                  </g>
+                ))}
+              {selectedId && view.k >= 3.5 && projectedStations
+                .filter((station) => station.municipalityId === selectedId && station.type === "station")
+                .map((station) => (
+                  <text
+                    key={`${station.id}-label`}
+                    x={station.x + 5 * inv}
+                    y={station.y - 5 * inv}
+                    className="fill-foreground text-[9px] font-semibold"
+                    stroke="var(--background)"
+                    strokeWidth={2.5}
+                    paintOrder="stroke"
+                  >
+                    {station.name}
+                  </text>
                 ))}
             </g>
+          )}
+          {show("rail") && !infrabel && (
+            <text x={MAP_WIDTH / 2} y={MAP_HEIGHT / 2} textAnchor="middle" className="fill-muted-foreground text-sm" pointerEvents="none">
+              {railLoadFailed ? "Infrabel-gegevens konden niet geladen worden." : "Infrabel-spoorwegnet laden…"}
+            </text>
           )}
 
           {/* Names: more appear as you zoom in */}
@@ -428,7 +488,7 @@ export function BelgiumMap({
               return (
                 <g key={n.m.id} transform={`translate(${n.x} ${n.y}) scale(${inv})`}>
                   <text
-                    y={show("rail") && n.station ? -11 : 4}
+                    y={show("rail") && stationMunicipalityIds.has(n.m.id) ? -11 : 4}
                     textAnchor="middle"
                     className={isSelected ? "fill-foreground text-[13px] font-bold" : "fill-foreground text-[11px] font-semibold"}
                     stroke="var(--background)"
@@ -464,11 +524,11 @@ export function BelgiumMap({
             <p className="truncate text-sm font-bold">{hovered.name}</p>
             <p className="truncate text-xs text-muted-foreground">{`${hovered.province} · ${hovered.region}`}</p>
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
-              <dt className="text-muted-foreground">Bevolking</dt>
+              <dt className="text-muted-foreground">Bevolking (2026)</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
-              <dt className="text-muted-foreground">Werkloosheid</dt>
+              <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
               <dd className="text-right font-semibold tabular-nums">
-                {unemployment ? `${formatValue(unemployment, getValue(hovered.id, "unemployment"))} %` : "–"}
+                {unemployment ? formatValue(unemployment, getValue(hovered.id, "unemployment")) : "–"}
               </dd>
               {show("elections") && hoveredLeading && (
                 <>
@@ -480,7 +540,7 @@ export function BelgiumMap({
                 </>
               )}
             </dl>
-            <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-demo">Voorbeeldwaarden · klik voor meer</p>
+            <p className={`mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider ${show("elections") ? "text-demo" : "text-muted-foreground"}`}>{show("elections") ? "Voorbeeldverkiezingen · klik voor meer" : "Klik voor meer informatie"}</p>
           </>
         )}
       </div>
@@ -490,7 +550,7 @@ export function BelgiumMap({
         <span className="rounded-sm border border-border bg-background/85 px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
           {BOUNDARY_NOTE}
         </span>
-        <DemoBadge label="Voorbeeldwaarden" />
+        {show("elections") && <DemoBadge label="Verkiezingsdata: voorbeeld" />}
       </div>
 
       <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-border bg-card/95 backdrop-blur-sm">
@@ -543,10 +603,11 @@ export function BelgiumMap({
           )}
           {show("rail") && (
             <span className="flex items-center gap-1.5">
-              <svg width="14" height="14" aria-hidden>
-                <rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--foreground)" strokeWidth="1.5" />
+              <svg width="22" height="14" aria-hidden>
+                <path d="M1 7H21" fill="none" stroke="var(--foreground)" strokeWidth="1.5" />
+                <circle cx="11" cy="7" r="2.5" fill="var(--background)" stroke="var(--foreground)" strokeWidth="1.2" />
               </svg>
-              Voorbeeldstation · stippellijn = schematische verbinding
+              Infrabel-hoofdsporen · stations en stopplaatsen
             </span>
           )}
         </div>
