@@ -1,7 +1,6 @@
 import { Maximize, Minus, Plus } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
-import { DemoBadge } from "@/components/common/DemoBadge";
 import {
   BOUNDARY_NOTE,
   MAP_HEIGHT,
@@ -9,6 +8,8 @@ import {
   clamp,
   formatValue,
   getElectionLists,
+  getElectionListColor,
+  getLeadingListCounts,
   getElectionResult,
   getFillLayer,
   getIndicator,
@@ -62,13 +63,6 @@ const NEIGHBOURS = [
   { label: "Frankrijk", lon: 3.6, lat: 50.05 },
 ];
 
-export const LIST_COLORS: Record<string, string> = {
-  A: "var(--chart-2)",
-  B: "var(--chart-3)",
-  C: "var(--chart-5)",
-  D: "var(--chart-4)",
-};
-
 /** Fill colour per municipality for the active colour layer. */
 function buildFills(layer: LayerId | undefined): Map<string, string> {
   const fills = new Map<string, string>();
@@ -91,7 +85,7 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
   } else if (layer === "elections") {
     for (const m of all) {
       const leading = getElectionResult(m.id)?.leadingListId;
-      fills.set(m.id, `color-mix(in oklab, ${LIST_COLORS[leading ?? ""] ?? LAND} 82%, ${LAND})`);
+      fills.set(m.id, `color-mix(in oklab, ${getElectionListColor(leading ?? "unknown")} 82%, ${LAND})`);
     }
   }
   return fills;
@@ -319,11 +313,11 @@ export function BelgiumMap({
   const selectedShape = shapeById.get(selectedId ?? "");
   const hoveredShape = shapeById.get(hoveredId ?? "");
   const hovered = getMunicipality(hoveredId);
-  const lists = getElectionLists();
+  const lists = getElectionLists(2024);\n  const leadingLists = getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
   const unemployment = getIndicator("unemployment");
-  const hoveredLeading = getElectionResult(hoveredId ?? "")?.leadingListId;
+  const hoveredElection = getElectionResult(hoveredId ?? "", 2024);\n  const hoveredLeading = hoveredElection?.leadingListId;
 
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden rounded-md border border-border shadow-depth [background:var(--map-backdrop)]">
@@ -536,13 +530,13 @@ export function BelgiumMap({
                 <>
                   <dt className="text-muted-foreground">Grootste lijst</dt>
                   <dd className="flex items-center justify-end gap-1.5 font-semibold">
-                    <span className="size-2 rounded-full" style={{ background: LIST_COLORS[hoveredLeading] }} />
-                    {lists.find((l) => l.id === hoveredLeading)?.label}
+                    <span className="size-2 rounded-full" style={{ background: getElectionListColor(hoveredLeading) }} />
+                    {lists.find((l) => l.id === hoveredLeading)?.label} · {formatValue({ decimals: 1 }, hoveredElection?.leadingListShare)}%
                   </dd>
                 </>
               )}
             </dl>
-            <p className={`mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider ${show("elections") ? "text-demo" : "text-muted-foreground"}`}>{show("elections") ? "Voorbeeldverkiezingen · klik voor meer" : "Klik voor meer informatie"}</p>
+            <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">Klik voor meer informatie</p>
           </>
         )}
       </div>
@@ -552,7 +546,6 @@ export function BelgiumMap({
         <span className="rounded-sm border border-border bg-background/85 px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
           {BOUNDARY_NOTE}
         </span>
-        {show("elections") && <DemoBadge label="Verkiezingsdata: voorbeeld" />}
       </div>
 
       <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-border bg-card/95 backdrop-blur-sm">
@@ -595,10 +588,10 @@ export function BelgiumMap({
           {fillLayer === "elections" && (
             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1" data-testid="map-legend">
               <span className="font-bold text-foreground">Kleur = grootste lijst</span>
-              {lists.map((l) => (
+              {leadingLists.map((l) => (
                 <span key={l.id} className="flex items-center gap-1">
-                  <span className="size-2.5 rounded-sm" style={{ background: LIST_COLORS[l.id] }} aria-hidden />
-                  {l.label}
+                  <span className="size-2.5 rounded-sm" style={{ background: l.color }} aria-hidden />
+                  {l.label} ({l.count})
                 </span>
               ))}
             </span>
