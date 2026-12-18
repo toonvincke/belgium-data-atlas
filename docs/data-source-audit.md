@@ -113,6 +113,8 @@ Licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Attribution
 - Only `stops.txt` is read. Stop/platform locations (GTFS `location_type=0`) and parent stations without child platforms (`location_type=1`) are retained. Parent stations with child platforms, entrances, generic nodes, boarding areas and out-of-Belgium locations are excluded.
 - Coordinates are assigned to the 565 current municipality polygons using point-in-polygon. Unassigned or ambiguous boundary points are counted separately. Identical coordinates within an operator are combined for map rendering; municipality counts retain the original selected stop rows.
 - Scope is deliberately limited to stop locations. No routes, trips, `stop_times.txt`, calendars, timetables, journey planning or accessibility calculations are imported.
+- Latest validation: 66,999 selected source stop rows, combined into 66,888 unique map locations. 66,408 source stop rows were assigned to municipality polygons and 591 were unassigned/ambiguous; all 565 municipalities have at least one assigned stop.
+- Selected stop rows by operator: De Lijn 33,679; MIVB/STIB 2,442; TEC 30,878.
 - Stop points are indicative GTFS locations, not platform-level precision or a measure of service frequency.
 
 ## Existing municipality boundaries
