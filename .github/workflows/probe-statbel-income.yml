@@ -26,14 +26,14 @@ jobs:
           from pathlib import Path
           from openpyxl import load_workbook
 
-          url = "https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2023_C_NL.xlsx"
+          url = "https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2024_C_NL.xlsx"
           request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
           with urllib.request.urlopen(request, timeout=60) as response:
               payload = response.read()
               print(f"HTTP {response.status}; downloaded {len(payload):,} bytes")
-          Path("statbel-fiscal-income-2023.xlsx").write_bytes(payload)
+          Path("statbel-fiscal-income-2024.xlsx").write_bytes(payload)
 
-          workbook = load_workbook("statbel-fiscal-income-2023.xlsx", read_only=True, data_only=True)
+          workbook = load_workbook("statbel-fiscal-income-2024.xlsx", read_only=True, data_only=True)
           preview = {"source_url": url, "sheets": []}
           for sheet in workbook.worksheets:
               rows = []
@@ -53,8 +53,8 @@ jobs:
       - name: Store source and schema preview as short-lived artifact
         uses: actions/upload-artifact@v4
         with:
-          name: statbel-fiscal-income-2023-inspection
+          name: statbel-fiscal-income-2024-inspection
           path: |
-            statbel-fiscal-income-2023.xlsx
+            statbel-fiscal-income-2024.xlsx
             statbel-fiscal-income-preview.json
           retention-days: 7
