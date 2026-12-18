@@ -60,6 +60,13 @@ export interface MapLayer {
   proposedSource: SourceId;
 }
 
+/** A main theme in the layer list; `layers` empty means the entry is a single layer on its own. */
+export interface LayerGroup {
+  id: string;
+  label: string;
+  layers: MapLayer[];
+}
+
 export interface RailLink {
   from: string;
   to: string;

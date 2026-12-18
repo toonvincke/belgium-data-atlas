@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, List, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, List, Search } from "lucide-react";
 import { useState } from "react";
 
 import { Chip } from "@/components/common/Chip";
@@ -7,8 +7,31 @@ import { SectionLabel } from "@/components/common/Panel";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { filterMunicipalities, getLayers, getMunicipalities, getProvinces, getRegions, type LayerId, type Region } from "@/data";
+import { filterMunicipalities, getLayerGroups, getMunicipalities, getProvinces, getRegions, getStandaloneLayers, type LayerId, type MapLayer, type Region } from "@/data";
 import { cn } from "@/lib/utils";
+
+function LayerRow({ layer, on, onToggle }: { layer: MapLayer; on: boolean; onToggle: (id: LayerId) => void }) {
+  return (
+    <div className="flex h-10 items-center gap-2.5 pl-1">
+      <Switch id={`layer-${layer.id}`} checked={on} onCheckedChange={() => onToggle(layer.id)} className="shrink-0" />
+      <label
+        htmlFor={`layer-${layer.id}`}
+        className={cn("min-w-0 flex-1 cursor-pointer truncate text-sm font-semibold", on ? "text-foreground" : "text-muted-foreground")}
+      >
+        {layer.label}
+      </label>
+      <Link
+        to="/layers/$layerId"
+        params={{ layerId: layer.id }}
+        aria-label={`Volledige lijst openen voor ${layer.label}`}
+        title="Volledige lijst openen"
+        className="flex size-9 shrink-0 items-center justify-center text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <ChevronRight className="size-4" aria-hidden />
+      </Link>
+    </div>
+  );
+}
 
 export function LayerPanel({
   layers,
@@ -28,6 +51,16 @@ export function LayerPanel({
   onFilter: (next: { region: Region | undefined; province: string | undefined }) => void;
 }) {
   const [query, setQuery] = useState("");
+  // A theme starts open when one of its layers is already on.
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
+    () => new Set(getLayerGroups().filter((g) => g.layers.some((l) => layers.has(l.id))).map((g) => g.id)),
+  );
+  const toggleGroup = (id: string) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const results = filterMunicipalities({ region, province, query });
 
   return (
@@ -37,29 +70,41 @@ export function LayerPanel({
           <span id="layers-heading">Kaartlagen</span>
         </SectionLabel>
         <ul className="divide-y divide-border border-y border-border">
-          {getLayers().map((layer) => {
-            const on = layers.has(layer.id);
+          {getStandaloneLayers().map((layer) => (
+            <li key={layer.id}>
+              <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} />
+            </li>
+          ))}
+          {getLayerGroups().map((group) => {
+            const activeCount = group.layers.filter((l) => layers.has(l.id)).length;
+            const open = openGroups.has(group.id);
             return (
-              <li key={layer.id} className="flex h-10 items-center gap-2.5 pl-1">
-                <Switch id={`layer-${layer.id}`} checked={on} onCheckedChange={() => onToggleLayer(layer.id)} className="shrink-0" />
-                <label
-                  htmlFor={`layer-${layer.id}`}
-                  className={cn(
-                    "min-w-0 flex-1 cursor-pointer truncate text-sm font-semibold",
-                    on ? "text-foreground" : "text-muted-foreground",
+              <li key={group.id}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`group-${group.id}`}
+                  onClick={() => toggleGroup(group.id)}
+                  className="grid h-10 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 pl-1 pr-2.5 text-left text-sm font-bold text-foreground transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <ChevronDown className={cn("size-4 text-subtle transition-transform", !open && "-rotate-90")} aria-hidden />
+                  <span className="truncate">{group.label}</span>
+                  {activeCount > 0 && (
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[0.625rem] font-bold leading-none text-primary-foreground tabular-nums">
+                      <span className="sr-only">Actieve lagen: </span>
+                      {activeCount}
+                    </span>
                   )}
-                >
-                  {layer.label}
-                </label>
-                <Link
-                  to="/layers/$layerId"
-                  params={{ layerId: layer.id }}
-                  aria-label={`Volledige lijst openen voor ${layer.label}`}
-                  title="Volledige lijst openen"
-                  className="flex size-9 shrink-0 items-center justify-center text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <ChevronRight className="size-4" aria-hidden />
-                </Link>
+                </button>
+                {open && (
+                  <ul id={`group-${group.id}`} className="border-t border-border bg-background/60 pl-5">
+                    {group.layers.map((layer) => (
+                      <li key={layer.id}>
+                        <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             );
           })}

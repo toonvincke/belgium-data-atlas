@@ -16,6 +16,7 @@ import {
   getLayerScale,
   getMunicipalities,
   getMunicipality,
+  getRailStationCount,
   loadInfrabelNetwork,
   getValue,
   type InfrabelNetwork,
@@ -548,10 +549,20 @@ export function BelgiumMap({
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
               <dt className="text-muted-foreground">Bevolking (2026)</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
-              <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
-              <dd className="text-right font-semibold tabular-nums">
-                {unemployment ? formatValue(unemployment, getValue(hovered.id, "unemployment")) : "–"}
-              </dd>
+              {show("unemployment") && (
+                <>
+                  <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
+                  <dd className="text-right font-semibold tabular-nums">
+                    {unemployment ? formatValue(unemployment, getValue(hovered.id, "unemployment")) : "–"}
+                  </dd>
+                </>
+              )}
+              {show("rail") && (
+                <>
+                  <dt className="text-muted-foreground">Stations en stopplaatsen</dt>
+                  <dd className="text-right font-semibold tabular-nums">{getRailStationCount(hovered.id)}</dd>
+                </>
+              )}
               {show("income") && (
                 <>
                   <dt className="text-muted-foreground">Welvaartsindex (2024)</dt>

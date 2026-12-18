@@ -44,7 +44,7 @@ export const Route = createFileRoute("/database")({
   component: DatabasePage,
 });
 
-function StatusBadge({ className, status = "proposed" }: { className?: string; status?: "proposed" | "validated" }) {
+function StatusBadge({ className, status = "proposed" }: { className?: string; status?: "proposed" | "validated" | undefined }) {
   return (
     <span
       className={cn(

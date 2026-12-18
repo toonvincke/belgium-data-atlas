@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -103,6 +103,16 @@ describe("Belgium Insight data modules", () => {
     expect(getFillLayer(next)).toBe("unemployment");
     expect(toggleLayer(next, "unemployment")).toEqual(["municipalities", "rail"]);
     expect(toggleLayer(["population"], "rail")).toEqual(["population", "rail"]);
+  });
+
+  it("lists every layer once: population on its own, the rest under a main theme", () => {
+    const groups = getLayerGroups();
+    expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
+    expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["employmentRate", "censusUnemploymentRate", "unemployment"]);
+    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail"]);
+    expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections"]);
+    const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
+    expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
   it("covers all five sources in the catalogue", () => {

@@ -2,7 +2,7 @@ import { getElectionLists, getElectionResult } from "./elections";
 import { formatValue, getIndicator, getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getRailStationCount } from "./infrabel";
-import type { LayerId, LayerRow, MapLayer } from "./types";
+import type { LayerGroup, LayerId, LayerRow, MapLayer } from "./types";
 
 const LAYERS: MapLayer[] = [
   {
@@ -69,6 +69,27 @@ export function getLayers(): MapLayer[] {
   return LAYERS;
 }
 
+/** Layers that stand on their own at the top of the layer list. */
+const STANDALONE: LayerId[] = ["municipalities", "population"];
+
+/** Main themes, each with the layers that belong to it. */
+const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
+  { id: "welfare", label: "Welvaart", layers: ["income"] },
+  { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
+  { id: "mobility", label: "Mobiliteit", layers: ["rail"] },
+  { id: "politics", label: "Politiek", layers: ["elections"] },
+];
+
+const byId = (id: LayerId): MapLayer => LAYERS.find((l) => l.id === id) as MapLayer;
+
+export function getStandaloneLayers(): MapLayer[] {
+  return STANDALONE.map(byId);
+}
+
+export function getLayerGroups(): LayerGroup[] {
+  return GROUPS.map((g) => ({ id: g.id, label: g.label, layers: g.layers.map(byId) }));
+}
+
 export function getLayer(id: string | undefined): MapLayer | undefined {
   return LAYERS.find((l) => l.id === id);
 }
@@ -100,6 +121,10 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Welvaartsindex";
     case "unemployment":
       return "RVA-werkzoekenden (jaargem.)";
+    case "employmentRate":
+      return "Werkgelegenheidsgraad (20-64)";
+    case "censusUnemploymentRate":
+      return "Werkloosheidsgraad (15-64)";
     case "rail":
       return "Operationele punten";
     case "elections":
