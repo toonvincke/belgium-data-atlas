@@ -353,7 +353,7 @@ def main() -> None:
         json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
-    print(f"REFNIS workbook: {refnis_bytes:,} bytes")
+    print(f"REFNIS workbook: {len(refnis_bytes):,} bytes")
     print(f"Validated {len(rows)} current municipalities for both elections.")
     print(f"Output: {OUTPUT_PATH.relative_to(ROOT)} ({OUTPUT_PATH.stat().st_size:,} bytes)")
     for file in ROOT.joinpath(".elections-import").glob("*"):
