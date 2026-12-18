@@ -26,7 +26,9 @@ export const Route = createFileRoute("/layers/$layerId")({
   head: ({ params }) => {
     const label = getLayer(params.layerId)?.label ?? "Laag";
     const title = `${label} · volledige lijst · Belgium Insight`;
-    const description = params.layerId === "population"\n      ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."\n      : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
+    const description = params.layerId === "population"
+      ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."
+      : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
     return {
       meta: [
         { title },
@@ -61,7 +63,8 @@ function LayerListPage() {
   const layer = getLayer(layerId);
   if (!layer) return null;
 
-  const source = getSource(layer.proposedSource);\n  const isRealPopulation = layerId === "population";
+  const source = getSource(layer.proposedSource);
+  const isRealPopulation = layerId === "population";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);
