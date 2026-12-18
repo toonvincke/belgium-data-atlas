@@ -313,11 +313,13 @@ export function BelgiumMap({
   const selectedShape = shapeById.get(selectedId ?? "");
   const hoveredShape = shapeById.get(hoveredId ?? "");
   const hovered = getMunicipality(hoveredId);
-  const lists = getElectionLists(2024);\n  const leadingLists = getLeadingListCounts(2024);
+  const lists = getElectionLists(2024);
+  const leadingLists = getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
   const unemployment = getIndicator("unemployment");
-  const hoveredElection = getElectionResult(hoveredId ?? "", 2024);\n  const hoveredLeading = hoveredElection?.leadingListId;
+  const hoveredElection = getElectionResult(hoveredId ?? "", 2024);
+  const hoveredLeading = hoveredElection?.leadingListId;
 
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden rounded-md border border-border shadow-depth [background:var(--map-backdrop)]">
