@@ -30,7 +30,7 @@ export const Route = createFileRoute("/database")({
       { title: "Databank · Belgium Insight" },
       {
         name: "description",
-        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. De Statbel-fiscale inkomensdata voor 2024 zijn ingeladen en gevalideerd.",
+        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. Statbel-bevolking, Statbel-inkomensdata, RVA-werkloosheidsstatistieken en Infrabel-spoorgegevens zijn ingeladen en gevalideerd.",
       },
       { property: "og:title", content: "Databank · Belgium Insight" },
       {
@@ -166,7 +166,7 @@ function DatabasePage() {
       <PageHeader
         eyebrow="04 — Databank"
         title="Van bron naar betrouwbare data."
-        description="Openbare Belgische databronnen met hun licentie, geografisch niveau en verwerkingsstatus. De Statbel-inkomensdata voor 2024 voeden inmiddels de statistieken."
+        description="Openbare Belgische databronnen met hun licentie, geografisch niveau en verwerkingsstatus. De kaart en statistieken gebruiken inmiddels echte Statbel-, RVA- en Infrabel-data."
         aside={
           <span className="inline-flex rounded-sm border border-primary/30 bg-primary/10 px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-primary">
             {DATASET_STATUS}
