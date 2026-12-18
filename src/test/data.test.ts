@@ -23,7 +23,7 @@ describe("Belgium Insight data modules", () => {
     expect(pearson([1, 2, 3], [5, 5, 5]).r).toBe(0);
   });
 
-  it("uses official reference periods for real Statbel indicators and demo years for illustrative series", () => {
+  it("uses the official reference periods for every indicator", () => {
     for (const m of getMunicipalities()) {
       for (const ind of getIndicators()) {
         const expectedYears = getIndicatorYears(ind.id);
@@ -40,7 +40,7 @@ describe("Belgium Insight data modules", () => {
           expect(actualYears).toEqual(expectedYears);
         }
         if (ind.id === "income") expect(getFiscalIncome(m.id)).toBeDefined();
-        else if (ind.id === "population") {
+        else if (ind.id === "population" || ind.id === "density") {
           expect(expectedYears).toEqual(POPULATION_YEARS);
           expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
