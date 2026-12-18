@@ -1,5 +1,4 @@
-import { clamp, hash01 } from "./demo";
-import { getMunicipalities, getMunicipality } from "./municipalities";
+import { getMunicipalities } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import ageStructureData from "./generated/statbel-age-structure-2026.json";
@@ -81,24 +80,6 @@ const INDICATORS: Indicator[] = [
 
 const DERIVED_METRICS: Metric[] = [
   {
-    id: "density",
-    label: "Bevolkingsdichtheid",
-    shortLabel: "Dichtheid",
-    unit: "inw./km²",
-    decimals: 0,
-    description: "Inwoners per vierkante kilometer.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "railAccess",
-    label: "Score spoorbereikbaarheid",
-    shortLabel: "Spoorbereikbaarheid",
-    unit: "/ 100",
-    decimals: 0,
-    description: "Voorlopige score voor hoe goed een gemeente per spoor bereikbaar is.",
-    proposedSource: "infrabel",
-  },
-  {
     id: "leadingListShare",
     label: "Aandeel grootste lijst",
     shortLabel: "Grootste lijst",
@@ -108,13 +89,6 @@ const DERIVED_METRICS: Metric[] = [
     proposedSource: "elections",
   },
 ];
-
-/** Two hidden demo factors so indicators relate to each other in a plausible way. */
-export function latent(m: Municipality): { urban: number; wealth: number } {
-  const urban = clamp(((m.sizeClass - 1) / 4) * 0.7 + 0.3 * hash01(`${m.id}:u`), 0, 1);
-  const wealth = hash01(`${m.id}:w`);
-  return { urban, wealth };
-}
 
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "population") {
@@ -216,17 +190,6 @@ export function getValue(
   const availableYears = getIndicatorYears(indicator);
   const targetYear = year ?? availableYears[availableYears.length - 1] ?? LATEST_YEAR;
   return getSeries(municipalityId, indicator).find((p) => p.year === targetYear)?.value;
-}
-
-/** Latest demo value for any metric, including the derived ones. */
-export function getDerivedValue(municipalityId: string, metric: "density" | "railAccess"): number {
-  const m = getMunicipality(municipalityId);
-  if (!m) return 0;
-  const { urban } = latent(m);
-  const n = hash01(`${m.id}:${metric}`);
-  if (metric === "density") return Math.round(180 + 2900 * urban ** 1.6 + 250 * n);
-  const score = Math.round(clamp(22 + 62 * urban + 14 * (n - 0.5), 0, 100));
-  return m.id === "82039" ? Math.min(score, 18) : score;
 }
 
 export function formatValue(metric: Pick<Metric, "decimals">, value: number | undefined): string {
