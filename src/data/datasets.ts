@@ -162,7 +162,7 @@ const DATASETS: Dataset[] = [
     feeds: ["Verkennen · OV-haltes", "Gemeenteprofiel · OV-haltes"],
     status: "validated",
     referencePeriod: "Feeddownload 2026",
-    license: "Creative Commons Attribution 4.0 International (CC BY 4.0). Vermeld de operator en Belgian Mobility Open Data Portal als bron.",
+    license: "Creative Commons Attribution 4.0 International (CC BY 4.0). Elke vervoersoperator is licentiegever; vermeld per operator de feed-update-datum volgens de portaalvoorwaarden.",
     sourceUrl: "https://data.belgianmobility.io/",
   },
   {
