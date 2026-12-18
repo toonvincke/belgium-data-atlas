@@ -87,7 +87,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
-        <SectionLabel>{`${label} · ${theme === "population" ? 2026 : LATEST_YEAR}`}</SectionLabel>
+        <SectionLabel>{`${label} · 2026`}</SectionLabel>
         <SourceTag source={theme === "population" ? "statbel" : "rva"} status="actual" />
       </div>
       <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
