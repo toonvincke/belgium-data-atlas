@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Inspect official RVA workbook
         run: |
-          python -m pip install --quiet xlrd
+          python -m pip install --quiet xlrd openpyxl
           python scripts/probe_rva_unemployment.py
       - name: Store source and preview as short-lived artifact
         uses: actions/upload-artifact@v4
