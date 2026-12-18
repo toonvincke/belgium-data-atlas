@@ -95,7 +95,7 @@ export function getElectionResultByType(
   return {
     municipalityId,
     year: 2024,
-    parliament: "parliament" in raw ? raw.parliament : undefined,
+    ...("parliament" in raw ? { parliament: raw.parliament } : {}),
     validVotes: raw.validVotes,
     blankVotes: raw.blankVotes,
     blankShare: raw.blankShare,
