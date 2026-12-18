@@ -16,8 +16,6 @@ export interface Municipality {
   /** Centre point of the municipality, used to place labels and markers. */
   lon: number;
   lat: number;
-  /** 1 (small) to 5 (large): drives demo value ranges, not a real classification. */
-  sizeClass: 1 | 2 | 3 | 4 | 5;
 }
 
 /** One municipality outline, already projected into the map's viewBox as an SVG path. */
@@ -27,7 +25,7 @@ export interface MunicipalityShape {
 }
 
 export type IndicatorId = "population" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "income" | "medianAge";
-export type MetricId = IndicatorId | "density" | "railAccess" | "leadingListShare";
+export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {
   id: MetricId;
@@ -100,7 +98,8 @@ export interface Insight {
   y: MetricId;
   readings: string[];
   confounders: string[];
-  dataStatus: "real" | "demo";
+  sourceLabel: string;
+  referencePeriod: string;
 }
 
 export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections" | "mobility";
