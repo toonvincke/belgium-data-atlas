@@ -10,13 +10,12 @@ import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  FIRST_YEAR,
-  LATEST_YEAR,
-  YEARS,
   clamp,
   formatValue,
   getIndicator,
+  getIndicatorYears,
   getIndicators,
+  isRealIndicator,
   getMunicipalities,
   getMunicipality,
   getSeries,
@@ -42,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk indicatoren tussen Belgische steden en gemeenten en over de jaren. Prototype met illustratieve voorbeelddata.",
+        content: "Vergelijk Belgische gemeenten. De welvaartsindex is gebaseerd op Statbel-fiscale inkomens voor inkomstenjaar 2024; overige indicatoren zijn illustratief.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk indicatoren tussen gemeenten en jaren. Prototype met illustratieve voorbeelddata.",
+        content: "Vergelijk Belgische gemeenten met Statbel-fiscale inkomens en duidelijk gemarkeerde voorbeeldindicatoren.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -62,9 +61,12 @@ function StatisticsPage() {
 
   const indicators = getIndicators();
   const indicator = getIndicator(search.ind) ?? indicators[1] ?? indicators[0];
-  const from = clamp(search.from ?? FIRST_YEAR, FIRST_YEAR, LATEST_YEAR);
-  const to = clamp(search.to ?? LATEST_YEAR, from, LATEST_YEAR);
-  const years = YEARS.filter((y) => y >= from && y <= to);
+  const availableYears = indicator ? getIndicatorYears(indicator.id) : [2024];
+  const minYear = availableYears[0] ?? 2024;
+  const maxYear = availableYears[availableYears.length - 1] ?? 2024;
+  const from = clamp(search.from ?? minYear, minYear, maxYear);
+  const to = clamp(search.to ?? maxYear, from, maxYear);
+  const years = availableYears.filter((y) => y >= from && y <= to);
 
   const compared = (search.cmp ?? DEFAULT_COMPARE)
     .map((id) => getMunicipality(id))
@@ -83,6 +85,9 @@ function StatisticsPage() {
 
   const colorOf = (id: string) => SERIES_COLORS[comparedIds.indexOf(id)] ?? "var(--subtle)";
   const fmt = (v: number | undefined) => formatValue(indicator, v);
+  const dataBadge = isRealIndicator(indicator.id)
+    ? <SourceTag source={indicator.proposedSource} status="actual" />
+    : <DemoBadge />;
 
   const trend = years.map((year) => {
     const row: Record<string, number> = { year };
@@ -103,7 +108,7 @@ function StatisticsPage() {
         eyebrow="02 — Statistieken"
         title="Vergelijken, helder en precies."
         description="Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode. Lees de trend, het verschil en de onderliggende waarden in één werkomgeving."
-        aside={<DemoBadge label="Alle waarden zijn illustratieve voorbeelddata" />}
+        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Andere indicatoren: demo" /><SourceTag source="statbel" status="actual" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
@@ -151,7 +156,7 @@ function StatisticsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {YEARS.map((y) => (
+                  {availableYears.map((y) => (
                     <SelectItem key={y} value={String(y)}>
                       {y}
                     </SelectItem>
@@ -203,7 +208,7 @@ function StatisticsPage() {
 
       <p className="text-xs text-subtle">
         <span className="text-muted-foreground">{indicator.label}:</span> {indicator.description}{" "}
-        <SourceTag source={indicator.proposedSource} className="ml-1" />
+        <SourceTag source={indicator.proposedSource} status={isRealIndicator(indicator.id) ? "actual" : "proposed"} className="ml-1" />
       </p>
 
       {compared.length === 0 ? (
@@ -242,7 +247,7 @@ function StatisticsPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <Panel title={`${indicator.label} doorheen de tijd`} aside={<DemoBadge />}>
+            <Panel title={indicator.id === "income" ? `${indicator.label} · 2024` : `${indicator.label} doorheen de tijd`} aside={dataBadge}>
               <ChartFrame className="h-72">
                 <LineChart data={trend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -284,7 +289,7 @@ function StatisticsPage() {
               </ul>
             </Panel>
 
-            <Panel title={`Alle gemeenten · ${to}`} aside={<DemoBadge />}>
+            <Panel title={`Alle gemeenten · ${to}`} aside={dataBadge}>
               <ChartFrame className="h-[19.5rem]">
                 <BarChart data={ranking} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -316,7 +321,7 @@ function StatisticsPage() {
             </Panel>
           </div>
 
-          <Panel title="Waarden per jaar" aside={<DemoBadge />} bodyClassName="overflow-x-auto p-0">
+          <Panel title="Waarden per jaar" aside={dataBadge} bodyClassName="overflow-x-auto p-0">
             <table className="w-full min-w-[32rem] text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-border text-left">
