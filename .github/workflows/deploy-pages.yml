@@ -28,7 +28,9 @@ jobs:
         run: bun run build:pages
       - name: Locate static output
         run: |
-          if [ -d ".output/public" ]; then
+          if [ -d "dist/client" ]; then
+            echo "PAGES_OUTPUT_DIR=dist/client" >> "$GITHUB_ENV"
+          elif [ -d ".output/public" ]; then
             echo "PAGES_OUTPUT_DIR=.output/public" >> "$GITHUB_ENV"
           elif [ -d "dist" ]; then
             echo "PAGES_OUTPUT_DIR=dist" >> "$GITHUB_ENV"
