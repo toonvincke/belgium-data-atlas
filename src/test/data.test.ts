@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -30,8 +30,25 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "employmentRate" || ind.id === "censusUnemploymentRate") {
           expect(expectedYears).toEqual([2021]);
           expect(actualYears).toEqual([2021]);
-        } else expect(expectedYears).toEqual([...YEARS]);
+        } else if (ind.id === "medianAge") expect(expectedYears).toEqual([2026]);
+        else expect(expectedYears).toEqual([...YEARS]);
       }
+    }
+  });
+
+  it("calculates median age from the validated Statbel 2026 age structure for all 565 municipalities", () => {
+    expect(getDatasets().find((item) => item.id === "statbel-age-structure")?.status).toBe("validated");
+    expect(isRealIndicator("medianAge")).toBe(true);
+    for (const municipality of getMunicipalities()) {
+      const age = getAgeStructure(municipality.id);
+      expect(age).toBeDefined();
+      expect(age?.population).toBe(getPopulation(municipality.id)?.populationByYear[34]);
+      expect(age?.medianAge).toBe(getValue(municipality.id, "medianAge", 2026));
+      expect(age?.maleByAge).toHaveLength(101);
+      expect(age?.femaleByAge).toHaveLength(101);
+      const maleTotal = age?.maleByAge.reduce((sum, n) => sum + n, 0) ?? 0;
+      const femaleTotal = age?.femaleByAge.reduce((sum, n) => sum + n, 0) ?? 0;
+      expect(maleTotal + femaleTotal).toBe(age?.population);
     }
   });
 
