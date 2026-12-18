@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("only exposes intelligence analyses calculated from validated official data", () => {
     const insights = getInsights();
-    expect(insights).toHaveLength(2);
+    expect(insights).toHaveLength(3);
     expect(insights.map((item) => item.id)).not.toContain("rail-density");
     for (const insight of insights) {
       expect(insight.sourceLabel.length).toBeGreaterThan(0);
@@ -28,7 +28,11 @@ describe("Belgium Insight data modules", () => {
       for (const ind of getIndicators()) {
         const expectedYears = getIndicatorYears(ind.id);
         const actualYears = getSeries(m.id, ind.id).map((p) => p.year);
-        if (ind.id === "unemployment") {
+        if (ind.id === "density") {
+          expect(expectedYears).toEqual(POPULATION_YEARS);
+          expect(actualYears).toEqual(POPULATION_YEARS);
+          expect(getPopulationDensity(m.id)?.densityByYear).toHaveLength(35);
+        } else if (ind.id === "unemployment") {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
           expect(actualYears).toEqual(RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] != null));
@@ -50,8 +54,23 @@ describe("Belgium Insight data modules", () => {
     }
   });
 
+  it("uses the official Statbel population-density series for all 565 municipalities and 35 years", () => {
+    const dataset = getDatasets().find((item) => item.id === "statbel-population-density");
+    expect(dataset?.status).toBe("validated");
+    expect(isRealIndicator("density")).toBe(true);
+    for (const municipality of getMunicipalities()) {
+      const density = getPopulationDensity(municipality.id);
+      expect(density?.densityByYear).toHaveLength(35);
+      expect(density?.areaKm2ByYear).toHaveLength(35);
+      expect(density?.densityByYear.every((value) => Number.isFinite(value) && value > 0)).toBe(true);
+      expect(getSeries(municipality.id, "density").map((point) => point.year)).toEqual(POPULATION_YEARS);
+      expect(getValue(municipality.id, "density", 2026)).toBe(density?.densityByYear[34]);
+    }
+  });
+
   it("calculates median age from the validated Statbel 2026 age structure for all 565 municipalities", () => {
     expect(getDatasets().find((item) => item.id === "statbel-age-structure")?.status).toBe("validated");
+    expect(getDatasets().find((item) => item.id === "statbel-population-density")?.status).toBe("validated");
     expect(isRealIndicator("medianAge")).toBe(true);
     for (const municipality of getMunicipalities()) {
       const age = getAgeStructure(municipality.id);
@@ -86,6 +105,7 @@ describe("Belgium Insight data modules", () => {
     }
     const municipalities = getMunicipalities();
     expect(getLayerRows("income")).toHaveLength(565);
+    expect(getLayerRows("density")).toHaveLength(565);
     expect(getLayerRows("employmentRate")).toHaveLength(565);
     expect(getLayerRows("censusUnemploymentRate")).toHaveLength(565);
     expect(getLayerRows("rail")).toHaveLength(565);
@@ -172,6 +192,7 @@ describe("Belgium Insight data modules", () => {
     expect(new Set(all.map((m) => m.id)).size).toBe(565);
     expect(getLayerRows("population")).toHaveLength(565);
     expect(getLayerRows("medianAge")).toHaveLength(565);
+    expect(getLayerRows("density")).toHaveLength(565);
   });
 
   it("keeps only one colour layer on at a time", () => {
@@ -185,7 +206,7 @@ describe("Belgium Insight data modules", () => {
   it("lists every layer once: population on its own, the rest under a main theme", () => {
     const groups = getLayerGroups();
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
-    expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge"]);
+    expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge", "density"]);
     expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["employmentRate", "censusUnemploymentRate", "unemployment"]);
     expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
