@@ -5,6 +5,20 @@ import type { Insight, MetricId } from "./types";
 
 const INSIGHTS: Insight[] = [
   {
+    id: "density-age",
+    title: "Bevolkingsdichtheid en leeftijd",
+    question: "Hoe hangt de bevolkingsdichtheid samen met de mediane leeftijd van gemeenten op 1 januari 2026?",
+    x: "density",
+    y: "medianAge",
+    sourceLabel: "Statbel",
+    referencePeriod: "Bevolkingsdichtheid en leeftijdsstructuur op 1 januari 2026",
+    readings: [
+      "Een verschil tussen dichtbevolkte en dunbevolkte gemeenten kan samengaan met verschillen in leeftijdsopbouw.",
+      "Dit is een vergelijking tussen gemeenten; ze zegt niets rechtstreeks over de leeftijd of woonkeuze van individuele inwoners.",
+    ],
+    confounders: ["Woningmarkt", "Studentenpopulatie", "Migratie", "Gezinssamenstelling", "Gewest en stedelijkheid"],
+  },
+  {
     id: "income-election",
     title: "Welvaart en concentratie van stemmen",
     question: "Hangt de fiscale welvaartsindex samen met het aandeel van de grootste lijst bij de Kamerverkiezingen van 2024?",
