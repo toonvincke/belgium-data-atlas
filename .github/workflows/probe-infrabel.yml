@@ -1,0 +1,28 @@
+name: Inspect Infrabel railway GeoJSON
+
+on:
+  push:
+    paths:
+      - ".github/workflows/probe-infrabel.yml"
+      - "scripts/probe_infrabel.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-infrabel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and inspect Infrabel exports
+        run: python scripts/probe_infrabel.py
+      - name: Store raw exports as short-lived artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: infrabel-railway-geojson-inspection
+          path: infrabel-inspection/
+          retention-days: 7
