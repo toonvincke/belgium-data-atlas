@@ -10,7 +10,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "5 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "6 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
