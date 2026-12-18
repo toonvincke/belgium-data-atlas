@@ -11,7 +11,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "9 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "11 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -165,15 +165,34 @@ const DATASETS: Dataset[] = [
     sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/open-data",
   },
   {
-    id: "elections-regional",
-    title: "Regionale verkiezingsuitslagen",
+    id: "elections-european-2024",
+    title: "Europese verkiezingen 2024",
     source: "elections",
-    theme: "Verkiezingen",
-    description: "Uitslagen voor de gewestparlementen op het fijnste gepubliceerde niveau.",
-    granularity: "Te bevestigen",
-    expectedFormat: "Tabel (CSV / XLSX)",
+    theme: "Politiek",
+    description: "Officiële resultaten voor het Europees Parlement op gemeentelijk niveau. De 581 bron-gemeenten zijn met de officiële Statbel-REFNIS-fusietabel geharmoniseerd naar de huidige 565 gemeenten; 12 E5-speciale stemcentra zijn uitgesloten.",
+    granularity: "565 huidige gemeenten",
+    expectedFormat: "XML → JSON",
     expectedCadence: "Per verkiezing",
-    feeds: ["Verkennen · Verkiezingsuitslagen"],
+    feeds: ["Verkennen · Europese verkiezingen", "Gemeenteprofiel · Verkiezingen"],
+    status: "validated",
+    referencePeriod: "9 juni 2024",
+    license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
+    sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/XmlOverview/Index",
+  },
+  {
+    id: "elections-regional",
+    title: "Regionale parlementsverkiezingen 2024",
+    source: "elections",
+    theme: "Politiek",
+    description: "Officiële uitslagen voor het Vlaams, Waals en Brussels Hoofdstedelijk Parlement. De huidige 565 gemeenten zijn gekoppeld aan het bevoegde regionale parlement; resultaten van het Parlement van de Duitstalige Gemeenschap zijn aanvullend beschikbaar voor 9 gemeenten.",
+    granularity: "565 huidige gemeenten (+ 9 aanvullende Duitstalige Gemeenschap-resultaten)",
+    expectedFormat: "XML → JSON",
+    expectedCadence: "Per verkiezing",
+    feeds: ["Verkennen · Regionale verkiezingen", "Gemeenteprofiel · Verkiezingen"],
+    status: "validated",
+    referencePeriod: "9 juni 2024",
+    license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
+    sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/XmlOverview/Index",
   },
 ];
 
