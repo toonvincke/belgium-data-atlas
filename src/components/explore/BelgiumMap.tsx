@@ -1,24 +1,31 @@
 import { Maximize, Minus, Plus } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { DemoBadge } from "@/components/common/DemoBadge";
 import {
-  BELGIUM_OUTLINE,
+  BOUNDARY_NOTE,
   MAP_HEIGHT,
   MAP_WIDTH,
   clamp,
+  formatValue,
   getElectionLists,
   getElectionResult,
+  getFillLayer,
+  getIndicator,
   getMunicipalities,
+  getMunicipality,
   getRailLinks,
   getValue,
   hasStation,
+  loadMunicipalityShapes,
   project,
   type LayerId,
+  type MunicipalityShape,
 } from "@/data";
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 6;
+const MAX_ZOOM = 10;
+const LAND = "var(--map-land)";
 
 interface View {
   k: number;
@@ -37,20 +44,12 @@ function clampView(v: View): View {
   };
 }
 
-const OUTLINE_PATH =
-  BELGIUM_OUTLINE.map(([lon, lat], i) => {
-    const p = project(lon, lat);
-    return `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
-  }).join(" ") + " Z";
-
-const MERIDIANS = [3, 4, 5, 6];
-const PARALLELS = [50, 51];
 const NEIGHBOURS = [
   { label: "North Sea", lon: 2.75, lat: 51.42 },
-  { label: "Netherlands", lon: 5.35, lat: 51.52 },
-  { label: "Germany", lon: 6.3, lat: 50.95 },
-  { label: "Luxembourg", lon: 6.15, lat: 49.78 },
-  { label: "France", lon: 3.6, lat: 50.08 },
+  { label: "Netherlands", lon: 5.35, lat: 51.56 },
+  { label: "Germany", lon: 6.38, lat: 50.95 },
+  { label: "Luxembourg", lon: 6.2, lat: 49.78 },
+  { label: "France", lon: 3.6, lat: 50.05 },
 ];
 
 export const LIST_COLORS: Record<string, string> = {
@@ -59,6 +58,68 @@ export const LIST_COLORS: Record<string, string> = {
   C: "var(--chart-5)",
   D: "var(--chart-4)",
 };
+
+/** Fill colour per municipality for the active colour layer. */
+function buildFills(layer: LayerId | undefined): Map<string, string> {
+  const fills = new Map<string, string>();
+  const all = getMunicipalities();
+  if (layer === "population") {
+    const sorted = all.map((m) => getValue(m.id, "population") ?? 0).sort((a, b) => a - b);
+    for (const m of all) {
+      const v = getValue(m.id, "population") ?? 0;
+      const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    }
+  } else if (layer === "unemployment") {
+    const rates = all.map((m) => getValue(m.id, "unemployment") ?? 0);
+    const min = Math.min(...rates);
+    const span = Math.max(...rates) - min || 1;
+    all.forEach((m, i) => {
+      const t = ((rates[i] ?? 0) - min) / span;
+      fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
+  } else if (layer === "elections") {
+    for (const m of all) {
+      const leading = getElectionResult(m.id)?.leadingListId;
+      fills.set(m.id, `color-mix(in oklab, ${LIST_COLORS[leading ?? ""] ?? LAND} 82%, ${LAND})`);
+    }
+  }
+  return fills;
+}
+
+/** All municipality outlines. Memoised so hovering and zooming never redraw 565 paths. */
+const Shapes = memo(function Shapes({
+  shapes,
+  fills,
+  borders,
+}: {
+  shapes: MunicipalityShape[];
+  fills: Map<string, string>;
+  borders: boolean;
+}) {
+  return (
+    <g strokeLinejoin="round" fillRule="evenodd">
+      {shapes.map((s) => {
+        const fill = fills.get(s.id) ?? LAND;
+        return (
+          <path
+            key={s.id}
+            d={s.d}
+            data-id={s.id}
+            fill={fill}
+            stroke={borders ? "var(--map-line)" : fill}
+            strokeWidth={borders ? 0.8 : 0.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        );
+      })}
+    </g>
+  );
+});
+
+function idAt(target: EventTarget): string | undefined {
+  return target instanceof Element ? (target.closest("[data-id]")?.getAttribute("data-id") ?? undefined) : undefined;
+}
 
 export function BelgiumMap({
   layers,
@@ -69,29 +130,33 @@ export function BelgiumMap({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(HOME);
   const [pxPerUnit, setPxPerUnit] = useState(0.62);
   const [hoveredId, setHoveredId] = useState<string | undefined>();
+  const [shapes, setShapes] = useState<MunicipalityShape[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
 
-  const municipalities = getMunicipalities();
-  const nodes = useMemo(() => {
-    const pops = municipalities.map((m) => getValue(m.id, "population") ?? 0);
-    const rates = municipalities.map((m) => getValue(m.id, "unemployment") ?? 0);
-    const maxPop = Math.max(...pops);
-    const minRate = Math.min(...rates);
-    const maxRate = Math.max(...rates);
-    return municipalities.map((m, i) => ({
-      m,
-      ...project(m.lon, m.lat),
-      popRadius: 7 + Math.sqrt((pops[i] ?? 0) / maxPop) * 30,
-      rateT: ((rates[i] ?? 0) - minRate) / (maxRate - minRate || 1),
-      leading: getElectionResult(m.id)?.leadingListId,
-      station: hasStation(m.id),
-    }));
-  }, [municipalities]);
+  useEffect(() => {
+    let alive = true;
+    loadMunicipalityShapes().then(
+      (s) => alive && setShapes(s),
+      () => alive && setLoadFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const show = (id: LayerId) => layers.has(id);
+  const fillLayer = getFillLayer([...layers]);
+  const fills = useMemo(() => buildFills(fillLayer), [fillLayer]);
+  const shapeById = useMemo(() => new Map(shapes.map((s) => [s.id, s])), [shapes]);
+  const nodes = useMemo(() => getMunicipalities().map((m) => ({ m, ...project(m.lon, m.lat), station: hasStation(m.id) })), []);
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.m.id, n])), [nodes]);
 
   /** Convert a screen position into the SVG's viewBox coordinates. */
@@ -124,7 +189,7 @@ export function BelgiumMap({
     return () => el.removeEventListener("wheel", onWheel);
   }, [toSvg, zoomAt]);
 
-  // Track how many screen pixels one viewBox unit covers, so nodes and labels keep a fixed size.
+  // Track how many screen pixels one viewBox unit covers, so labels and markers keep a fixed size.
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
@@ -145,7 +210,22 @@ export function BelgiumMap({
 
   const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     const prev = pointers.current.get(e.pointerId);
-    if (!prev) return;
+    if (!prev) {
+      // Plain mouse hover: show the info card next to the cursor.
+      if (e.pointerType !== "mouse") return;
+      const id = idAt(e.target);
+      setHoveredId(id);
+      const wrap = wrapRef.current?.getBoundingClientRect();
+      const tip = tipRef.current;
+      if (id && wrap && tip) {
+        const x = e.clientX - wrap.left;
+        const y = e.clientY - wrap.top;
+        const left = x + 16 + 232 > wrap.width ? x - 16 - 232 : x + 16;
+        const top = clamp(y + 16, 8, Math.max(8, wrap.height - 150));
+        tip.style.transform = `translate(${Math.max(8, left)}px, ${top}px)`;
+      }
+      return;
+    }
     const all = [...pointers.current.entries()];
     if (all.length === 1) {
       const dx = e.clientX - prev.x;
@@ -153,6 +233,7 @@ export function BelgiumMap({
       if (!moved.current && Math.hypot(dx, dy) < 4) return;
       if (!moved.current) {
         moved.current = true;
+        setHoveredId(undefined);
         e.currentTarget.setPointerCapture(e.pointerId);
       }
       const a = toSvg(prev.x, prev.y);
@@ -175,217 +256,192 @@ export function BelgiumMap({
     pointers.current.delete(e.pointerId);
   };
 
-  const select = (id: string) => {
+  const onClick = (e: MouseEvent<SVGSVGElement>) => {
     if (moved.current) return;
-    onSelect(id);
+    const id = idAt(e.target);
+    if (id) onSelect(id);
   };
 
   const inv = 1 / (view.k * pxPerUnit);
-  const show = (id: LayerId) => layers.has(id);
   const selected = nodeById.get(selectedId ?? "");
+  const selectedShape = shapeById.get(selectedId ?? "");
+  const hoveredShape = shapeById.get(hoveredId ?? "");
+  const hovered = getMunicipality(hoveredId);
   const lists = getElectionLists();
+  const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
+  const population = getIndicator("population");
+  const unemployment = getIndicator("unemployment");
+  const hoveredLeading = getElectionResult(hoveredId ?? "")?.leadingListId;
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-background">
+    <div ref={wrapRef} className="relative h-full w-full overflow-hidden bg-background">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         className="h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
         role="group"
-        aria-label="Schematic map of Belgium with sample municipalities"
+        aria-label="Map of Belgium with all municipalities. Use the municipality list to select one with the keyboard."
+        data-ready={shapes.length > 0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        onPointerLeave={() => setHoveredId(undefined)}
+        onClick={onClick}
       >
-        <defs>
-          <pattern id="map-dots" width="14" height="14" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="var(--foreground)" fillOpacity="0.09" />
-          </pattern>
-          <clipPath id="map-clip">
-            <path d={OUTLINE_PATH} />
-          </clipPath>
-        </defs>
-
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-          {/* Graticule */}
-          <g stroke="var(--foreground)" strokeOpacity="0.06" vectorEffect="non-scaling-stroke">
-            {MERIDIANS.map((lon) => {
-              const x = project(lon, 0).x;
-              return <line key={lon} x1={x} x2={x} y1={-400} y2={MAP_HEIGHT + 400} vectorEffect="non-scaling-stroke" />;
-            })}
-            {PARALLELS.map((lat) => {
-              const y = project(0, lat).y;
-              return <line key={lat} x1={-400} x2={MAP_WIDTH + 400} y1={y} y2={y} vectorEffect="non-scaling-stroke" />;
-            })}
-          </g>
-          {MERIDIANS.map((lon) => (
-            <g key={lon} transform={`translate(${project(lon, 0).x} ${project(0, 49.42).y}) scale(${inv})`}>
-              <text x={5} y={0} className="fill-subtle font-mono text-[9px]" opacity={0.7}>{`${lon}°E`}</text>
-            </g>
-          ))}
-          {PARALLELS.map((lat) => (
-            <g key={lat} transform={`translate(${project(2.42, 0).x} ${project(0, lat).y}) scale(${inv})`}>
-              <text x={0} y={-5} className="fill-subtle font-mono text-[9px]" opacity={0.7}>{`${lat}°N`}</text>
-            </g>
-          ))}
           {NEIGHBOURS.map((n) => {
             const p = project(n.lon, n.lat);
             return (
-              <g key={n.label} transform={`translate(${p.x} ${p.y}) scale(${inv})`}>
-                <text textAnchor="middle" className="fill-subtle font-mono text-[9px] uppercase tracking-[0.2em]" opacity={0.55}>
+              <g key={n.label} transform={`translate(${p.x} ${p.y}) scale(${inv})`} pointerEvents="none">
+                <text textAnchor="middle" className="fill-subtle text-[10px] font-semibold uppercase tracking-[0.18em]" opacity={0.5}>
                   {n.label}
                 </text>
               </g>
             );
           })}
 
-          {/* Land */}
-          <path d={OUTLINE_PATH} fill="var(--map-land)" />
-          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#map-dots)" clipPath="url(#map-clip)" />
-          <path
-            d={OUTLINE_PATH}
-            fill="none"
-            stroke="var(--map-line)"
-            strokeWidth={1.25}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
+          <g className="cursor-pointer">
+            <Shapes shapes={shapes} fills={fills} borders={show("municipalities")} />
+          </g>
 
-          {/* Rail links */}
-          {show("rail") &&
-            getRailLinks().map((l) => {
-              const a = nodeById.get(l.from);
-              const b = nodeById.get(l.to);
-              if (!a || !b) return null;
-              const active = selectedId === l.from || selectedId === l.to;
-              return (
-                <line
-                  key={`${l.from}-${l.to}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  stroke={active ? "var(--primary)" : "var(--foreground)"}
-                  strokeOpacity={active ? 0.8 : 0.22}
-                  strokeWidth={active ? 1.5 : 1}
-                  strokeDasharray="5 4"
-                  vectorEffect="non-scaling-stroke"
-                />
-              );
-            })}
+          {hoveredShape && hoveredId !== selectedId && (
+            <path
+              d={hoveredShape.d}
+              fill="var(--foreground)"
+              fillOpacity={0.14}
+              fillRule="evenodd"
+              stroke="var(--foreground)"
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          )}
+          {selectedShape && (
+            <path
+              d={selectedShape.d}
+              fill="var(--primary)"
+              fillOpacity={0.25}
+              fillRule="evenodd"
+              stroke="var(--primary)"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+          )}
 
-          {/* Selection crosshair */}
-          {selected && (
-            <g stroke="var(--primary)" strokeOpacity="0.25" strokeDasharray="2 5">
-              <line x1={selected.x} x2={selected.x} y1={-400} y2={MAP_HEIGHT + 400} vectorEffect="non-scaling-stroke" />
-              <line x1={-400} x2={MAP_WIDTH + 400} y1={selected.y} y2={selected.y} vectorEffect="non-scaling-stroke" />
+          {/* Rail links and stations (small schematic sample) */}
+          {show("rail") && (
+            <g pointerEvents="none">
+              {getRailLinks().map((l) => {
+                const a = nodeById.get(l.from);
+                const b = nodeById.get(l.to);
+                if (!a || !b) return null;
+                const active = selectedId === l.from || selectedId === l.to;
+                return (
+                  <line
+                    key={`${l.from}-${l.to}`}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke={active ? "var(--primary)" : "var(--foreground)"}
+                    strokeOpacity={active ? 1 : 0.65}
+                    strokeWidth={active ? 2 : 1.25}
+                    strokeDasharray="5 4"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+              {nodes
+                .filter((n) => n.station)
+                .map((n) => (
+                  <g key={n.m.id} transform={`translate(${n.x} ${n.y}) scale(${inv})`}>
+                    <rect x={-5} y={-5} width={10} height={10} transform="rotate(45)" fill="var(--background)" stroke="var(--foreground)" strokeWidth={1.5} />
+                  </g>
+                ))}
             </g>
           )}
 
-          {/* Population halos sit below every node */}
-          {show("population") &&
-            nodes.map((n) => (
-              <g key={n.m.id} transform={`translate(${n.x} ${n.y}) scale(${inv})`} pointerEvents="none">
-                <circle r={n.popRadius} fill="var(--primary)" fillOpacity={0.09} stroke="var(--primary)" strokeOpacity={0.3} />
-              </g>
-            ))}
-
-          {/* Nodes */}
-          {nodes.map((n) => {
-            const isSelected = n.m.id === selectedId;
-            const isHovered = n.m.id === hoveredId;
-            const showNode = show("municipalities") || isSelected;
-            const hasOverlay = show("unemployment") || show("elections") || (show("rail") && n.station) || show("population");
-            if (!showNode && !hasOverlay) return null;
-            const fill = show("unemployment")
-              ? `color-mix(in oklab, var(--scale-high) ${Math.round(n.rateT * 100)}%, var(--scale-low))`
-              : isSelected
-                ? "var(--primary)"
-                : "var(--foreground)";
-            const showLabel = isSelected || isHovered || (show("municipalities") && (n.m.sizeClass >= 3 || view.k >= 1.6));
-            const side = n.m.labelSide;
-            const offset = show("population") && !isSelected ? Math.min(n.popRadius, 14) + 4 : 12;
-            const lx = side === "left" ? -offset : side === "right" ? offset : 0;
-            const ly = side === "top" ? -offset : side === "bottom" ? offset + 9 : 4;
-            return (
-              <g
-                key={n.m.id}
-                transform={`translate(${n.x} ${n.y}) scale(${inv})`}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select ${n.m.name}`}
-                aria-pressed={isSelected}
-                className="cursor-pointer outline-hidden [&:focus-visible>circle.hit]:stroke-ring"
-                onClick={() => select(n.m.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelect(n.m.id);
-                  }
-                }}
-                onPointerEnter={() => setHoveredId(n.m.id)}
-                onPointerLeave={() => setHoveredId((h) => (h === n.m.id ? undefined : h))}
-              >
-                <circle className="hit" r={15} fill="transparent" strokeWidth={1.5} />
-                {isSelected && <circle r={11} fill="none" stroke="var(--primary)" strokeWidth={1.5} className="map-pulse" />}
-                {show("elections") && n.leading && (
-                  <circle r={9} fill="none" stroke={LIST_COLORS[n.leading] ?? "var(--foreground)"} strokeWidth={2.5} />
-                )}
-                {show("rail") && n.station && (
-                  <rect
-                    x={-6.5}
-                    y={-6.5}
-                    width={13}
-                    height={13}
-                    transform="rotate(45)"
-                    fill="var(--background)"
-                    stroke="var(--foreground)"
-                    strokeOpacity={0.7}
-                    strokeWidth={1}
-                  />
-                )}
-                {(showNode || show("unemployment")) && (
-                  <circle
-                    r={isSelected ? 5.5 : isHovered ? 5 : 4}
-                    fill={fill}
-                    stroke="var(--background)"
-                    strokeWidth={1.5}
-                    className="transition-[r] duration-150"
-                  />
-                )}
-                {showLabel && (
+          {/* Names: more appear as you zoom in */}
+          <g pointerEvents="none">
+            {nodes.map((n) => {
+              const isSelected = n.m.id === selectedId;
+              if (!isSelected && !(show("municipalities") && n.m.sizeClass >= minLabelSize)) return null;
+              return (
+                <g key={n.m.id} transform={`translate(${n.x} ${n.y}) scale(${inv})`}>
                   <text
-                    x={lx}
-                    y={ly}
-                    textAnchor={side === "left" ? "end" : side === "right" ? "start" : "middle"}
-                    className={isSelected ? "fill-primary text-[12px] font-medium" : "fill-foreground text-[11px]"}
-                    stroke="var(--map-land)"
+                    y={show("rail") && n.station ? -11 : 4}
+                    textAnchor="middle"
+                    className={isSelected ? "fill-foreground text-[13px] font-bold" : "fill-foreground text-[11px] font-semibold"}
+                    stroke="var(--background)"
+                    strokeOpacity={0.85}
                     strokeWidth={3}
                     paintOrder="stroke"
-                    pointerEvents="none"
                   >
                     {n.m.name}
                   </text>
-                )}
-              </g>
-            );
-          })}
+                </g>
+              );
+            })}
+          </g>
+          {selected && !selectedShape && <circle cx={selected.x} cy={selected.y} r={4 * inv} fill="var(--primary)" />}
         </g>
       </svg>
 
-      {/* Map furniture */}
-      <div className="pointer-events-none absolute left-3 right-14 top-3 flex flex-wrap items-center gap-2">
-        <span className="rounded-sm border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
-          Schematic map · not to survey accuracy
-        </span>
-        <DemoBadge />
+      {shapes.length === 0 && (
+        <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">
+          {loadFailed ? "The municipality boundaries could not be loaded. Reload to try again." : "Loading municipality boundaries…"}
+        </p>
+      )}
+
+      {/* Hover card */}
+      <div
+        ref={tipRef}
+        data-testid="map-hover-card"
+        className={`pointer-events-none absolute left-0 top-0 w-58 rounded-lg border border-border bg-popover p-3 shadow-lg transition-opacity duration-100 ${hovered ? "opacity-100" : "opacity-0"}`}
+        aria-hidden
+      >
+        {hovered && (
+          <>
+            <p className="truncate text-sm font-bold">{hovered.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{`${hovered.province} · ${hovered.region}`}</p>
+            <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
+              <dt className="text-muted-foreground">Population</dt>
+              <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
+              <dt className="text-muted-foreground">Unemployment</dt>
+              <dd className="text-right font-semibold tabular-nums">
+                {unemployment ? `${formatValue(unemployment, getValue(hovered.id, "unemployment"))} %` : "–"}
+              </dd>
+              {show("elections") && hoveredLeading && (
+                <>
+                  <dt className="text-muted-foreground">Leading list</dt>
+                  <dd className="flex items-center justify-end gap-1.5 font-semibold">
+                    <span className="size-2 rounded-full" style={{ background: LIST_COLORS[hoveredLeading] }} />
+                    {lists.find((l) => l.id === hoveredLeading)?.label}
+                  </dd>
+                </>
+              )}
+            </dl>
+            <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-demo">Demo values · click for more</p>
+          </>
+        )}
       </div>
 
-      <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-border bg-card/90 backdrop-blur-sm">
+      {/* Map furniture */}
+      <div className="pointer-events-none absolute left-3 right-14 top-3 flex flex-wrap items-center gap-2">
+        <span className="rounded-sm border border-border bg-background/85 px-1.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
+          {BOUNDARY_NOTE}
+        </span>
+        <DemoBadge label="Demo values" />
+      </div>
+
+      <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-md border border-border bg-card/95 backdrop-blur-sm">
         {[
-          { label: "Zoom in", icon: Plus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1.5) },
-          { label: "Zoom out", icon: Minus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1 / 1.5) },
+          { label: "Zoom in", icon: Plus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1.6) },
+          { label: "Zoom out", icon: Minus, run: () => zoomAt(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1 / 1.6) },
           { label: "Reset view", icon: Maximize, run: () => setView(HOME) },
         ].map(({ label, icon: Icon, run }) => (
           <button
@@ -394,7 +450,7 @@ export function BelgiumMap({
             aria-label={label}
             title={label}
             onClick={run}
-            className="flex size-8 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&+&]:border-t [&+&]:border-border"
+            className="flex size-9 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&+&]:border-t [&+&]:border-border"
           >
             <Icon className="size-4" aria-hidden />
           </button>
@@ -402,43 +458,40 @@ export function BelgiumMap({
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2">
-        <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/90 px-3 py-2 text-[0.6875rem] text-muted-foreground backdrop-blur-sm">
+        <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground backdrop-blur-sm">
           {layers.size === 0 && <span>No layers active. Turn one on in the layer panel.</span>}
-          {show("population") && (
+          {layers.size > 0 && !fillLayer && !show("rail") && <span>Hover a municipality for details, click to select it.</span>}
+          {(fillLayer === "population" || fillLayer === "unemployment") && (
             <span className="flex items-center gap-1.5">
-              <svg width="16" height="16" aria-hidden>
-                <circle cx="8" cy="8" r="7" fill="var(--primary)" fillOpacity="0.12" stroke="var(--primary)" strokeOpacity="0.4" />
-              </svg>
-              Halo size = population
+              <span
+                className="h-2 w-14 rounded-full"
+                style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : "--scale-rate"}))` }}
+                aria-hidden
+              />
+              {fillLayer === "population" ? "Population, low to high" : "Unemployment, low to high"}
             </span>
           )}
-          {show("unemployment") && (
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-12 rounded-full bg-linear-to-r from-scale-low to-scale-high" aria-hidden />
-              Unemployment, low to high
-            </span>
-          )}
-          {show("rail") && (
-            <span className="flex items-center gap-1.5">
-              <svg width="14" height="14" aria-hidden>
-                <rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--foreground)" strokeOpacity="0.7" />
-              </svg>
-              Station · dashed = schematic link
-            </span>
-          )}
-          {show("elections") && (
+          {fillLayer === "elections" && (
             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               Leading list
               {lists.map((l) => (
                 <span key={l.id} className="flex items-center gap-1">
-                  <span className="size-2.5 rounded-full border-2" style={{ borderColor: LIST_COLORS[l.id] }} aria-hidden />
+                  <span className="size-2.5 rounded-sm" style={{ background: LIST_COLORS[l.id] }} aria-hidden />
                   {l.id}
                 </span>
               ))}
             </span>
           )}
+          {show("rail") && (
+            <span className="flex items-center gap-1.5">
+              <svg width="14" height="14" aria-hidden>
+                <rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="none" stroke="var(--foreground)" strokeWidth="1.5" />
+              </svg>
+              Sample station · dashed = schematic link
+            </span>
+          )}
         </div>
-        <span className="rounded-sm bg-background/70 px-1.5 py-0.5 font-mono text-[0.625rem] text-subtle">
+        <span className="rounded-sm bg-background/80 px-1.5 py-0.5 text-[0.6875rem] font-medium tabular-nums text-subtle">
           {`zoom ${view.k.toFixed(1)}×`}
         </span>
       </div>

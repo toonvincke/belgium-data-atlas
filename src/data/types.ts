@@ -9,16 +9,22 @@
 export type Region = "Flanders" | "Wallonia" | "Brussels";
 
 export interface Municipality {
+  /** NIS code of the municipality. */
   id: string;
   name: string;
   province: string;
   region: Region;
-  /** Approximate, hand-placed position used only to lay out the schematic map. */
+  /** Centre point of the municipality, used to place labels and markers. */
   lon: number;
   lat: number;
   /** 1 (small) to 5 (large): drives demo value ranges, not a real classification. */
   sizeClass: 1 | 2 | 3 | 4 | 5;
-  labelSide: "left" | "right" | "top" | "bottom";
+}
+
+/** One municipality outline, already projected into the map's viewBox as an SVG path. */
+export interface MunicipalityShape {
+  id: string;
+  d: string;
 }
 
 export type IndicatorId = "population" | "unemployment" | "income" | "medianAge";
@@ -49,6 +55,8 @@ export type LayerId = "municipalities" | "population" | "unemployment" | "rail" 
 export interface MapLayer {
   id: LayerId;
   label: string;
+  /** "fill" layers colour the municipalities, so only one can be on at a time. */
+  kind: "fill" | "overlay";
   description: string;
   proposedSource: SourceId;
 }
@@ -98,4 +106,11 @@ export interface Dataset {
   expectedFormat: string;
   expectedCadence: string;
   feeds: string[];
+}
+
+/** One line of a layer's full list: a municipality and what the layer says about it. */
+export interface LayerRow {
+  municipality: Municipality;
+  value: string | undefined;
+  sortValue: number;
 }

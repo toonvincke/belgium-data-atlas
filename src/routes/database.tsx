@@ -48,7 +48,7 @@ function StatusBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm border border-demo/30 bg-demo/10 px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider text-demo",
+        "inline-flex items-center gap-1.5 rounded-sm border border-demo/30 bg-demo/10 px-1.5 py-0.5 tabular-nums text-[0.625rem] uppercase tracking-wider text-demo",
         className,
       )}
     >
@@ -72,7 +72,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
     <div className="flex flex-col gap-4">
       <div>
         <StatusBadge />
-        <h2 className="mt-2 text-base font-semibold tracking-tight">{dataset.title}</h2>
+        <h2 className="mt-2 text-base font-bold tracking-tight">{dataset.title}</h2>
         <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{dataset.description}</p>
       </div>
 
@@ -102,7 +102,7 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
                   {done && <Check className="size-3" strokeWidth={3} />}
                 </span>
                 {step}
-                {!done && <span className="ml-auto font-mono text-[0.625rem] uppercase tracking-wider">Pending</span>}
+                {!done && <span className="ml-auto tabular-nums text-[0.625rem] uppercase tracking-wider">Pending</span>}
               </li>
             );
           })}
@@ -161,13 +161,13 @@ function DatabasePage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Dataset catalogue</h1>
+          <h1 className="text-lg font-bold tracking-tight">Dataset catalogue</h1>
           <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
             Public sources we propose to build on. Every record is pending ingestion and validation; none of them
             feeds the app yet.
           </p>
         </div>
-        <span className="rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 font-mono text-[0.625rem] uppercase tracking-wider text-demo">
+        <span className="rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 tabular-nums text-[0.625rem] uppercase tracking-wider text-demo">
           {DATASET_STATUS}
         </span>
       </div>
@@ -191,11 +191,11 @@ function DatabasePage() {
           {sources.map((s) => (
             <Chip key={s.id} active={sourceFilter === s.id} onClick={() => update({ source: sourceFilter === s.id ? "" : s.id })}>
               {s.name}
-              <span className="font-mono text-[0.625rem] opacity-70">{getDatasets().filter((d) => d.source === s.id).length}</span>
+              <span className="tabular-nums text-[0.625rem] opacity-70">{getDatasets().filter((d) => d.source === s.id).length}</span>
             </Chip>
           ))}
         </div>
-        <span className="ml-auto font-mono text-xs text-subtle" aria-live="polite">
+        <span className="ml-auto tabular-nums text-xs text-subtle" aria-live="polite">
           {`${rows.length} of ${getDatasets().length} records`}
         </span>
       </div>

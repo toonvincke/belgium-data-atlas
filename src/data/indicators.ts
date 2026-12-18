@@ -163,7 +163,7 @@ export function getDerivedValue(municipalityId: string, metric: "density" | "rai
   const n = hash01(`${m.id}:${metric}`);
   if (metric === "density") return Math.round(180 + 2900 * urban ** 1.6 + 250 * n);
   const score = Math.round(clamp(22 + 62 * urban + 14 * (n - 0.5), 0, 100));
-  return m.id === "bastogne" ? Math.min(score, 18) : score;
+  return m.id === "82039" ? Math.min(score, 18) : score;
 }
 
 export function formatValue(metric: Pick<Metric, "decimals">, value: number | undefined): string {

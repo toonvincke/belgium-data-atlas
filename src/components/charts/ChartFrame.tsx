@@ -20,7 +20,7 @@ export function ChartFrame({ children, className }: { children: ReactElement; cl
   );
 }
 
-export const AXIS_TICK = { fill: "var(--subtle)", fontSize: 11, fontFamily: "var(--font-mono)" } as const;
+export const AXIS_TICK = { fill: "var(--subtle)", fontSize: 11, fontFamily: "var(--font-sans)" } as const;
 export const GRID_STROKE = "var(--border)";
 export const TOOLTIP_STYLE = {
   contentStyle: {
@@ -30,7 +30,7 @@ export const TOOLTIP_STYLE = {
     fontSize: 12,
     padding: "6px 10px",
   },
-  labelStyle: { color: "var(--subtle)", fontFamily: "var(--font-mono)", fontSize: 11, marginBottom: 2 },
+  labelStyle: { color: "var(--subtle)", fontFamily: "var(--font-sans)", fontSize: 11, marginBottom: 2 },
   itemStyle: { color: "var(--foreground)", padding: 0 },
 } as const;
 

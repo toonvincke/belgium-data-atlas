@@ -28,9 +28,9 @@ function Overview({ onSelect }: { onSelect: (id: string) => void }) {
     .map((m) => ({ m, rate: getValue(m.id, "unemployment") ?? 0, pop: getValue(m.id, "population") ?? 0 }))
     .sort((a, b) => b.rate - a.rate);
   const prompts = [
-    { label: "Highest unemployment in the sample", item: ranked[0] },
-    { label: "Lowest unemployment in the sample", item: ranked[ranked.length - 1] },
-    { label: "Largest population in the sample", item: [...ranked].sort((a, b) => b.pop - a.pop)[0] },
+    { label: "Highest unemployment", item: ranked[0] },
+    { label: "Lowest unemployment", item: ranked[ranked.length - 1] },
+    { label: "Largest population", item: [...ranked].sort((a, b) => b.pop - a.pop)[0] },
   ];
   return (
     <div className="flex flex-col gap-5 p-4">
@@ -38,7 +38,7 @@ function Overview({ onSelect }: { onSelect: (id: string) => void }) {
         <div className="flex size-9 items-center justify-center rounded-md border border-border bg-card text-primary">
           <MousePointerClick className="size-4" aria-hidden />
         </div>
-        <h2 className="mt-3 text-base font-semibold tracking-tight">Pick a place to begin</h2>
+        <h2 className="mt-3 text-base font-bold tracking-tight">Pick a place to begin</h2>
         <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
           Select a municipality on the map or from the list to see its profile. Switch layers on and off to look at the
           same places from different angles.
@@ -89,7 +89,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             <MapPin className="size-3" aria-hidden />
             {m.region}
           </p>
-          <h2 className="mt-1 truncate text-xl font-semibold tracking-tight">{m.name}</h2>
+          <h2 className="mt-1 truncate text-xl font-bold tracking-tight">{m.name}</h2>
           <p className="text-[0.8125rem] text-muted-foreground">{m.province}</p>
         </div>
         <button
@@ -111,13 +111,13 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           {getIndicators().map((ind) => (
             <div key={ind.id} className="rounded-md border border-border bg-card p-2.5">
               <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
-              <dd className="mt-1 font-mono text-[0.9375rem] font-medium tabular-nums">
+              <dd className="mt-1 tabular-nums text-[0.9375rem] font-medium tabular-nums">
                 {formatValue(ind, getValue(m.id, ind.id))}
                 <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
               </dd>
               <div className="mt-1.5 flex items-center justify-between">
                 <Sparkline series={getSeries(m.id, ind.id)} />
-                <span className="font-mono text-[0.5625rem] text-subtle">{`${FIRST_YEAR}–${String(LATEST_YEAR).slice(2)}`}</span>
+                <span className="tabular-nums text-[0.5625rem] text-subtle">{`${FIRST_YEAR}–${String(LATEST_YEAR).slice(2)}`}</span>
               </div>
             </div>
           ))}
@@ -131,7 +131,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <div className="flex items-center gap-2 text-[0.8125rem]">
             <TrainFront className="size-4 text-primary" aria-hidden />
             {neighbours.length > 0 ? "Station in sample set" : "No station in sample set"}
-            <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="ml-auto tabular-nums text-xs tabular-nums text-muted-foreground">
               {`access ${getDerivedValue(m.id, "railAccess")}/100`}
             </span>
           </div>
@@ -167,7 +167,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
                 <li key={s.listId} className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full" style={{ background: LIST_COLORS[s.listId] }} aria-hidden />
                   <span className="text-muted-foreground">{lists.find((l) => l.id === s.listId)?.label}</span>
-                  <span className="ml-auto font-mono tabular-nums">{`${s.share.toFixed(1)}%`}</span>
+                  <span className="ml-auto tabular-nums tabular-nums">{`${s.share.toFixed(1)}%`}</span>
                 </li>
               ))}
             </ul>

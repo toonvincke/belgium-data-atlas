@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="border-t border-sidebar-border p-2 text-center">
           <p className="label-caps">Sources</p>
-          <p className="mt-0.5 font-mono text-[0.6875rem] text-muted-foreground">0 / 3 live</p>
+          <p className="mt-0.5 tabular-nums text-[0.6875rem] text-muted-foreground">0 / 3 live</p>
         </div>
       </aside>
 
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-sidebar px-3 md:px-4">
           <LogoMark className="size-6 md:hidden" />
           <div className="flex min-w-0 flex-1 items-baseline gap-3">
-            <p className="min-w-0 truncate text-sm font-semibold tracking-tight lg:shrink-0">
+            <p className="min-w-0 truncate text-[0.9375rem] font-extrabold tracking-tight lg:shrink-0">
               Belgium Insight
               <span className="mx-2 text-subtle">/</span>
               <span className="text-primary">{current.label}</span>
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <DemoBadge label="Illustrative demo data" className="hidden sm:inline-flex" />
           <DemoBadge className="sm:hidden" />
-          <span className="hidden font-mono text-[0.625rem] uppercase tracking-wider text-subtle sm:inline">
+          <span className="hidden tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle sm:inline">
             Prototype
           </span>
         </header>

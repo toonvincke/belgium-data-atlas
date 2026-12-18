@@ -25,7 +25,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const MAX_COMPARE = 4;
-const DEFAULT_COMPARE = ["brussels", "antwerp", "liege"];
+const DEFAULT_COMPARE = ["21004", "11002", "62063"];
 
 const searchSchema = z.object({
   ind: z.string().optional(),
@@ -100,7 +100,7 @@ function StatisticsPage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Comparison workspace</h1>
+          <h1 className="text-lg font-bold tracking-tight">Comparison workspace</h1>
           <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
             Put up to four municipalities side by side for one indicator and period.
           </p>
@@ -148,7 +148,7 @@ function StatisticsPage() {
                   });
                 }}
               >
-                <SelectTrigger aria-label={key === "from" ? "From year" : "To year"} className="h-8 w-24 font-mono text-[0.8125rem]">
+                <SelectTrigger aria-label={key === "from" ? "From year" : "To year"} className="h-8 w-24 tabular-nums text-[0.8125rem]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -226,13 +226,13 @@ function StatisticsPage() {
                   <div className="flex items-center gap-2">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
                     <p className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium">{m.name}</p>
-                    <span className="font-mono text-[0.625rem] uppercase tracking-wider text-subtle">{to}</span>
+                    <span className="tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle">{to}</span>
                   </div>
-                  <p className="mt-2 font-mono text-2xl font-medium tabular-nums tracking-tight">
+                  <p className="mt-2 tabular-nums text-2xl font-medium tabular-nums tracking-tight">
                     {fmt(end)}
                     <span className="ml-1.5 text-xs font-normal text-subtle">{indicator.unit}</span>
                   </p>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                  <p className="mt-1 tabular-nums text-xs tabular-nums text-muted-foreground">
                     {from === to || delta === undefined
                       ? "Single year selected"
                       : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} since ${from}${pct !== undefined ? ` (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)` : ""}`}
@@ -285,7 +285,7 @@ function StatisticsPage() {
               </ul>
             </Panel>
 
-            <Panel title={`All sample municipalities · ${to}`} aside={<DemoBadge />}>
+            <Panel title={`All municipalities · ${to}`} aside={<DemoBadge />}>
               <ChartFrame className="h-[19.5rem]">
                 <BarChart data={ranking} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />
@@ -341,7 +341,7 @@ function StatisticsPage() {
                         </span>
                       </td>
                       {years.map((y) => (
-                        <td key={y} className={cn("px-3 py-2 text-right font-mono tabular-nums", y === to ? "text-foreground" : "text-muted-foreground")}>
+                        <td key={y} className={cn("px-3 py-2 text-right tabular-nums tabular-nums", y === to ? "text-foreground" : "text-muted-foreground")}>
                           {fmt(series.find((p) => p.year === y)?.value)}
                         </td>
                       ))}
@@ -356,9 +356,9 @@ function StatisticsPage() {
 
       <div className="flex flex-wrap items-center gap-1.5 pb-2">
         <span className="label-caps mr-1">Quick sets</span>
-        <Chip onClick={() => setCompared(["brussels", "antwerp", "ghent", "liege"])}>Largest cities</Chip>
-        <Chip onClick={() => setCompared(["eupen", "bastogne", "dinant"])}>Small towns</Chip>
-        <Chip onClick={() => setCompared(["bruges", "ostend", "kortrijk"])}>West Flanders</Chip>
+        <Chip onClick={() => setCompared(["21004", "11002", "44021", "62063"])}>Largest cities</Chip>
+        <Chip onClick={() => setCompared(["63023", "82039", "91034"])}>Small towns</Chip>
+        <Chip onClick={() => setCompared(["31005", "35013", "34022"])}>West Flanders</Chip>
       </div>
     </div>
   );

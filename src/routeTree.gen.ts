@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DatabaseRouteImport } from './routes/database'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as StatisticsRouteImport } from './routes/statistics'
+import { Route as LayersLayerIdRouteImport } from './routes/layers.$layerId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const StatisticsRoute = StatisticsRouteImport.update({
   path: '/statistics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LayersLayerIdRoute = LayersLayerIdRouteImport.update({
+  id: '/layers/$layerId',
+  path: '/layers/$layerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRoute
   '/intelligence': typeof IntelligenceRoute
   '/statistics': typeof StatisticsRoute
+  '/layers/$layerId': typeof LayersLayerIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/database': typeof DatabaseRoute
   '/intelligence': typeof IntelligenceRoute
   '/statistics': typeof StatisticsRoute
+  '/layers/$layerId': typeof LayersLayerIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,21 @@ export interface FileRoutesById {
   '/database': typeof DatabaseRoute
   '/intelligence': typeof IntelligenceRoute
   '/statistics': typeof StatisticsRoute
+  '/layers/$layerId': typeof LayersLayerIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/database' | '/intelligence' | '/statistics'
+  fullPaths:
+    '/' | '/database' | '/intelligence' | '/statistics' | '/layers/$layerId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/database' | '/intelligence' | '/statistics'
-  id: '__root__' | '/' | '/database' | '/intelligence' | '/statistics'
+  to: '/' | '/database' | '/intelligence' | '/statistics' | '/layers/$layerId'
+  id:
+    | '__root__'
+    | '/'
+    | '/database'
+    | '/intelligence'
+    | '/statistics'
+    | '/layers/$layerId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +83,7 @@ export interface RootRouteChildren {
   DatabaseRoute: typeof DatabaseRoute
   IntelligenceRoute: typeof IntelligenceRoute
   StatisticsRoute: typeof StatisticsRoute
+  LayersLayerIdRoute: typeof LayersLayerIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatisticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/layers/$layerId': {
+      id: '/layers/$layerId'
+      path: '/layers/$layerId'
+      fullPath: '/layers/$layerId'
+      preLoaderRoute: typeof LayersLayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +131,7 @@ const rootRouteChildren: RootRouteChildren = {
   DatabaseRoute: DatabaseRoute,
   IntelligenceRoute: IntelligenceRoute,
   StatisticsRoute: StatisticsRoute,
+  LayersLayerIdRoute: LayersLayerIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

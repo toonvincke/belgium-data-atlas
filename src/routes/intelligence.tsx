@@ -112,7 +112,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
                 return (
                   <div style={TOOLTIP_STYLE.contentStyle}>
                     <p className="font-medium">{p.name}</p>
-                    <p className="mt-0.5 font-mono text-[0.6875rem] text-muted-foreground">
+                    <p className="mt-0.5 tabular-nums text-[0.6875rem] text-muted-foreground">
                       {`${x.shortLabel} ${formatValue(x, p.x)} · ${y.shortLabel} ${formatValue(y, p.y)}`}
                     </p>
                   </div>
@@ -133,7 +133,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
           </ScatterChart>
         </ChartFrame>
         <p className="mt-1 text-xs text-subtle">
-          {`Vertical axis: ${y.label} (${y.unit}). Each dot is one sample municipality; the dashed line is a simple linear fit.`}
+          {`Vertical axis: ${y.label} (${y.unit}). Each dot is one municipality; the dashed line is a simple linear fit.`}
         </p>
       </div>
 
@@ -141,7 +141,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
         <div className="rounded-md border border-border bg-background p-3">
           <SectionLabel>Pattern in the demo data</SectionLabel>
           <p className="mt-1.5 text-[0.9375rem] font-medium">{describeStrength(stats.r)}</p>
-          <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+          <p className="mt-0.5 tabular-nums text-xs tabular-nums text-muted-foreground">
             {`r = ${stats.r.toFixed(2)} · n = ${stats.points.length} municipalities`}
           </p>
         </div>
@@ -153,7 +153,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
             Two things moving together can share a hidden cause, influence each other in either direction, or line up by
-            chance. With only {stats.points.length} generated sample points, this pattern is a prompt for a question, not
+            chance. With {stats.points.length} generated demo points, this pattern is a prompt for a question, not
             a finding.
           </p>
         </div>
@@ -198,7 +198,7 @@ function IntelligencePage() {
     <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight">Possible relationships</h1>
+          <h1 className="text-lg font-bold tracking-tight">Possible relationships</h1>
           <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
             Pairs of indicators that might be worth a closer look. Each card is a question to investigate, never a
             conclusion: correlation does not prove causation.
@@ -234,7 +234,7 @@ function IntelligencePage() {
               <span className="mt-3 flex items-end justify-between gap-3">
                 <MiniScatter stats={stats} />
                 <span className="text-right">
-                  <span className="block font-mono text-sm tabular-nums">{`r = ${stats.r.toFixed(2)}`}</span>
+                  <span className="block tabular-nums text-sm tabular-nums">{`r = ${stats.r.toFixed(2)}`}</span>
                   <span className="block text-[0.6875rem] text-subtle">demo data</span>
                 </span>
               </span>
