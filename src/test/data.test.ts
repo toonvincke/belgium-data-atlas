@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getCensusLabourMarket, POPULATION_YEARS, RVA_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -27,6 +27,9 @@ describe("Belgium Insight data modules", () => {
           expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
           expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
+        } else if (ind.id === "employmentRate" || ind.id === "censusUnemploymentRate") {
+          expect(expectedYears).toEqual([2021]);
+          expect(actualYears).toEqual([2021]);
         } else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -47,17 +50,27 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-fiscal-income", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024"]) {
+    for (const id of ["statbel-population", "statbel-fiscal-income", "statbel-census-labour-2021", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
     expect(getLayerRows("income")).toHaveLength(565);
+    expect(getLayerRows("employmentRate")).toHaveLength(565);
+    expect(getLayerRows("censusUnemploymentRate")).toHaveLength(565);
     expect(getLayerRows("rail")).toHaveLength(565);
     expect(getLayerRows("elections")).toHaveLength(565);
     expect(getLeadingListCounts(2024).length).toBeGreaterThan(0);
     expect(getElectionLists(2019).length).toBeGreaterThan(0);
     for (const municipality of municipalities) {
       expect(getRailStationCount(municipality.id)).toBeGreaterThanOrEqual(0);
+      const census = getCensusLabourMarket(municipality.id);
+      expect(census).toBeDefined();
+      expect(census?.age20to64.employmentRate).toBeGreaterThanOrEqual(0);
+      expect(census?.age20to64.employmentRate).toBeLessThanOrEqual(100);
+      expect(census?.age15to64.unemploymentRate).toBeGreaterThanOrEqual(0);
+      expect(census?.age15to64.unemploymentRate).toBeLessThanOrEqual(100);
+      expect(getValue(municipality.id, "employmentRate")).toBe(census?.age20to64.employmentRate);
+      expect(getValue(municipality.id, "censusUnemploymentRate")).toBe(census?.age15to64.unemploymentRate);
       for (const year of [2019, 2024] as const) {
         const result = getElectionResult(municipality.id, year);
         expect(result).toBeDefined();
