@@ -27,7 +27,7 @@ export interface MunicipalityShape {
 }
 
 export type IndicatorId = "population" | "unemployment" | "income" | "medianAge";
-export type MetricId = IndicatorId | "density" | "railAccess" | "listAShare";
+export type MetricId = IndicatorId | "density" | "railAccess" | "leadingListShare";
 
 export interface Metric {
   id: MetricId;
@@ -68,12 +68,18 @@ export interface RailLink {
 export interface ElectionList {
   id: string;
   label: string;
+  color: string;
 }
 
 export interface ElectionResult {
   municipalityId: string;
-  shares: { listId: string; share: number }[];
+  year: 2019 | 2024;
+  validVotes: number;
+  blankVotes: number | null;
+  blankShare: number | null;
+  shares: { listId: string; label: string; votes: number; share: number }[];
   leadingListId: string;
+  leadingListShare: number;
 }
 
 export interface Insight {
@@ -84,6 +90,7 @@ export interface Insight {
   y: MetricId;
   readings: string[];
   confounders: string[];
+  dataStatus: "real" | "demo";
 }
 
 export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections";
