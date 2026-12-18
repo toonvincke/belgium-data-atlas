@@ -38,12 +38,14 @@ All data access goes through `src/data` (imported as `@/data`):
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
 - `generated/statbel-population-1992-2026.json`: population by municipality, sex and year, harmonised to current 2025 NIS codes.
-- `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.\n- `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
+- `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
+- `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
 - `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
 Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
-- `scripts/ingest_statbel_income.py`\n- `scripts/ingest_rva_unemployment.py`
+- `scripts/ingest_statbel_income.py`
+- `scripts/ingest_rva_unemployment.py`
 
 GitHub Actions downloads the official Statbel and RVA workbooks, validates municipality coverage and totals where available, then commits the processed JSON. Raw workbooks are not committed. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
