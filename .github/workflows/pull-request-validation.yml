@@ -1,0 +1,50 @@
+name: Pull request validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/data/**"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.*"
+      - "tsconfig*.json"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Tests
+        run: bun run test
+      - name: Production build
+        run: bun run build
+      - name: Static hosting build
+        run: bun run build:pages
+      - name: Verify static output and required data
+        run: |
+          if [ -d "dist/client" ]; then
+            output="dist/client"
+          elif [ -d ".output/public" ]; then
+            output=".output/public"
+          elif [ -d "dist" ]; then
+            output="dist"
+          else
+            echo "No static output directory found."
+            find . -maxdepth 3 -type d \\( -name public -o -name dist \\) -print
+            exit 1
+          fi
+          test -f "$output/index.html"
+          test -f "$output/data/municipalities.geojson"
+          test -f "$output/data/infrabel-network.json"
+          test -f "$output/data/transit-stops.json"
