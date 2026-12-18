@@ -11,6 +11,7 @@ import {
   getElectionListColor,
   getLeadingListCounts,
   getElectionResult,
+  getElectionResultByType,
   getFillLayer,
   getIndicator,
   getLayerScale,
@@ -111,9 +112,12 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = ((rates[i] ?? 0) - min) / span;
       fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
     });
-  } else if (layer === "elections") {
+  } else if (layer === "elections" || layer === "electionsEuropean" || layer === "electionsRegional") {
     for (const m of all) {
-      const leading = getElectionResult(m.id)?.leadingListId;
+      const result = layer === "elections"
+        ? getElectionResult(m.id)
+        : getElectionResultByType(m.id, layer === "electionsEuropean" ? "european" : "regional");
+      const leading = result?.leadingListId;
       fills.set(m.id, `color-mix(in oklab, ${getElectionListColor(leading ?? "unknown")} 82%, ${LAND})`);
     }
   }
