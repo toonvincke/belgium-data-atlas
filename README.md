@@ -2,7 +2,7 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Eleven official datasets are imported and validated:
+> **Data status:** Twelve official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population age structure for 2026, with a calculated median age for all 565 municipalities and totals reconciled to the official population series.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
@@ -14,8 +14,9 @@ A **frontend-only Belgian public-data exploration app**.
 > - Official Chamber of Representatives results for 2019 and 2024, harmonised to current municipalities.
 > - Official European Parliament results for 2024, harmonised to all 565 current municipalities.
 > - Official 2024 regional parliament results for Flanders, Wallonia and Brussels; German Community results are included for its 9 municipalities.
+> - GTFS stop locations for De Lijn, MIVB/STIB and TEC, mapped to current municipalities. Only stop/station locations are imported; no timetables or journey-planning data.
 >
-> The rail-access correlation indicator remains illustrative demo data. Median age is calculated from Statbel's 2026 age distribution; the municipality totals reconcile exactly to the official population series. The map's railway geometry, station/stop points and 2019/2024 Chamber, 2024 European and regional election results are real.
+> The rail-access correlation indicator remains illustrative demo data. The transit overlay uses only stop coordinates; no routes, trips, stop times, schedules, journey planning or accessibility calculations are included. Median age is calculated from Statbel's 2026 age distribution; the municipality totals reconcile exactly to the official population series. The map's railway geometry, Infrabel points, De Lijn/MIVB/TEC stop locations and 2019/2024 Chamber, 2024 European and regional election results are real.
 
 The interface is in Dutch.
 
@@ -23,17 +24,17 @@ The interface is in Dutch.
 
 | Section | What it does |
 | --- | --- |
-| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, median age, wealth-index, Census employment/unemployment rates, RVA counts, Infrabel rail and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
+| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, median age, wealth-index, Census employment/unemployment rates, RVA counts, Infrabel rail, De Lijn/MIVB/TEC stop locations and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
 | **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), Census 2021 employment and unemployment rates, RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age (2026) is calculated from Statbel's official age distribution. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. One rail-density example still uses demo data. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; eleven datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; twelve datasets from NGI, Statbel, RVA, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
 
 ## What is deliberately not in it
 
 No backend, database, sign-in, server functions, AI or paid APIs, secrets or
 environment variables. Processed statistical data is bundled as local JSON.
 The only data requests are for the app's own static boundary and Infrabel network files
-(`public/data/municipalities.geojson` and `public/data/infrabel-network.json`); fonts are bundled locally.
+(`public/data/municipalities.geojson`, `public/data/infrabel-network.json` and `public/data/transit-stops.json`); fonts are bundled locally.
 
 ## Data layer
 
@@ -54,6 +55,8 @@ All data access goes through `src/data` (imported as `@/data`):
 - `public/data/infrabel-network.json`: simplified active main tracks and operational station/stop coordinates.
 - `generated/elections-chamber-2019-2024.json`: official Chamber list votes and shares by current municipality for 2019 and 2024.
 - `generated/elections-2024-european-regional.json`: official European and regional parliament list votes and shares for all 565 current municipalities, plus German Community results for 9 municipalities.
+- `generated/transit-stop-counts.json`: municipal counts by De Lijn, MIVB/STIB and TEC.
+- `public/data/transit-stops.json`: deduplicated GTFS stop locations used by the map overlay.
 - `generated/census-labour-market-2021.json`: Census employment, unemployment and activity counts/rates by age group.
 - `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
@@ -64,6 +67,7 @@ Reproducible import scripts:
 - `scripts/ingest_infrabel.py`
 - `scripts/ingest_elections.py`
 - `scripts/ingest_elections_2024.py`
+- `scripts/ingest_transit_stops.py`
 - `scripts/ingest_census_employment.py`
 
 GitHub Actions downloads official Statbel, RVA, Infrabel and IBZ data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Census 2021 employment rates use employed residents divided by the total population aged 20–64; the unemployment rate uses unemployed residents divided by the active population aged 15–64. Census figures are an administrative-register snapshot, not an annual EAK series. Raw workbooks are not committed. Election results from 581 source municipalities are mapped to the current 565 NIS codes using the official Statbel REFNIS nomenclature and municipal-merger crosswalk. The European 2024 XML contains 12 E5 special voting centres; these are excluded. The regional layer uses Flemish Parliament results for Flanders (300 source municipalities → 285 current), Walloon Parliament results for Wallonia (262 → 261) and Brussels Parliament results for Brussels (19 → 19); German Community Parliament results are additionally shown for its 9 municipalities. No turnout rate is calculated because the municipality XML does not publish a registered-voter denominator. For Chamber results, blank-vote totals are omitted for six facility municipalities where the source does not provide a complete combined total. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
