@@ -51,7 +51,7 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
   const isElectionLayer = fillLayer === "elections";
-  const theme = fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
+  const theme = fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
   const label = isElectionLayer ? "Kamerverkiezingen 2024" : getLayer(theme)?.label ?? "";
   const ranked = getLayerRows(theme).sort((x, y) => y.sortValue - x.sortValue);
   const counts = getLeadingListCounts(2024);
@@ -99,6 +99,8 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
           <p className="border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
             {theme === "population" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
+            ) : theme === "medianAge" ? (
+              <><span className="font-medium text-primary">Statbel 2026.</span> De mediane leeftijd is berekend uit de verdeling per leeftijdsjaar, nadat nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd.</>
             ) : theme === "income" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De welvaartsindex vergelijkt het gemiddeld fiscaal inkomen per inwoner met het Belgische gemiddelde (België = 100), inkomstenjaar 2024.</>
             ) : theme === "employmentRate" ? (
