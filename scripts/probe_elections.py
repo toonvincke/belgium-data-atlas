@@ -90,6 +90,8 @@ for year, election_date in ELECTION_DATES.items():
         "ambiguous": {k for k, v in exact.items() if len(v) > 1},
         "valid_codes": valid_codes,
     }
+    # The portal uses a disambiguating suffix not present in the REFNIS label.
+    aliases_by_year[year]["exact"][norm("Celles (lez-Tournai)")] = "57018"
     print(f"{year} REFNIS municipality codes valid on election day: {len(valid_codes)}")
 
 for year, election_date in ELECTION_DATES.items():
