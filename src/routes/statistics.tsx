@@ -99,7 +99,10 @@ function StatisticsPage() {
   });
 
   const ranking = getMunicipalities()
-    .map((m) => ({ id: m.id, name: m.name, value: getValue(m.id, indicator.id, to) ?? 0 }))
+    .flatMap((m) => {
+      const value = getValue(m.id, indicator.id, to);
+      return value === undefined ? [] : [{ id: m.id, name: m.name, value }];
+    })
     .sort((a, b) => b.value - a.value);
 
   return (
