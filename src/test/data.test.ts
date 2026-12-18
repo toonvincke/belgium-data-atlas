@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, POPULATION_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
@@ -15,16 +15,21 @@ describe("Belgium Insight data modules", () => {
         const expectedYears = getIndicatorYears(ind.id);
         expect(getSeries(m.id, ind.id).map((p) => p.year)).toEqual(expectedYears);
         if (ind.id === "income") expect(getFiscalIncome(m.id)).toBeDefined();
-        else expect(expectedYears).toEqual([...YEARS]);
+        else if (ind.id === "population") {
+          expect(expectedYears).toEqual(POPULATION_YEARS);
+          expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
+        } else expect(expectedYears).toEqual([...YEARS]);
       }
     }
   });
 
-  it("has a complete, validated Statbel income dataset for all 565 municipalities", () => {
+  it("has complete, validated Statbel population and income datasets for all 565 municipalities", () => {
     const dataset = getDatasets().find((item) => item.id === "statbel-fiscal-income");
     expect(dataset?.status).toBe("validated");
+    expect(getDatasets().find((item) => item.id === "statbel-population")?.status).toBe("validated");
     for (const municipality of getMunicipalities()) {
       expect(getFiscalIncome(municipality.id)?.wealthIndex).toBeGreaterThan(0);
+      expect(getPopulation(municipality.id)?.populationByYear).toHaveLength(35);
     }
   });
 
