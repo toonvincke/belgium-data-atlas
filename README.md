@@ -2,11 +2,11 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Statbel's official fiscal-income data for income year 2024 is
-> imported and validated for all 565 municipalities. Population, unemployment,
-> median age, rail-access scores and election results are still clearly labelled
-> illustrative demo values. Municipality names, NIS codes and map boundaries are
-> real; rail links are schematic and election lists are fictional.
+> **Data status:** Two official Statbel datasets are imported and validated for all 565 current municipalities:
+> - Population on 1 January, 1992–2026.
+> - Fiscal income statistics, income year 2024 (including the official wealth index).
+>
+> Unemployment, median age, rail-access scores and election results are still clearly labelled illustrative demo values. Municipality names and NIS codes are real; rail links are schematic and election lists are fictional.
 
 The interface is in Dutch.
 
@@ -15,38 +15,44 @@ The interface is in Dutch.
 | Section | What it does |
 | --- | --- |
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable layers, colour by theme, filters by region and province, a full-list screen and a collapsible detail panel. |
-| **Statistieken** (Statistics) | Compare up to four municipalities. The Statbel wealth index is real for 2024; other indicators are demo values. |
-| **Inzichten** (Intelligence) | Discovery cards for possible relationships between indicators. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; Statbel fiscal income 2024 is the first validated dataset. |
+| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends are real for 1992–2026; the Statbel wealth index is real for 2024. Other indicators remain demo values. |
+| **Inzichten** (Intelligence) | Discovery cards for possible relationships between demo indicators. Correlation does not prove causation. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; the two Statbel datasets are validated and integrated. |
 
 ## What is deliberately not in it
 
 No backend, database, sign-in, server functions, AI or paid APIs, secrets or
-environment variables. The only data request is for the app's own static boundary file
+environment variables. Processed statistical data is bundled as local JSON.
+The only data request is for the app's own static boundary file
 (`public/data/municipalities.geojson`), and fonts are bundled locally.
 
 ## Data layer
 
 All data access goes through `src/data` (imported as `@/data`):
 
-- `types.ts`: the typed contract the UI relies on
-- `municipalities.ts`: real municipality list plus a demo size class used by sample indicators\n- `indicators.ts`: real Statbel wealth-index values for 2024 plus generated demo values for population, unemployment and median age\n- `rail.ts`, `elections.ts`: schematic rail links and fictional election results
-- `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them
-- `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025)\n- `generated/statbel-fiscal-income-2024.json`: Statbel municipal fiscal-income values, 2024 income year, matched to all 565 current municipality NIS codes
-- `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue, map layers
+- `types.ts`: the typed contract the UI relies on.
+- `municipalities.ts`: real municipality list plus a demo size class used by sample indicators.
+- `indicators.ts`: real Statbel population and wealth-index values, plus generated demo values for unemployment and median age.
+- `rail.ts`, `elections.ts`: schematic rail links and fictional election results.
+- `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
+- `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
+- `generated/statbel-population-1992-2026.json`: population by municipality, sex and year, harmonised to current 2025 NIS codes.
+- `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
+- `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
-Components only call exported getter functions. New sources should be added as
-reproducible ingestion scripts and processed JSON/GeoJSON, then connected through
-the data layer. Real and illustrative values must remain visibly distinguished.
-Do not remove demo labels until the corresponding dataset is actually imported
-and validated.
+Reproducible import scripts:
+- `scripts/ingest_statbel_population.py`
+- `scripts/ingest_statbel_income.py`
+
+GitHub Actions downloads the official Statbel workbooks, validates NIS-code coverage and totals, then commits the processed JSON. Raw workbooks are not committed. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
 ## Running locally
 
 ```sh
-bun install   # or npm install
+bun install
 bun run dev
 bun run test
+bun run build
 ```
 
 ## Static hosting (GitHub Pages)
@@ -60,11 +66,11 @@ base path to the repository name. No application code depends on a server.
 
 ## Built with
 
-React, TypeScript, TanStack Router, Tailwind CSS, Recharts.
+React, TypeScript, TanStack Router, Tailwind CSS and Recharts.
 
 ## Municipality boundaries
 
 Boundaries, names and NIS codes are real (2025 list, 565 municipalities). They come from
 Opendatasoft's `georef-belgium-municipality` export and are simplified for display by
-`scripts/build-boundaries.py`. Confirm the licence and attribution of that source, or swap in
-Statbel's own boundary files, before publishing. The Statbel fiscal-income dataset is real; other statistical values remain illustrative until their sources are imported and validated.
+`scripts/build-boundaries.py`. Confirm the licence and attribution of that exact export,
+or replace it with Statbel's own boundary files, before public release.
