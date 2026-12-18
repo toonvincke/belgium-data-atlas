@@ -86,6 +86,13 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
       fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
     }
+  } else if (layer === "density") {
+    const values = all.map((m) => getValue(m.id, "density") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
   } else if (layer === "medianAge") {
     const values = all.map((m) => getValue(m.id, "medianAge") ?? 0);
     const sorted = [...values].sort((a, b) => a - b);
@@ -438,6 +445,7 @@ export function BelgiumMap({
       : getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
+  const density = getIndicator("density");
   const unemployment = getIndicator("unemployment");
   const income = getIndicator("income");
   const employmentRate = getIndicator("employmentRate");
@@ -677,6 +685,7 @@ export function BelgiumMap({
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
               <dt className="text-muted-foreground">Bevolking (2026)</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
+              {fillLayer === "density" && density && <><dt className="text-muted-foreground">Bevolkingsdichtheid</dt><dd className="text-right font-semibold tabular-nums">{formatValue(density, getValue(hovered.id, "density"))} inw./km²</dd></>}
               {show("unemployment") && (
                 <>
                   <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
@@ -767,7 +776,7 @@ export function BelgiumMap({
                 {`laag · ${scale.min}`}
                 <span
                   className="h-2 w-20 rounded-full"
-                  style={{ background: `linear-gradient(to right, ${LAND}, var(${(fillLayer === "population" || fillLayer === "medianAge") ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${(fillLayer === "population" || fillLayer === "density" || fillLayer === "medianAge") ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
                   aria-hidden
                 />
                 {`${scale.max} · hoog`}
