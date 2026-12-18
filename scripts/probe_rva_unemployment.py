@@ -77,7 +77,7 @@ ref_sheet = ref_wb["TU_COM_REFNIS"]
 current_codes = {str(m["id"]).zfill(5) for m in municipalities}
 alias_candidates = {}
 for row in ref_sheet.iter_rows(min_row=2, values_only=True):
-    level, code, _parent, german, _french, dutch, _start, end = row[:8]
+    level, code, _parent, german, french, dutch, _start, end = row[:8]
     code = str(code).zfill(5)
     if str(level) != "4" or code not in current_codes or "9999" not in str(end):
         continue
@@ -90,6 +90,22 @@ for row in ref_sheet.iter_rows(min_row=2, values_only=True):
         for variant in variants:
             key = norm_name(variant)
             alias_candidates.setdefault(key, set()).add(code)
+
+# Add French labels only where they do not conflict with an existing Dutch/German alias.
+for row in ref_sheet.iter_rows(min_row=2, values_only=True):
+    level, code, _parent, _german, french, _dutch, _start, end = row[:8]
+    code = str(code).zfill(5)
+    if str(level) != "4" or code not in current_codes or "9999" not in str(end) or not french:
+        continue
+    variants = [str(french).strip()]
+    if " (" in str(french):
+        variants.append(str(french).split(" (", 1)[0].strip())
+    for variant in variants:
+        key = norm_name(variant)
+        if key not in alias_candidates:
+            alias_candidates[key] = {code}
+        elif alias_candidates[key] == {code}:
+            continue
 
 aliases = {name: next(iter(codes)) for name, codes in alias_candidates.items() if len(codes) == 1}
 collisions = sorted(name for name, codes in alias_candidates.items() if len(codes) > 1)
