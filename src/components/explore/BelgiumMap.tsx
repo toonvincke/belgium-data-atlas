@@ -74,6 +74,13 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
       fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
     }
+  } else if (layer === "income") {
+    const values = all.map((m) => getValue(m.id, "income") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-income) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
   } else if (layer === "unemployment") {
     const rates = all.map((m) => getValue(m.id, "unemployment") ?? 0);
     const min = Math.min(...rates);
@@ -317,7 +324,7 @@ export function BelgiumMap({
   const leadingLists = getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
-  const unemployment = getIndicator("unemployment");
+  const unemployment = getIndicator("unemployment");\n  const income = getIndicator("income");
   const hoveredElection = getElectionResult(hoveredId ?? "", 2024);
   const hoveredLeading = hoveredElection?.leadingListId;
 
@@ -528,6 +535,12 @@ export function BelgiumMap({
               <dd className="text-right font-semibold tabular-nums">
                 {unemployment ? formatValue(unemployment, getValue(hovered.id, "unemployment")) : "–"}
               </dd>
+              {show("income") && (
+                <>
+                  <dt className="text-muted-foreground">Welvaartsindex (2024)</dt>
+                  <dd className="text-right font-semibold tabular-nums">{income ? formatValue(income, getValue(hovered.id, "income")) : "–"}</dd>
+                </>
+              )}
               {show("elections") && hoveredLeading && (
                 <>
                   <dt className="text-muted-foreground">Grootste lijst</dt>
@@ -580,7 +593,7 @@ export function BelgiumMap({
                 {`laag · ${scale.min}`}
                 <span
                   className="h-2 w-20 rounded-full"
-                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : "--scale-rate"}))` }}
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : "--scale-rate"}))` }}
                   aria-hidden
                 />
                 {`${scale.max} · hoog`}
