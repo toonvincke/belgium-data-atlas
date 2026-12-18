@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("only exposes intelligence analyses calculated from validated official data", () => {
@@ -177,13 +177,6 @@ describe("Belgium Insight data modules", () => {
       if (getElectionResultByType(municipality.id, "germanCommunity")) germanCommunityCount += 1;
     }
     expect(germanCommunityCount).toBe(9);
-  });
-
-  it("only links municipalities that exist", () => {
-    for (const l of getRailLinks()) {
-      expect(getMunicipality(l.from)).toBeDefined();
-      expect(getMunicipality(l.to)).toBeDefined();
-    }
   });
 
   it("lists every Belgian municipality once", () => {
