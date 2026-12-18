@@ -30,7 +30,7 @@ export const Route = createFileRoute("/database")({
       { title: "Databank · Belgium Insight" },
       {
         name: "description",
-        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. NGI-gemeentegrenzen, Statbel-bevolkings- en inkomensdata, Census 2021-arbeidsmarktgegevens, RVA-statistieken, Infrabel-spoorgegevens en IBZ-verkiezingsuitslagen zijn ingeladen en gevalideerd.",
+        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. NGI-gemeentegrenzen, Statbel-bevolkings-, dichtheids- en inkomensdata, Census 2021-arbeidsmarktgegevens, RVA-statistieken, Infrabel-spoorgegevens, De Lijn/MIVB/TEC-haltes en IBZ-verkiezingsuitslagen zijn ingeladen en gevalideerd.",
       },
       { property: "og:title", content: "Databank · Belgium Insight" },
       {
@@ -166,7 +166,7 @@ function DatabasePage() {
       <PageHeader
         eyebrow="04 — Databank"
         title="Van bron naar betrouwbare data."
-        description="Openbare Belgische databronnen met hun licentie, geografisch niveau en verwerkingsstatus. De kaart en statistieken gebruiken inmiddels echte NGI-, Statbel-, RVA-, Infrabel- en IBZ-data."
+        description="Openbare Belgische databronnen met hun licentie, geografisch niveau en verwerkingsstatus. De kaart en statistieken gebruiken inmiddels gevalideerde NGI-, Statbel-, RVA-, Infrabel-, Belgian Mobility- en IBZ-data."
         aside={
           <span className="inline-flex rounded-sm border border-primary/30 bg-primary/10 px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-primary">
             {DATASET_STATUS}
