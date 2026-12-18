@@ -21,10 +21,10 @@ const LAYERS: MapLayer[] = [
   },
   {
     id: "unemployment",
-    label: "Werkloosheid",
+    label: "RVA-werkzoekenden",
     kind: "fill",
     description: "Gemeenten ingekleurd volgens de werkloosheidsgraad: hoe feller, hoe hoger.",
-    proposedSource: "statbel",
+    proposedSource: "rva",
   },
   {
     id: "rail",
@@ -76,7 +76,7 @@ export function getLayerColumn(id: LayerId): string | undefined {
     case "population":
       return "Bevolking";
     case "unemployment":
-      return "Werkloosheidsgraad";
+      return "RVA-werkzoekenden (jaargem.)";
     case "rail":
       return "Station";
     case "elections":
@@ -97,7 +97,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
         const indicator = getIndicator(id);
         const v = getValue(mId, id);
         const text = indicator ? formatValue(indicator, v) : "–";
-        return { municipality, value: id === "unemployment" ? `${text} %` : text, sortValue: v ?? 0 };
+        return { municipality, value: text, sortValue: v ?? 0 };
       }
       case "rail": {
         const station = hasStation(mId);
