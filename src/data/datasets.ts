@@ -1,8 +1,7 @@
 import type { DataSource, Dataset, SourceId } from "./types";
 
 /**
- * Proposed sources for later ingestion. Nothing here has been downloaded,
- * licensed, ingested or validated yet; details are expectations to confirm.
+ * Dataset catalogue with explicit per-dataset ingestion status and provenance.
  */
 const SOURCES: DataSource[] = [
   { id: "statbel", name: "Statbel", publisher: "Statbel, het Belgische statistiekbureau", portal: "statbel.fgov.be" },
@@ -10,7 +9,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "Voorgesteld · nog niet ingeladen of gevalideerd";
+export const DATASET_STATUS = "1 dataset ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -55,11 +54,15 @@ const DATASETS: Dataset[] = [
     title: "Fiscale inkomensstatistiek",
     source: "statbel",
     theme: "Inkomen",
-    description: "Netto belastbaar inkomen per aangifte, bedoeld voor de inkomensindex.",
-    granularity: "Gemeente",
-    expectedFormat: "Tabel (CSV / XLSX)",
+    description: "Statbel-fiscale inkomensstatistieken per gemeente. De welvaartsindex vergelijkt het gemiddelde fiscale inkomen per inwoner met het Belgische gemiddelde (België = 100).",
+    granularity: "565 gemeenten",
+    expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
-    feeds: ["Statistieken · Index mediaan inkomen", "Inzichten · Inkomen"],
+    feeds: ["Statistieken · Welvaartsindex", "Profiel · Gemeente"],
+    status: "validated",
+    referencePeriod: "Inkomstenjaar 2024",
+    license: "Statbel Open Data — gratis herbruikbaar voor commercieel en niet-commercieel gebruik.",
+    sourceUrl: "https://statbel.fgov.be/en/themes/households/taxable-income",
   },
   {
     id: "statbel-boundaries",
