@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/probe-statbel-population.yml"
       - "scripts/probe_statbel_population.py"
+      - "scripts/probe_statbel_age_structure.py"
   workflow_dispatch:
 
 permissions:
@@ -27,4 +28,20 @@ jobs:
         with:
           name: statbel-population-1992-2026-inspection
           path: statbel-population-source/
+          retention-days: 7
+
+  inspect-age-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect Statbel 2026 age-structure archive
+        run: python scripts/probe_statbel_age_structure.py
+      - name: Store source schema preview as short-lived artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-age-structure-schema
+          path: age-structure-probe/preview.json
           retention-days: 7
