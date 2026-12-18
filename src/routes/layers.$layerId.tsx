@@ -3,12 +3,12 @@ import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import { z } from "zod";
 
 import { Chip } from "@/components/common/Chip";
-import { DemoBadge } from "@/components/common/DemoBadge";
+import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DATASET_STATUS, getDatasets, getLayer, getLayerColumn, getLayerRows, getProvinces, getRegion, getRegions, getSource, isLayerId, matchesFilter } from "@/data";
+import { getDatasets, getLayer, getLayerColumn, getLayerRows, getProvinces, getRegion, getRegions, getSource, isLayerId, matchesFilter } from "@/data";
 
 const searchSchema = z.object({
   q: z.string().optional(),
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/layers/$layerId")({
   head: ({ params }) => {
     const label = getLayer(params.layerId)?.label ?? "Laag";
     const title = `${label} · volledige lijst · Belgium Insight`;
-    const description = `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}, met de voorgestelde bron. De waarden zijn illustratieve voorbeelddata.`;
+    const description = params.layerId === "population"\n      ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."\n      : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
     return {
       meta: [
         { title },
@@ -61,7 +61,7 @@ function LayerListPage() {
   const layer = getLayer(layerId);
   if (!layer) return null;
 
-  const source = getSource(layer.proposedSource);
+  const source = getSource(layer.proposedSource);\n  const isRealPopulation = layerId === "population";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);
@@ -88,7 +88,7 @@ function LayerListPage() {
               <ArrowLeft className="size-4" aria-hidden />
               Terug naar de kaart
             </Link>
-            {column && <DemoBadge label="Illustratieve voorbeelddata" />}
+            {column && (isRealPopulation ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge label="Illustratieve voorbeelddata" />)}
           </div>
         }
       />
@@ -97,7 +97,7 @@ function LayerListPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <Panel
           title={`${rows.length} steden en gemeenten`}
-          aside={column ? <DemoBadge /> : undefined}
+          aside={column ? (isRealPopulation ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge />) : undefined}
           bodyClassName="p-0"
           className="order-2 min-w-0 lg:order-1"
         >
@@ -179,11 +179,11 @@ function LayerListPage() {
         </Panel>
 
         <Panel title="Referentie" className="order-1 lg:order-2">
-          <SectionLabel>Voorgestelde bron</SectionLabel>
+          <SectionLabel>{isRealPopulation ? "Bron" : "Voorgestelde bron"}</SectionLabel>
           <p className="mt-1 text-sm font-bold">{source.name}</p>
           <p className="text-[0.8125rem] text-muted-foreground">{source.publisher}</p>
           <p className="mt-0.5 text-[0.8125rem] text-subtle">{source.portal}</p>
-          <p className="mt-2 text-xs font-semibold text-demo">{DATASET_STATUS}</p>
+          <p className={cn("mt-2 text-xs font-semibold", isRealPopulation ? "text-primary" : "text-demo")}>{isRealPopulation ? "Ingeladen · gevalideerd" : "Nog niet ingeladen"}</p>
 
           <SectionLabel className="mt-4">Verwante datasets</SectionLabel>
           <ul className="mt-1.5 flex flex-col gap-1">
