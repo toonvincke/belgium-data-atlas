@@ -55,7 +55,13 @@ def parse_date(value: Any) -> date:
         return value.date()
     if isinstance(value, date):
         return value
-    return datetime.strptime(str(value).strip(), "%Y-%m-%d").date()
+    text = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d.%m.%Y"):
+        try:
+            return datetime.strptime(text, fmt).date()
+        except ValueError:
+            pass
+    raise ValueError(f"Unknown REFNIS date value: {value!r}")
 
 
 def current_source_codes(refnis_path: Path) -> set[str]:
