@@ -88,8 +88,9 @@ bun run build
 ## Static hosting (GitHub Pages)
 
 The pages use only client-side React, Tailwind CSS and local modules, and page
-state (selection, filters, layers) lives in the URL. A dedicated `build:pages` command now builds a static client-rendered app with
-TanStack Start's SPA shell and Nitro's GitHub Pages preset. It sets the
+state (selection, filters, layers) lives in the URL. A dedicated `vite.config.pages.ts` and `build:pages` command build a static
+client-rendered app shell without Nitro. The default `vite.config.ts` remains
+unchanged for Lovable's SSR preview. The static build sets the
 `/belgium-data-atlas/` base path; local JSON assets and the browser router use
 the same base path. The deployment workflow creates a `404.html` copy of the
 shell so direct links to client-side routes continue to work on GitHub Pages.
