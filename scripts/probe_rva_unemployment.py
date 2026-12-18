@@ -7,8 +7,10 @@ import urllib.request
 from pathlib import Path
 
 import xlrd
+from openpyxl import load_workbook
 
 URL = "https://www.rva.be/sites/default/files/assets/statistiques/113/CCI_Commune_Statut_UP_NL.xls"
+REFNIS_URL = "https://statbel.fgov.be/sites/default/files/files/opendata/REFNIS%20code/TU_COM_REFNIS-20250101.xlsx"
 OUT = Path("rva-unemployment")
 OUT.mkdir(exist_ok=True)
 target = OUT / "CCI_Commune_Statut_UP_NL.xls"
@@ -51,4 +53,23 @@ for sheet in book.sheets():
 
 (OUT / "preview.json").write_text(json.dumps(preview, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 book.release_resources()
+
+ref_request = urllib.request.Request(REFNIS_URL, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
+with urllib.request.urlopen(ref_request, timeout=60) as response:
+    ref_payload = response.read()
+    print(f"REFNIS download: HTTP {response.status}; {len(ref_payload):,} bytes")
+ref_path = OUT / "TU_COM_REFNIS-20250101.xlsx"
+ref_path.write_bytes(ref_payload)
+ref_wb = load_workbook(ref_path, read_only=True, data_only=True)
+ref_preview = {"sourceUrl": REFNIS_URL, "sheets": []}
+for ref_sheet in ref_wb.worksheets:
+    sample = []
+    for row in ref_sheet.iter_rows(min_row=1, max_row=min(ref_sheet.max_row or 1, 16), values_only=True):
+        sample.append([str(value) if value is not None else None for value in row[:16]])
+    ref_preview["sheets"].append({"name": ref_sheet.title, "rows": ref_sheet.max_row, "columns": ref_sheet.max_column, "preview": sample})
+    print(f"REFNIS SHEET {ref_sheet.title}: {ref_sheet.max_row} rows x {ref_sheet.max_column} columns")
+    for row in sample[:12]:
+        print(row)
+ref_wb.close()
+(OUT / "refnis-preview.json").write_text(json.dumps(ref_preview, ensure_ascii=False, indent=2), encoding="utf-8")
 print("Inspection complete.")
