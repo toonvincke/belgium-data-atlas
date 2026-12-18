@@ -140,4 +140,6 @@ Decision: before public release, either confirm the exact licence and attributio
 
 **Infrabel main tracks and operational points are imported and validated.** GitHub Actions downloaded the CC0 GeoJSON exports, retained 951 active main-track geometries and 750 operational station/stop points, clipped and simplified the track geometry, and generated `public/data/infrabel-network.json` (400,076 bytes) plus `src/data/generated/infrabel-station-counts.json` (22,697 bytes). The importer is `scripts/ingest_infrabel.py`. All 750 points were assigned to one of the current 565 municipalities using point-in-polygon; the source's positional caveat is shown in the UI.
 
+**NGI-IGN municipal boundaries 2025 are imported and validated.** The current map uses all 565 municipality geometries from NGI-IGN AdminVector, distributed through Opendatasoft's `georef-belgium-municipality` export and simplified by `scripts/build-boundaries.py`. The source's `ngi-standard-open` licence is covered by NGI's CC BY 4.0 open-data policy. The map displays the required attribution: `©NGI-IGN, 2025, licence CC BY 4.0`.
+
 The remaining source candidates in this audit are official election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
