@@ -154,4 +154,18 @@ Decision: before public release, either confirm the exact licence and attributio
 - The municipality XML does not publish a registered-voter denominator, so turnout is not calculated.
 - Importer: `scripts/ingest_elections.py`; processed file: `src/data/generated/elections-chamber-2019-2024.json`.
 
+### 5. Census 2021 labour-market position
+
+- Official Statbel source: https://statbel.fgov.be/nl/themas/census/arbeidsmarkt/situatie-op-de-arbeidsmarkt-werkgelegenheid-en-werkloosheid
+- Imported workbook: `T01_CAS_AGE_BE_NL.XLSX`, sheets for the population aged 15–64 and 20–64 in 2021.
+- The workbook provides municipality-level counts by labour-market position and sex. The importer uses the `Totaal` rows and aggregates counts before calculating rates.
+- Employment rate (20–64) = employed population aged 20–64 / total population aged 20–64.
+- Unemployment rate (15–64) = unemployed population aged 15–64 / active population aged 15–64.
+- Activity rate (15–64 and 20–64) is also retained in the processed data for later use.
+- The 581 municipality codes valid on 1 January 2021 are mapped to the current 565 municipality codes using the official Statbel REFNIS workbook and municipal-merger crosswalk.
+- Licence: Statbel Open Data, free reuse for commercial and non-commercial purposes; source attribution is recommended.
+- Reference: population snapshot 1 January 2021; labour-market position for the last week of 2020.
+- Caveat: Census 2021 is based on linked administrative registers and is not the Labour Force Survey (EAK). Its methodology differs from EAK and from the 2011 Census. Treat it as a 2021 municipal snapshot, not as an annual time series.
+- Importer: `scripts/ingest_census_employment.py`; processed file: `src/data/generated/census-labour-market-2021.json`.
+
 The remaining source candidates in this audit are regional election results and broader non-benefit registered-jobseeker/employment indicators. Their status remains proposed until the same checks are completed.
