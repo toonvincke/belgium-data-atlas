@@ -35,6 +35,7 @@ jobs:
           retention-days: 7
 
   inspect-elections:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(join(github.event.head_commit.modified, ','), 'scripts/ingest_elections_2024.py') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
