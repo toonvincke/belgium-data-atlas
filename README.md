@@ -42,7 +42,7 @@ All data access goes through `src/data` (imported as `@/data`):
 
 Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
-- `scripts/ingest_statbel_income.py`
+- `scripts/ingest_statbel_population.py`\n- `scripts/ingest_statbel_income.py`
 
 GitHub Actions downloads the official Statbel workbooks, validates NIS-code coverage and totals, then commits the processed JSON. Raw workbooks are not committed. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
