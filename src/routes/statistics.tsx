@@ -108,7 +108,7 @@ function StatisticsPage() {
         eyebrow="02 — Statistieken"
         title="Vergelijken, helder en precies."
         description="Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode. Lees de trend, het verschil en de onderliggende waarden in één werkomgeving."
-        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Mediane leeftijd: demo" /><SourceTag source="statbel" status="actual" /></div>}
+        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Mediane leeftijd: demo" /><SourceTag source="statbel" status="actual" /><SourceTag source="rva" status="actual" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
