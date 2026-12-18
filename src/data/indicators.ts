@@ -83,14 +83,6 @@ const DERIVED_METRICS: Metric[] = [
   },
 ];
 
-const POPULATION_BASE: Record<Municipality["sizeClass"], number> = {
-  1: 16000,
-  2: 38000,
-  3: 85000,
-  4: 190000,
-  5: 410000,
-};
-
 /** Two hidden demo factors so indicators relate to each other in a plausible way. */
 export function latent(m: Municipality): { urban: number; wealth: number } {
   const urban = clamp(((m.sizeClass - 1) / 4) * 0.7 + 0.3 * hash01(`${m.id}:u`), 0, 1);
