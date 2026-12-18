@@ -15,9 +15,8 @@ export default defineConfig({
         nitro: {
           preset: "github-pages",
           prerender: {
-            routes: ["/", "/statistics", "/intelligence", "/database"],
-            crawlLinks: true,
-            failOnError: true,
+            routes: [],
+            crawlLinks: false,
           },
         },
       }
@@ -26,10 +25,12 @@ export default defineConfig({
     server: { entry: "server" },
     ...(isGitHubPages
       ? {
-          prerender: {
+          spa: {
             enabled: true,
-            crawlLinks: true,
-            failOnError: true,
+            prerender: {
+              outputPath: "/index.html",
+              crawlLinks: false,
+            },
           },
         }
       : {}),
