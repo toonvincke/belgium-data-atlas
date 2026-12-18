@@ -45,6 +45,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `indicators.ts`: real Statbel population, age-structure and wealth-index values and real RVA-UVW-WZ counts. Median age is calculated from the 2026 age counts.
 - `rail.ts`: schematic municipality links retained only for the demo rail-access insight.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
+- `transit.ts`: lazy-loads De Lijn, MIVB/STIB and TEC GTFS stop locations and exposes per-municipality operator counts.
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
