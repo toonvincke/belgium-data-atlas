@@ -1,9 +1,9 @@
 /**
- * Single entry point for all data access. UI code imports from "@/data" only,
- * so swapping demo modules for real processed files never touches components.
+ * Single entry point for official source data and derived indicators. UI code
+ * imports from "@/data" only, keeping ingestion details out of components.
  */
 export * from "./types";
-export * from "./demo";
+export * from "./math";
 export * from "./municipalities";
 export * from "./boundaries";
 export * from "./census";
