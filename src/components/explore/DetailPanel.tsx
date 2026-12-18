@@ -51,7 +51,7 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
   const isElectionLayer = fillLayer === "elections";
-  const theme = fillLayer === "unemployment" ? "unemployment" : "population";
+  const theme = fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : "population";
   const label = isElectionLayer ? "Kamerverkiezingen 2024" : getLayer(theme)?.label ?? "";
   const ranked = getLayerRows(theme).sort((x, y) => y.sortValue - x.sortValue);
   const counts = getLeadingListCounts(2024);
@@ -91,14 +91,16 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       {!isElectionLayer && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <SectionLabel>{`${label} · 2026`}</SectionLabel>
-            <SourceTag source={theme === "population" ? "statbel" : "rva"} status="actual" />
+            <SectionLabel>{`${label} · ${theme === "income" ? "2024" : "2026"}`}</SectionLabel>
+            <SourceTag source={theme === "unemployment" ? "rva" : "statbel"} status="actual" />
           </div>
           <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
           <RankList title="Laagste" rows={ranked.slice(-5).reverse()} onSelect={onSelect} />
           <p className="border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
             {theme === "population" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
+            ) : theme === "income" ? (
+              <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De welvaartsindex vergelijkt het gemiddeld fiscaal inkomen per inwoner met het Belgische gemiddelde (België = 100), inkomstenjaar 2024.</>
             ) : (
               <><span className="font-medium text-primary">Officiële RVA-cijfers.</span> De rangschikking toont het jaargemiddelde van werkzoekende uitkeringsgerechtigde volledig werklozen in 2026 (t/m oktober). Dit is geen werkloosheidsgraad.</>
             )}
