@@ -1,9 +1,8 @@
 /**
  * Shared data types for Belgium Insight.
  *
- * Everything in src/data is local, illustrative demo data. The types are the
- * contract: replace the modules' contents with processed JSON/GeoJSON later
- * and the UI keeps working.
+ * Data is a mix of processed public datasets and clearly labelled illustrative
+ * demo values. These types form the contract between ingestion and the UI.
  */
 
 export type Region = "Vlaanderen" | "Wallonië" | "Brussel";
