@@ -1,7 +1,8 @@
-import { clamp, hash01, round } from "./demo";
+import { clamp, hash01 } from "./demo";
 import { getMunicipalities, getMunicipality } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
+import ageStructureData from "./generated/statbel-age-structure-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
 import { getCensusLabourMarket } from "./census";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
@@ -14,9 +15,11 @@ export const LATEST_YEAR = 2024;
 
 type FiscalIncomeRecord = (typeof fiscalIncome.municipalities)[number];
 type PopulationRecord = (typeof populationData.municipalities)[number];
+type AgeStructureRecord = (typeof ageStructureData.municipalities)[number];
 type RvaRecord = (typeof rvaData.municipalities)[number];
 const INCOME_BY_MUNICIPALITY = new Map(fiscalIncome.municipalities.map((row) => [row.id, row] as const));
 const POPULATION_BY_MUNICIPALITY = new Map(populationData.municipalities.map((row) => [row.id, row] as const));
+const AGE_BY_MUNICIPALITY = new Map(ageStructureData.municipalities.map((row) => [row.id, row] as const));
 const RVA_BY_MUNICIPALITY = new Map(rvaData.municipalities.map((row) => [row.id, row] as const));
 
 const INDICATORS: Indicator[] = [
@@ -71,7 +74,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Mediane leeftijd",
     unit: "jaar",
     decimals: 1,
-    description: "Leeftijd die de bevolking in twee gelijke helften verdeelt.",
+    description: "Berekend uit de Statbel-leeftijdsverdeling op 1 januari 2026. Alle nationaliteits- en burgerlijke-staatcategorieën zijn per leeftijdsjaar opgeteld; bij een even inwonertal is het gemiddelde van de twee middelste leeftijden genomen.",
     proposedSource: "statbel",
   },
 ];
@@ -113,15 +116,6 @@ export function latent(m: Municipality): { urban: number; wealth: number } {
   return { urban, wealth };
 }
 
-function latestValue(m: Municipality, id: Exclude<IndicatorId, "income" | "population" | "unemployment" | "employmentRate" | "censusUnemploymentRate">): number {
-  const { urban } = latent(m);
-  const n = hash01(`${m.id}:${id}`);
-  switch (id) {
-    case "medianAge":
-      return round(45.5 - 6.5 * urban + 2.4 * (n - 0.5), 1);
-  }
-}
-
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "population") {
     const record = POPULATION_BY_MUNICIPALITY.get(m.id);
@@ -155,16 +149,11 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
       ? [{ year: 2021, value: record.age15to64.unemploymentRate }]
       : [];
   }
-  const latest = latestValue(m, id);
-  const t = hash01(`${m.id}:${id}:trend`);
-  return YEARS.map((year) => {
-    const back = LATEST_YEAR - year;
-    const wobble = back === 0 ? 0 : hash01(`${m.id}:${id}:${year}`) - 0.5;
-    switch (id) {
-      case "medianAge":
-        return { year, value: round(latest - 0.12 * (0.5 + t) * back + 0.1 * wobble, 1) };
-    }
-  });
+  if (id === "medianAge") {
+    const record = AGE_BY_MUNICIPALITY.get(m.id);
+    return record ? [{ year: 2026, value: record.medianAge }] : [];
+  }
+  return [];
 }
 
 const SERIES = new Map<string, SeriesPoint[]>();
@@ -177,11 +166,12 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
   if (indicator === "employmentRate" || indicator === "censusUnemploymentRate") return [2021];
+  if (indicator === "medianAge") return [2026];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "unemployment" || indicator === "employmentRate" || indicator === "censusUnemploymentRate";
+  return indicator === "income" || indicator === "population" || indicator === "unemployment" || indicator === "employmentRate" || indicator === "censusUnemploymentRate" || indicator === "medianAge";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
@@ -190,6 +180,10 @@ export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | un
 
 export function getPopulation(municipalityId: string): PopulationRecord | undefined {
   return POPULATION_BY_MUNICIPALITY.get(municipalityId);
+}
+
+export function getAgeStructure(municipalityId: string): AgeStructureRecord | undefined {
+  return AGE_BY_MUNICIPALITY.get(municipalityId);
 }
 
 export function getRvaUnemployment(municipalityId: string): RvaRecord | undefined {
