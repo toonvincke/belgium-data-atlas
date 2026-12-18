@@ -11,7 +11,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "6 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "7 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -131,15 +131,19 @@ const DATASETS: Dataset[] = [
     sourceUrl: "https://opendata.infrabel.be/explore/dataset/geosporen/information/",
   },
   {
-    id: "elections-federal",
-    title: "Federale verkiezingsuitslagen",
+    id: "elections-chamber-2019-2024",
+    title: "Federale Kamerverkiezingen 2019 en 2024",
     source: "elections",
     theme: "Verkiezingen",
-    description: "Uitslagen voor de Kamer van volksvertegenwoordigers op het fijnste gepubliceerde niveau.",
-    granularity: "Te bevestigen",
-    expectedFormat: "Tabel (CSV / XLSX)",
+    description: "Officiële resultaten per gemeente. De 581 gemeenten ten tijde van de verkiezingen zijn via de officiële Statbel-fusietabel geaggregeerd naar de huidige 565 gemeenten.",
+    granularity: "565 huidige gemeenten",
+    expectedFormat: "XML → JSON",
     expectedCadence: "Per verkiezing",
-    feeds: ["Verkennen · Verkiezingsuitslagen", "Inzichten · Verkiezingsuitslagen"],
+    feeds: ["Verkennen · Verkiezingsuitslagen", "Gemeenteprofiel · Verkiezingen", "Inzichten · Stemconcentratie"],
+    status: "validated",
+    referencePeriod: "Kamerverkiezingen 26 mei 2019 en 9 juni 2024",
+    license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
+    sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/open-data",
   },
   {
     id: "elections-regional",
