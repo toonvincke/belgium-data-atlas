@@ -108,6 +108,21 @@ describe("Belgium Insight data modules", () => {
     }
   });
 
+  it("has validated De Lijn, MIVB/STIB and TEC stop counts for all current municipalities", () => {
+    expect(getDatasets().find((item) => item.id === "belgian-transit-stops")?.status).toBe("validated");
+    expect(getLayerRows("transitStops")).toHaveLength(565);
+    const assignedStops = getMunicipalities().reduce(
+      (sum, municipality) => sum + getTransitStopCount(municipality.id),
+      0,
+    );
+    expect(assignedStops).toBeGreaterThan(50000);
+    for (const municipality of getMunicipalities()) {
+      const counts = getTransitStopCounts(municipality.id);
+      expect(counts.total).toBe(counts.delijn + counts.stibmivb + counts.tec);
+      expect(counts.total).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   it("has validated 2024 European and regional results for all 565 current municipalities", () => {
     expect(getDatasets().find((item) => item.id === "elections-european-2024")?.status).toBe("validated");
     expect(getDatasets().find((item) => item.id === "elections-regional")?.status).toBe("validated");
@@ -164,7 +179,7 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("covers all five sources in the catalogue", () => {
+  it("covers all six sources in the catalogue", () => {
     expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility"]));
   });
 
