@@ -30,7 +30,9 @@ export const Route = createFileRoute("/layers/$layerId")({
       ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."
       : params.layerId === "unemployment"
         ? "Officiële RVA-jaargemiddelden van werkzoekende uitkeringsgerechtigde volledig werklozen (UVW-WZ) voor alle 565 gemeenten; 2026 t/m oktober."
-        : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
+        : params.layerId === "rail"
+          ? "Infrabel-hoofdsporen in exploitatie en 750 operationele stations/stopplaatsen, met een telling per gemeente."
+          : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
     return {
       meta: [
         { title },
@@ -66,7 +68,7 @@ function LayerListPage() {
   if (!layer) return null;
 
   const source = getSource(layer.proposedSource);
-  const isRealLayer = layerId === "population" || layerId === "unemployment";
+  const isRealLayer = layerId === "population" || layerId === "unemployment" || layerId === "rail";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);
