@@ -34,6 +34,7 @@ jobs:
           retention-days: 7
 
   inspect-elections:
+    needs: inspect-age-structure
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,13 @@ jobs:
             echo "Validated election dataset is unchanged."
           else
             git commit -m "data: import European and regional elections 2024"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+              sleep 2
+            done
+            exit 1
           fi
       - name: Store validated election data and source preview
         uses: actions/upload-artifact@v4
@@ -82,7 +89,13 @@ jobs:
             echo "Validated age-structure dataset is unchanged."
           else
             git commit -m "data: import Statbel age structure 2026"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+              sleep 2
+            done
+            exit 1
           fi
       - name: Store processed age-structure data and schema preview
         uses: actions/upload-artifact@v4
