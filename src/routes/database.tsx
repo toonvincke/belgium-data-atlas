@@ -30,7 +30,7 @@ export const Route = createFileRoute("/database")({
       { title: "Databank · Belgium Insight" },
       {
         name: "description",
-        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. NGI-gemeentegrenzen, Statbel-bevolking en -inkomensdata, RVA-werkloosheidsstatistieken, Infrabel-spoorgegevens en IBZ-verkiezingsuitslagen zijn ingeladen en gevalideerd.",
+        content: "Catalogus van Belgische open databronnen en hun verwerkingsstatus. NGI-gemeentegrenzen, Statbel-bevolkings- en inkomensdata, Census 2021-arbeidsmarktgegevens, RVA-statistieken, Infrabel-spoorgegevens en IBZ-verkiezingsuitslagen zijn ingeladen en gevalideerd.",
       },
       { property: "og:title", content: "Databank · Belgium Insight" },
       {
