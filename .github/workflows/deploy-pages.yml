@@ -37,15 +37,11 @@ jobs:
             find . -maxdepth 3 -type d \( -name public -o -name dist \) -print
             exit 1
           fi
-      - name: Verify all application routes were prerendered
+      - name: Add GitHub Pages SPA fallback and verify static assets
         run: |
-          for route in index.html statistics/index.html intelligence/index.html database/index.html; do
-            if [ ! -f "$PAGES_OUTPUT_DIR/$route" ]; then
-              echo "Missing prerendered route: $route"
-              find "$PAGES_OUTPUT_DIR" -maxdepth 3 -type f | head -100
-              exit 1
-            fi
-          done
+          cp "$PAGES_OUTPUT_DIR/index.html" "$PAGES_OUTPUT_DIR/404.html"
+          test -f "$PAGES_OUTPUT_DIR/index.html"
+          test -f "$PAGES_OUTPUT_DIR/404.html"
           test -f "$PAGES_OUTPUT_DIR/data/municipalities.geojson"
           test -f "$PAGES_OUTPUT_DIR/data/infrabel-network.json"
           test -f "$PAGES_OUTPUT_DIR/data/transit-stops.json"
