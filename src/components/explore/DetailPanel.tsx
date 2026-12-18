@@ -54,7 +54,7 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
   const isElectionLayer = fillLayer === "elections" || fillLayer === "electionsEuropean" || fillLayer === "electionsRegional";
-  const theme = fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
+  const theme = fillLayer === "density" ? "density" : fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
   const label = fillLayer === "electionsEuropean"
     ? "Europese verkiezingen 2024"
     : fillLayer === "electionsRegional"
@@ -110,6 +110,8 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
           <p className="border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
             {theme === "population" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
+            ) : theme === "density" ? (
+              <><span className="font-medium text-primary">Statbel 1992–2026.</span> Bevolkingsdichtheid is het aantal inwoners per km² op 1 januari. De berekening gebruikt de officiële bevolking en de oppervlakte van dat jaar.</>
             ) : theme === "medianAge" ? (
               <><span className="font-medium text-primary">Statbel 2026.</span> De mediane leeftijd is berekend uit de verdeling per leeftijdsjaar, nadat nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd.</>
             ) : theme === "income" ? (
