@@ -1,29 +1,59 @@
-# Welcome to your Lovable project
+# Belgium Insight
 
-This project was built with [Lovable](https://lovable.dev).
+A **frontend-only prototype** of a Belgian public-data exploration tool.
 
-## Build with Lovable
+> **All data in this prototype is illustrative.** Every number is a generated
+> placeholder so the interface can be explored. Nothing here is a real Belgian
+> statistic, the map is a hand-drawn schematic rather than official geometry,
+> the rail links are schematic, and the election lists are fictional.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## What is in it
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+| Section | What it does |
+| --- | --- |
+| **Explore** | Schematic map of Belgium with switchable layers (municipalities, population, unemployment, rail stations, election results), municipality search and a detail panel. |
+| **Statistics** | Compare up to four municipalities for one indicator and period. |
+| **Intelligence** | Discovery cards for possible relationships between indicators. Correlation does not prove causation. |
+| **Database** | Searchable catalogue of proposed sources (Statbel, Infrabel, official election results), all pending ingestion and validation. |
 
-## Development
+## What is deliberately not in it
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+No backend, database, sign-in, server functions, AI or paid APIs, secrets or
+environment variables. The app makes no network requests for data, and fonts
+are bundled locally.
+
+## Data layer
+
+All data access goes through `src/data` (imported as `@/data`):
+
+- `types.ts`: the typed contract the UI relies on
+- `municipalities.ts`, `indicators.ts`, `rail.ts`, `elections.ts`: sample entities and generated demo values
+- `belgiumOutline.ts`: schematic outline and projection for the map
+- `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue, map layers
+
+Components only call the exported getter functions. To move to real data,
+replace the contents of these modules with loaders for processed JSON/GeoJSON
+files that return the same types; no component needs to change. Remove the
+"demo data" labels (`src/components/common/DemoBadge.tsx`) only once the values
+behind them are real and validated.
+
+## Running locally
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install   # or npm install
+bun run dev
+bun run test
 ```
+
+## Static hosting (GitHub Pages)
+
+The pages use only client-side React, Tailwind CSS and local modules, and page
+state (selection, filters, layers) lives in the URL. The current project
+template renders pages through a small server at build time, so publishing to
+GitHub Pages needs one extra step: switch the build to static prerendering of
+the four routes (`/`, `/statistics`, `/intelligence`, `/database`) and set the
+base path to the repository name. No application code depends on a server.
 
 ## Built with
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+React, TypeScript, TanStack Router, Tailwind CSS, Recharts.

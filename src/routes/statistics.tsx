@@ -1,0 +1,365 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus, X } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
+import { z } from "zod";
+
+import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
+import { Chip } from "@/components/common/Chip";
+import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { Panel, SectionLabel } from "@/components/common/Panel";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  FIRST_YEAR,
+  LATEST_YEAR,
+  YEARS,
+  clamp,
+  formatValue,
+  getIndicator,
+  getIndicators,
+  getMunicipalities,
+  getMunicipality,
+  getSeries,
+  getValue,
+  type Municipality,
+} from "@/data";
+import { cn } from "@/lib/utils";
+
+const MAX_COMPARE = 4;
+const DEFAULT_COMPARE = ["brussels", "antwerp", "liege"];
+
+const searchSchema = z.object({
+  ind: z.string().optional(),
+  from: z.number().optional(),
+  to: z.number().optional(),
+  cmp: z.array(z.string()).optional(),
+});
+
+export const Route = createFileRoute("/statistics")({
+  validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: "Statistics · Belgium Insight" },
+      {
+        name: "description",
+        content: "Compare indicators across Belgian municipalities and years. Prototype workspace with illustrative demo data.",
+      },
+      { property: "og:title", content: "Statistics · Belgium Insight" },
+      {
+        property: "og:description",
+        content: "Compare indicators across municipalities and years. Prototype with illustrative demo data.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: StatisticsPage,
+});
+
+function StatisticsPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  const indicators = getIndicators();
+  const indicator = getIndicator(search.ind) ?? indicators[1] ?? indicators[0];
+  const from = clamp(search.from ?? FIRST_YEAR, FIRST_YEAR, LATEST_YEAR);
+  const to = clamp(search.to ?? LATEST_YEAR, from, LATEST_YEAR);
+  const years = YEARS.filter((y) => y >= from && y <= to);
+
+  const compared = (search.cmp ?? DEFAULT_COMPARE)
+    .map((id) => getMunicipality(id))
+    .filter((m): m is Municipality => Boolean(m))
+    .filter((m, i, all) => all.findIndex((x) => x.id === m.id) === i)
+    .slice(0, MAX_COMPARE);
+  const comparedIds = compared.map((m) => m.id);
+  const available = getMunicipalities()
+    .filter((m) => !comparedIds.includes(m.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const setCompared = (ids: string[]) =>
+    navigate({ to: ".", search: (prev) => ({ ...prev, cmp: ids }), replace: true, resetScroll: false });
+
+  if (!indicator) return null;
+
+  const colorOf = (id: string) => SERIES_COLORS[comparedIds.indexOf(id)] ?? "var(--subtle)";
+  const fmt = (v: number | undefined) => formatValue(indicator, v);
+
+  const trend = years.map((year) => {
+    const row: Record<string, number> = { year };
+    for (const m of compared) {
+      const v = getValue(m.id, indicator.id, year);
+      if (v !== undefined) row[m.id] = v;
+    }
+    return row;
+  });
+
+  const ranking = getMunicipalities()
+    .map((m) => ({ id: m.id, name: m.name, value: getValue(m.id, indicator.id, to) ?? 0 }))
+    .sort((a, b) => b.value - a.value);
+
+  return (
+    <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold tracking-tight">Comparison workspace</h1>
+          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
+            Put up to four municipalities side by side for one indicator and period.
+          </p>
+        </div>
+        <DemoBadge label="All values are illustrative demo data" />
+      </div>
+
+      <Panel bodyClassName="grid gap-4 md:grid-cols-[14rem_auto_minmax(0,1fr)]">
+        <div>
+          <SectionLabel className="mb-1.5">Indicator</SectionLabel>
+          <Select
+            value={indicator.id}
+            onValueChange={(ind) => navigate({ to: ".", search: (prev) => ({ ...prev, ind }), replace: true, resetScroll: false })}
+          >
+            <SelectTrigger aria-label="Indicator" className="h-8 text-[0.8125rem]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {indicators.map((i) => (
+                <SelectItem key={i.id} value={i.id}>
+                  {i.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <SectionLabel className="mb-1.5">Period</SectionLabel>
+          <div className="flex items-center gap-2">
+            {(["from", "to"] as const).map((key) => (
+              <Select
+                key={key}
+                value={String(key === "from" ? from : to)}
+                onValueChange={(v) => {
+                  const year = Number(v);
+                  navigate({
+                    to: ".",
+                    search: (prev) =>
+                      key === "from"
+                        ? { ...prev, from: year, to: Math.max(year, to) }
+                        : { ...prev, to: year, from: Math.min(year, from) },
+                    replace: true,
+                    resetScroll: false,
+                  });
+                }}
+              >
+                <SelectTrigger aria-label={key === "from" ? "From year" : "To year"} className="h-8 w-24 font-mono text-[0.8125rem]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {YEARS.map((y) => (
+                    <SelectItem key={y} value={String(y)}>
+                      {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ))}
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <SectionLabel className="mb-1.5">{`Municipalities · ${compared.length} of ${MAX_COMPARE}`}</SectionLabel>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {compared.map((m) => (
+              <span
+                key={m.id}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background pl-2.5 pr-1 text-[0.8125rem]"
+              >
+                <span className="size-2 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
+                {m.name}
+                <button
+                  type="button"
+                  aria-label={`Remove ${m.name}`}
+                  onClick={() => setCompared(comparedIds.filter((id) => id !== m.id))}
+                  className="flex size-6 items-center justify-center rounded-full text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="size-3.5" aria-hidden />
+                </button>
+              </span>
+            ))}
+            {compared.length < MAX_COMPARE && (
+              <Select key={comparedIds.join(",")} onValueChange={(id) => setCompared([...comparedIds, id])}>
+                <SelectTrigger aria-label="Add municipality" className="h-8 w-auto gap-1.5 rounded-full border-dashed text-[0.8125rem] text-muted-foreground">
+                  <Plus className="size-3.5" aria-hidden />
+                  <SelectValue placeholder="Add municipality" />
+                </SelectTrigger>
+                <SelectContent>
+                  {available.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+        </div>
+      </Panel>
+
+      <p className="text-xs text-subtle">
+        <span className="text-muted-foreground">{indicator.label}:</span> {indicator.description}{" "}
+        <SourceTag source={indicator.proposedSource} className="ml-1" />
+      </p>
+
+      {compared.length === 0 ? (
+        <Panel>
+          <p className="py-10 text-center text-[0.8125rem] text-muted-foreground">
+            Add a municipality above to start comparing.
+          </p>
+        </Panel>
+      ) : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {compared.map((m) => {
+              const end = getValue(m.id, indicator.id, to);
+              const start = getValue(m.id, indicator.id, from);
+              const delta = end !== undefined && start !== undefined ? end - start : undefined;
+              const pct = delta !== undefined && start ? (delta / start) * 100 : undefined;
+              return (
+                <div key={m.id} className="rounded-lg border border-border bg-card p-3.5" data-testid={`stat-card-${m.id}`}>
+                  <div className="flex items-center gap-2">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
+                    <p className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium">{m.name}</p>
+                    <span className="font-mono text-[0.625rem] uppercase tracking-wider text-subtle">{to}</span>
+                  </div>
+                  <p className="mt-2 font-mono text-2xl font-medium tabular-nums tracking-tight">
+                    {fmt(end)}
+                    <span className="ml-1.5 text-xs font-normal text-subtle">{indicator.unit}</span>
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                    {from === to || delta === undefined
+                      ? "Single year selected"
+                      : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} since ${from}${pct !== undefined ? ` (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)` : ""}`}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Panel title={`${indicator.label} over time`} aside={<DemoBadge />}>
+              <ChartFrame className="h-72">
+                <LineChart data={trend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                  <XAxis dataKey="year" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID_STROKE }} padding={{ left: 16, right: 16 }} />
+                  <YAxis
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    width={56}
+                    domain={["auto", "auto"]}
+                    tickFormatter={(v: number) => new Intl.NumberFormat("en-GB", { notation: "compact" }).format(v)}
+                  />
+                  <Tooltip
+                    {...TOOLTIP_STYLE}
+                    cursor={{ stroke: "var(--input)" }}
+                    formatter={(v, key) => [`${fmt(Number(v))} ${indicator.unit}`, getMunicipality(String(key))?.name ?? String(key)]}
+                  />
+                  {compared.map((m) => (
+                    <Line
+                      key={m.id}
+                      dataKey={m.id}
+                      type="monotone"
+                      stroke={colorOf(m.id)}
+                      strokeWidth={2}
+                      dot={{ r: 3, strokeWidth: 0, fill: colorOf(m.id) }}
+                      activeDot={{ r: 4.5, strokeWidth: 0 }}
+                      isAnimationActive={false}
+                    />
+                  ))}
+                </LineChart>
+              </ChartFrame>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                {compared.map((m) => (
+                  <li key={m.id} className="flex items-center gap-1.5">
+                    <span className="h-0.5 w-3 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
+                    {m.name}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+
+            <Panel title={`All sample municipalities · ${to}`} aside={<DemoBadge />}>
+              <ChartFrame className="h-[19.5rem]">
+                <BarChart data={ranking} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                  <XAxis dataKey="name" tick={false} tickLine={false} axisLine={{ stroke: GRID_STROKE }} height={8} />
+                  <YAxis
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    width={56}
+                    tickFormatter={(v: number) => new Intl.NumberFormat("en-GB", { notation: "compact" }).format(v)}
+                  />
+                  <Tooltip
+                    {...TOOLTIP_STYLE}
+                    cursor={{ fill: "var(--accent)", fillOpacity: 0.5 }}
+                    formatter={(v) => [`${fmt(Number(v))} ${indicator.unit}`, indicator.shortLabel]}
+                  />
+                  <Bar dataKey="value" radius={[2, 2, 0, 0]} isAnimationActive={false}>
+                    {ranking.map((r) => (
+                      <Cell
+                        key={r.id}
+                        fill={comparedIds.includes(r.id) ? colorOf(r.id) : "var(--foreground)"}
+                        fillOpacity={comparedIds.includes(r.id) ? 1 : 0.16}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ChartFrame>
+              <p className="mt-2 text-xs text-subtle">Sorted high to low. Highlighted bars are the municipalities you are comparing.</p>
+            </Panel>
+          </div>
+
+          <Panel title="Values by year" aside={<DemoBadge />} bodyClassName="overflow-x-auto p-0">
+            <table className="w-full min-w-[32rem] text-[0.8125rem]">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="label-caps px-3.5 py-2 font-normal">Municipality</th>
+                  {years.map((y) => (
+                    <th key={y} className="label-caps px-3 py-2 text-right font-normal">
+                      {y}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {compared.map((m) => {
+                  const series = getSeries(m.id, indicator.id);
+                  return (
+                    <tr key={m.id} className="border-b border-border last:border-0 hover:bg-accent/30">
+                      <td className="px-3.5 py-2">
+                        <span className="flex items-center gap-2">
+                          <span className="size-2 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
+                          {m.name}
+                        </span>
+                      </td>
+                      {years.map((y) => (
+                        <td key={y} className={cn("px-3 py-2 text-right font-mono tabular-nums", y === to ? "text-foreground" : "text-muted-foreground")}>
+                          {fmt(series.find((p) => p.year === y)?.value)}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Panel>
+        </>
+      )}
+
+      <div className="flex flex-wrap items-center gap-1.5 pb-2">
+        <span className="label-caps mr-1">Quick sets</span>
+        <Chip onClick={() => setCompared(["brussels", "antwerp", "ghent", "liege"])}>Largest cities</Chip>
+        <Chip onClick={() => setCompared(["eupen", "bastogne", "dinant"])}>Small towns</Chip>
+        <Chip onClick={() => setCompared(["bruges", "ostend", "kortrijk"])}>West Flanders</Chip>
+      </div>
+    </div>
+  );
+}

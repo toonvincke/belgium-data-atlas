@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Frontend only: no backend, database, auth, server functions, AI/paid APIs, secrets or env vars. Why: must stay portable to static hosting (GitHub Pages).
+- UI imports data only from `@/data` getter functions; never inline data in components. Why: demo modules get swapped for processed JSON/GeoJSON later.
+- No remote runtime assets (fonts live in public/fonts). Why: self-hosting without third-party services.
+- Page state (selection, filters, layers) lives in URL search params. Why: shareable views on a static host.
