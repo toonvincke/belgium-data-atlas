@@ -28,18 +28,6 @@ const INSIGHTS: Insight[] = [
     ],
     confounders: ["Gewest en taalgemeenschap", "Inkomen en wonen", "Stedelijk of landelijk", "Lokale kandidaten"],
   },
-  {
-    id: "size-age",
-    title: "Bevolkingsgrootte en mediane leeftijd",
-    question: "Zijn grotere gemeenten gemiddeld jonger?",
-    x: "population",
-    y: "medianAge",
-    readings: [
-      "Steden met universiteiten en jobs trekken mogelijk jongere inwoners aan.",
-      "Gezinnen verhuizen later mogelijk naar kleinere gemeenten.",
-    ],
-    confounders: ["Studenten", "Woningprijzen", "Verhuisbewegingen", "Zorgvoorzieningen"],
-  },
 ];
 
 export function getInsights(): Insight[] {
