@@ -1,4 +1,5 @@
-import { getSource, type SourceId } from "@/data";
+import { getSource } from "@/data/datasets";
+import type { SourceId } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 /** Compact provenance line for a dataset-backed indicator. */
