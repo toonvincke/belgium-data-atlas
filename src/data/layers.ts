@@ -125,8 +125,6 @@ export function getLayerScale(id: LayerId): { label: string; min: string; max: s
   };
 }
 
-/** Number of municipalities in which each list is the largest. */
-export function getLeadingListCounts(): { listId: string; label: string; count: number }[] {
   return getElectionLists().map((l) => ({
     listId: l.id,
     label: l.label,
