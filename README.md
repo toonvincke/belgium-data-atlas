@@ -36,18 +36,23 @@ All data access goes through `src/data` (imported as `@/data`):
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: real municipality list plus a demo size class used by sample indicators.
 - `indicators.ts`: real Statbel population and wealth-index values and real RVA-UVW-WZ counts, plus generated demo values for median age.
-- `rail.ts`: schematic municipality links retained only for the demo rail-access insight.\n- `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.\n- `elections.ts`: fictional election results.
+- `rail.ts`: schematic municipality links retained only for the demo rail-access insight.
+- `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
+- `elections.ts`: fictional election results.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
 - `generated/statbel-population-1992-2026.json`: population by municipality, sex and year, harmonised to current 2025 NIS codes.
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
-- `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.\n- `generated/infrabel-station-counts.json`: Infrabel station/stop counts assigned to municipalities.\n- `public/data/infrabel-network.json`: simplified active main tracks and operational station/stop coordinates.
+- `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
+- `generated/infrabel-station-counts.json`: Infrabel station/stop counts assigned to municipalities.
+- `public/data/infrabel-network.json`: simplified active main tracks and operational station/stop coordinates.
 - `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
 Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
 - `scripts/ingest_statbel_income.py`
-- `scripts/ingest_rva_unemployment.py`\n- `scripts/ingest_infrabel.py`
+- `scripts/ingest_rva_unemployment.py`
+- `scripts/ingest_infrabel.py`
 
 GitHub Actions downloads the official Statbel, RVA and Infrabel data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Raw workbooks are not committed. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
