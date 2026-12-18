@@ -9,7 +9,7 @@ describe("Belgium Insight data modules", () => {
     expect(pearson([1, 2, 3], [5, 5, 5]).r).toBe(0);
   });
 
-  it("uses only the official 2024 year for real income and keeps demo series labelled by year", () => {
+  it("uses official reference periods for real Statbel indicators and demo years for illustrative series", () => {
     for (const m of getMunicipalities()) {
       for (const ind of getIndicators()) {
         const expectedYears = getIndicatorYears(ind.id);
@@ -30,6 +30,7 @@ describe("Belgium Insight data modules", () => {
     for (const municipality of getMunicipalities()) {
       expect(getFiscalIncome(municipality.id)?.wealthIndex).toBeGreaterThan(0);
       expect(getPopulation(municipality.id)?.populationByYear).toHaveLength(35);
+      expect(getValue(municipality.id, "population")).toBe(getPopulation(municipality.id)?.populationByYear[34]);
     }
   });
 
