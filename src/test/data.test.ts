@@ -20,7 +20,11 @@ describe("Belgium Insight data modules", () => {
           expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
           expect(expectedYears).toEqual(RVA_YEARS);
-          expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
+          const rva = getRvaUnemployment(m.id);
+          expect(rva?.jobSeekingFullUnemployedByYear).toHaveLength(10);
+          expect(getSeries(m.id, "unemployment").map((point) => point.year)).toEqual(
+            RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] !== null),
+          );
         } else expect(expectedYears).toEqual([...YEARS]);
       }
     }
