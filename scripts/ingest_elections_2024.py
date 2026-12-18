@@ -240,10 +240,11 @@ def main() -> None:
     )
     german, german_meta, german_preview = aggregate_file(
         "germanCommunity", FILES["germanCommunity"], aliases, current_by_id,
-        expected_region="Wallonië",
     )
     if len(german) != 9:
         raise SystemExit(f"Expected 9 German Community Parliament municipalities, found {len(german)}")
+    if any(current_by_id[code]["region"] != "Wallonië" for code in german):
+        raise SystemExit("German Community Parliament results include municipalities outside Wallonia.")
     if set(flanders) | set(wallonia) | set(brussels) != all_current:
         raise SystemExit("Regional parliament results do not cover all 565 current municipalities.")
     if (set(flanders) & set(wallonia)) or (set(flanders) & set(brussels)) or (set(wallonia) & set(brussels)):
