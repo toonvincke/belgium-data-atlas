@@ -26,7 +26,7 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "unemployment" | "income" | "medianAge";
+export type IndicatorId = "population" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "income" | "medianAge";
 export type MetricId = IndicatorId | "density" | "railAccess" | "leadingListShare";
 
 export interface Metric {
@@ -49,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "income" | "unemployment" | "rail" | "elections";
+export type LayerId = "municipalities" | "population" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections";
 
 export interface MapLayer {
   id: LayerId;
