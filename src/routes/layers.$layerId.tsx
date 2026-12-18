@@ -30,8 +30,12 @@ export const Route = createFileRoute("/layers/$layerId")({
       ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."
       : params.layerId === "income"
         ? "Officiële Statbel-welvaartsindex per gemeente op basis van het gemiddeld fiscaal inkomen per inwoner, inkomstenjaar 2024 (België = 100)."
-        : params.layerId === "unemployment"
-          ? "Officiële RVA-jaargemiddelden van werkzoekende uitkeringsgerechtigde volledig werklozen (UVW-WZ) voor alle 565 gemeenten; 2026 t/m oktober."
+        : params.layerId === "employmentRate"
+          ? "Statbel Census 2021: werkgelegenheidsgraad van 20-64-jarigen, geaggregeerd naar de huidige 565 gemeenten."
+          : params.layerId === "censusUnemploymentRate"
+            ? "Statbel Census 2021: werkloosheidsgraad van 15-64-jarigen, geaggregeerd naar de huidige 565 gemeenten."
+            : params.layerId === "unemployment"
+              ? "Officiële RVA-jaargemiddelden van werkzoekende uitkeringsgerechtigde volledig werklozen (UVW-WZ) voor alle 565 gemeenten; 2026 t/m oktober. Dit is geen werkloosheidsgraad."
         : params.layerId === "rail"
           ? "Infrabel-hoofdsporen in exploitatie en 750 operationele stations/stopplaatsen, met een telling per gemeente."
           : params.layerId === "elections"
@@ -72,7 +76,7 @@ function LayerListPage() {
   if (!layer) return null;
 
   const source = getSource(layer.proposedSource);
-  const isRealLayer = layerId === "population" || layerId === "income" || layerId === "unemployment" || layerId === "rail" || layerId === "elections";
+  const isRealLayer = layerId === "population" || layerId === "income" || layerId === "employmentRate" || layerId === "censusUnemploymentRate" || layerId === "unemployment" || layerId === "rail" || layerId === "elections";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);
