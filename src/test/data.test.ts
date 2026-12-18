@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, POPULATION_YEARS, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, POPULATION_YEARS, pearson, YEARS } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
