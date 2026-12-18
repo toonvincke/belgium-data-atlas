@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
-import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { SourceTag } from "@/components/common/SourceTag";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -85,9 +85,7 @@ function StatisticsPage() {
 
   const colorOf = (id: string) => SERIES_COLORS[comparedIds.indexOf(id)] ?? "var(--subtle)";
   const fmt = (v: number | undefined) => formatValue(indicator, v);
-  const dataBadge = isRealIndicator(indicator.id)
-    ? <SourceTag source={indicator.proposedSource} status="actual" />
-    : <DemoBadge />;
+  const dataBadge = <SourceTag source={indicator.proposedSource} status="actual" />;
 
   const trend = years.map((year) => {
     const row: Record<string, number> = { year };
