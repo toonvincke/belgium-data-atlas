@@ -20,6 +20,7 @@ import {
   getMunicipalities,
   getMunicipality,
   getRailStationCount,
+  getTransitStopCount,
   loadInfrabelNetwork,
   loadTransitStops,
   getValue,
@@ -688,6 +689,12 @@ export function BelgiumMap({
                 <>
                   <dt className="text-muted-foreground">Stations en stopplaatsen</dt>
                   <dd className="text-right font-semibold tabular-nums">{getRailStationCount(hovered.id)}</dd>
+                </>
+              )}
+              {show("transitStops") && (
+                <>
+                  <dt className="text-muted-foreground">OV-haltes</dt>
+                  <dd className="text-right font-semibold tabular-nums">{getTransitStopCount(hovered.id)}</dd>
                 </>
               )}
               {show("income") && (
