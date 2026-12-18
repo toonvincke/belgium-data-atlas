@@ -1,7 +1,7 @@
 import { getElectionLists, getElectionResult } from "./elections";
 import { formatValue, getIndicator, getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
-import { hasStation } from "./rail";
+import { getRailStationCount } from "./infrabel";
 import type { LayerId, LayerRow, MapLayer } from "./types";
 
 const LAYERS: MapLayer[] = [
@@ -23,14 +23,14 @@ const LAYERS: MapLayer[] = [
     id: "unemployment",
     label: "RVA-werkzoekenden",
     kind: "fill",
-    description: "Gemeenten ingekleurd volgens de werkloosheidsgraad: hoe feller, hoe hoger.",
+    description: "Gemeenten ingekleurd volgens het jaargemiddelde van RVA-werkzoekende uitkeringsgerechtigde volledig werklozen (UVW-WZ). Dit is een aantal, geen werkloosheidsgraad; 2026 t/m oktober.",
     proposedSource: "rva",
   },
   {
     id: "rail",
-    label: "Treinstations",
+    label: "Spoorwegnet & stations",
     kind: "overlay",
-    description: "Markeringen en schematische verbindingen voor een kleine selectie stations.",
+    description: "Infrabel-hoofdsporen in exploitatie en operationele stations/stopplaatsen. De puntlocaties zijn indicatief.",
     proposedSource: "infrabel",
   },
   {
@@ -78,7 +78,7 @@ export function getLayerColumn(id: LayerId): string | undefined {
     case "unemployment":
       return "RVA-werkzoekenden (jaargem.)";
     case "rail":
-      return "Station";
+      return "Operationele punten";
     case "elections":
       return "Grootste lijst";
   }
@@ -100,8 +100,8 @@ export function getLayerRows(id: LayerId): LayerRow[] {
         return { municipality, value: text, sortValue: v ?? 0 };
       }
       case "rail": {
-        const station = hasStation(mId);
-        return { municipality, value: station ? "Voorbeeldstation" : "–", sortValue: station ? 1 : 0 };
+        const count = getRailStationCount(mId);
+        return { municipality, value: String(count), sortValue: count };
       }
       case "elections": {
         const result = getElectionResult(mId);
