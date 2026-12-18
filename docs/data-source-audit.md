@@ -106,7 +106,7 @@ API documentation: https://docs.mobilitydata.be/
 Feeds: De Lijn (`delijn`), MIVB/STIB (`stibmivb`) and TEC (`tec`) through the GTFS Static API:
 `https://opendata-discovery-gtfs-static.api.production.belgianmobility.io/api/gtfs/feed/{operator}/static`.
 
-Licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Attribution includes the operator, Belgian Mobility Open Data Portal and retrieval date.
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0); each public transport operator remains the licensor and the portal is the technical distributor. Attribution follows the required format `Source: [PTO Name] – Open Data – [Date of dataset update]`. The importer uses the feed version or HTTP Last-Modified date where available, and otherwise records the retrieval date.
 
 - Importer: `scripts/ingest_transit_stops.py`.
 - Refresh: manual `workflow_dispatch` in the GitHub Actions workflow; no timetable or real-time refresh is configured.
