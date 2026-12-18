@@ -10,7 +10,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "3 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "5 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -97,25 +97,33 @@ const DATASETS: Dataset[] = [
   },
   {
     id: "infrabel-stations",
-    title: "Stations en stopplaatsen",
+    title: "Operationele stations en stopplaatsen",
     source: "infrabel",
     theme: "Mobiliteit",
-    description: "Ligging van reizigersstations en stopplaatsen, bedoeld voor de laag Treinstations.",
-    granularity: "Punt",
-    expectedFormat: "Geodata (GeoJSON / CSV)",
-    expectedCadence: "Te bevestigen",
-    feeds: ["Verkennen · Treinstations", "Inzichten · Spoorbereikbaarheid"],
+    description: "Infrabel-operationele punten met classificatie Station of Stop in open track. De coördinaten zijn indicatief; bij grote stations kan de positie tot 3 km afwijken.",
+    granularity: "750 punten",
+    expectedFormat: "GeoJSON → JSON",
+    expectedCadence: "Kwartaalupdate volgens de bron",
+    feeds: ["Verkennen · Spoorwegnet", "Gemeenteprofiel · Spoorwegpunten"],
+    status: "validated",
+    referencePeriod: "Bron bijgewerkt 18 oktober 2026",
+    license: "CC0 1.0 — vrij herbruikbaar.",
+    sourceUrl: "https://opendata.infrabel.be/explore/dataset/operationele-punten-van-het-netwerk/information/",
   },
   {
     id: "infrabel-lines",
-    title: "Spoorlijnsecties",
+    title: "Hoofdsporen in exploitatie",
     source: "infrabel",
     theme: "Mobiliteit",
-    description: "Verloop van de spoorlijnen, bedoeld om de schematische verbindingen te vervangen.",
-    granularity: "Lijn",
-    expectedFormat: "Geodata (GeoJSON)",
-    expectedCadence: "Te bevestigen",
-    feeds: ["Verkennen · Treinstations"],
+    description: "Infrabel-hoofdsporen die in exploitatie zijn. De geometrie is vereenvoudigd voor een vlotte kaartweergave en begrensd tot België.",
+    granularity: "951 spoorsegmenten",
+    expectedFormat: "GeoJSON → JSON",
+    expectedCadence: "Halfjaarlijkse update volgens de bron",
+    feeds: ["Verkennen · Spoorwegnet"],
+    status: "validated",
+    referencePeriod: "Bron bijgewerkt 15 juni 2026",
+    license: "CC0 1.0 — vrij herbruikbaar.",
+    sourceUrl: "https://opendata.infrabel.be/explore/dataset/geosporen/information/",
   },
   {
     id: "elections-federal",
