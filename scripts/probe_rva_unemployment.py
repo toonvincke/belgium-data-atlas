@@ -28,33 +28,23 @@ target.write_bytes(payload)
 
 book = xlrd.open_workbook(target, on_demand=True)
 municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
-current_names = {str(m["name"]).strip() for m in municipalities}
 preview = {"sourceUrl": URL, "bytes": len(payload), "sheets": []}
 for sheet in book.sheets():
     rows = []
     for row_index in range(min(sheet.nrows, 28)):
         values = [sheet.cell_value(row_index, col) for col in range(min(sheet.ncols, 16))]
         rows.append(values)
-    names = {str(sheet.cell_value(row_index, 0)).strip() for row_index in range(6, sheet.nrows) if sheet.cell_value(row_index, 0)}
-    matched = names & current_names
-    missing = sorted(current_names - names)
-    extra = sorted(names - current_names)
-    print(f"Municipality-name match: {len(matched)}/565; missing current names: {missing[:20]}; extra names: {extra[:20]}")
-    for key in ["Pajottegem", "Galmaarden", "Gooik", "Herne", "Beveren-Kruibeke-Zwijndrecht", "Beveren", "Kruibeke", "Zwijndrecht", "Tessenderlo-Ham", "Tessenderlo", "Ham"]:
-        if key in names:
-            print(f"MERGER NAME PRESENT: {key}")
     preview["sheets"].append({
         "name": sheet.name,
         "rows": sheet.nrows,
         "columns": sheet.ncols,
-        "preview": rows, "municipalityNameMatches": len(matched), "missingNames": missing, "extraNames": extra,
+        "preview": rows,
     })
     print(f"\nSHEET {sheet.name}: {sheet.nrows} rows x {sheet.ncols} columns")
     for row in rows[:20]:
         print(row)
 
 (OUT / "preview.json").write_text(json.dumps(preview, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-book.release_resources()
 
 ref_request = urllib.request.Request(REFNIS_URL, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
 with urllib.request.urlopen(ref_request, timeout=60) as response:
@@ -86,9 +76,10 @@ ref_wb = load_workbook(ref_path, read_only=True, data_only=True)
 ref_sheet = ref_wb["TU_COM_REFNIS"]
 aliases = {}
 collisions = []
+current_codes = {str(m["id"]).zfill(5) for m in municipalities}
 for row in ref_sheet.iter_rows(min_row=2, values_only=True):
     level, code, _parent, german, french, dutch, _start, end = row[:8]
-    if str(level) != "4" or str(code).zfill(5) not in {str(m["id"]).zfill(5) for m in municipalities}:
+    if str(level) != "4" or str(code).zfill(5) not in current_codes:
         continue
     end_text = str(end)
     if "9999" not in end_text:
@@ -121,4 +112,5 @@ for sheet in book.sheets():
     print(f"{sheet.name}: {len(mapped)}/565 municipality names mapped; missing codes: {missing[:15]}; unmatched labels: {unknown[:15]}")
 
 ref_wb.close()
+book.release_resources()
 print("Inspection complete.")
