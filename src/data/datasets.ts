@@ -11,7 +11,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "8 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "9 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -38,11 +38,12 @@ const DATASETS: Dataset[] = [
     title: "Bevolkingsstructuur naar leeftijd en geslacht",
     source: "statbel",
     theme: "Demografie",
-    description: "Officiële bevolkingsstructuur naar leeftijd, geslacht, nationaliteit en burgerlijke staat. Kandidaatbron voor de mediane leeftijd; gemeentelijke dekking en leeftijdscategorieën worden nog gevalideerd.",
-    granularity: "Nog te valideren",
+    description: "Statbel-bevolkingsaantallen per leeftijdsjaar en geslacht. Nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd; de mediane leeftijd is berekend en de gemeentelijke totalen sluiten aan op de officiële bevolking van 2026.",
+    granularity: "565 gemeenten",
     expectedFormat: "TXT (ZIP) → JSON",
     expectedCadence: "Jaarlijks",
     feeds: ["Statistieken · Mediane leeftijd", "Inzichten · Leeftijdsopbouw"],
+    status: "validated",
     referencePeriod: "1 januari 2026",
     license: "Statbel Open Data; hergebruik volgens de datasetvoorwaarden, met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/en/open-data?category=89",
