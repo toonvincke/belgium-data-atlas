@@ -21,6 +21,7 @@ import {
   getMunicipality,
   getSeries,
   getRailStationCount,
+  getTransitStopCounts,
   getValue,
   type LayerId,
   type LayerRow,
