@@ -75,6 +75,13 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
       fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
     }
+  } else if (layer === "medianAge") {
+    const values = all.map((m) => getValue(m.id, "medianAge") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
   } else if (layer === "income") {
     const values = all.map((m) => getValue(m.id, "income") ?? 0);
     const sorted = [...values].sort((a, b) => a - b);
@@ -633,7 +640,7 @@ export function BelgiumMap({
                 {`laag · ${scale.min}`}
                 <span
                   className="h-2 w-20 rounded-full"
-                  style={{ background: `linear-gradient(to right, ${LAND}, var(${fillLayer === "population" ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${(fillLayer === "population" || fillLayer === "medianAge") ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
                   aria-hidden
                 />
                 {`${scale.max} · hoog`}

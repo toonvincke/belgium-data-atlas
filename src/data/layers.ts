@@ -20,6 +20,13 @@ const LAYERS: MapLayer[] = [
     proposedSource: "statbel",
   },
   {
+    id: "medianAge",
+    label: "Mediane leeftijd",
+    kind: "fill",
+    description: "Statbel-mediane leeftijd per gemeente, berekend uit de leeftijdsverdeling op 1 januari 2026.",
+    proposedSource: "statbel",
+  },
+  {
     id: "income",
     label: "Welvaartsindex",
     kind: "fill",
@@ -74,6 +81,7 @@ const STANDALONE: LayerId[] = ["municipalities", "population"];
 
 /** Main themes, each with the layers that belong to it. */
 const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
+  { id: "demography", label: "Demografie", layers: ["medianAge"] },
   { id: "welfare", label: "Welvaart", layers: ["income"] },
   { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
   { id: "mobility", label: "Mobiliteit", layers: ["rail"] },
@@ -117,6 +125,8 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return undefined;
     case "population":
       return "Bevolking";
+    case "medianAge":
+      return "Mediane leeftijd";
     case "income":
       return "Welvaartsindex";
     case "unemployment":
@@ -141,6 +151,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       case "municipalities":
         return { municipality, value: undefined, sortValue: 0 };
       case "population":
+      case "medianAge":
       case "income":
       case "employmentRate":
       case "censusUnemploymentRate":
@@ -166,7 +177,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
 
 /** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
 export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
-  if (id !== "population" && id !== "income" && id !== "employmentRate" && id !== "censusUnemploymentRate" && id !== "unemployment") return undefined;
+  if (id !== "population" && id !== "medianAge" && id !== "income" && id !== "employmentRate" && id !== "censusUnemploymentRate" && id !== "unemployment") return undefined;
   const rows = getLayerRows(id);
   const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
   return {

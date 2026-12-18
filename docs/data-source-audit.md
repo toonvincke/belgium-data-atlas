@@ -21,10 +21,13 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 - Geography: 1992–2018 source sheets use 589 municipalities; 2019–2024 use 581; 2025–2026 use 565. Historical counts are summed to the current 565 municipalities using Statbel's official 2019 and 2025 REFNIS changes. The importer validates all 565 codes and reconciles each year's municipal total exactly to Statbel's Belgium total.
 
 **Population structure**
-- Dataset: Population by place of residence, nationality, marital status, age and sex.
-- Open-data catalogue includes recent annual files (including 2025/2026).
-- Intended use: age structure, median age and demographic composition.
-- Granularity and variable definitions must be read from the chosen annual file's metadata before processing.
+- Dataset: *Population by place of residence, nationality, marital status, age and sex* (Statbel dataset family `TF_SOC_POP_STRUCT`).
+- Official annual source: https://statbel.fgov.be/en/open-data?category=89
+- Imported edition: 2026, reference date 1 January 2026. Direct archive: https://statbel.fgov.be/sites/default/files/files/opendata/bevolking%20naar%20woonplaats%2C%20nationaliteit%20burgelijke%20staat%20%2C%20leeftijd%20en%20geslacht/TF_SOC_POP_STRUCT_2026.zip
+- Source schema: pipe-delimited UTF-8 TXT, 467,615 records, with municipality NIS code, sex, nationality, civil status, age code and population count. Age codes run from 0 to 100; sex codes are M and F.
+- Coverage and reconciliation: all 565 current municipalities are present. After summing all nationality and civil-status categories by age and sex, every municipality total matches the existing Statbel 2026 population series exactly. National total: 11,867,634 residents.
+- Median-age method: calculate from the single-year age-frequency distribution. For an even population, take the mean of the two central completed ages; for an odd population, take the central completed age. This is a calculated indicator based on Statbel counts, not a separately published Statbel median-age field.
+- Intended use: median age, age structure and demographic composition. The importer fails if municipality coverage or population reconciliation changes; it does not infer municipal values from regional totals.
 
 **Fiscal income**
 - Dataset: Fiscal statistics by municipality.

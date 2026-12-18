@@ -41,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten. Bevolking (1992–2026), de welvaartsindex (2024) en RVA-werkzoekenden (2017–2026) zijn officiële data; mediane leeftijd is illustratief.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en leeftijdsgegevens, de welvaartsindex en RVA-werkzoekenden.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en inkomensgegevens, RVA-werkloosheidsstatistieken en duidelijk gemarkeerde voorbeeldindicatoren.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, leeftijds- en inkomensgegevens en RVA-werkloosheidsstatistieken.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -111,7 +111,7 @@ function StatisticsPage() {
         eyebrow="02 — Statistieken"
         title="Vergelijken, helder en precies."
         description="Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode. Lees de trend, het verschil en de onderliggende waarden in één werkomgeving."
-        aside={<div className="flex flex-wrap items-center gap-2"><DemoBadge label="Mediane leeftijd: demo" /><SourceTag source="statbel" status="actual" /><SourceTag source="rva" status="actual" /></div>}
+        aside={<div className="flex flex-wrap items-center gap-2"><SourceTag source="statbel" status="actual" /><SourceTag source="rva" status="actual" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
@@ -250,7 +250,7 @@ function StatisticsPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <Panel title={indicator.id === "income" ? `${indicator.label} · 2024` : `${indicator.label} doorheen de tijd`} aside={dataBadge}>
+            <Panel title={indicator.id === "income" ? `${indicator.label} · 2024` : indicator.id === "medianAge" ? `${indicator.label} · 2026` : `${indicator.label} doorheen de tijd`} aside={dataBadge}>
               <ChartFrame className="h-72">
                 <LineChart data={trend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke={GRID_STROKE} vertical={false} />

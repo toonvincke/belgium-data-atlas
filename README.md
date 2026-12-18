@@ -2,8 +2,9 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Eight official datasets are imported and validated:
+> **Data status:** Nine official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
+> - Statbel population age structure for 2026, with a calculated median age for all 565 municipalities and totals reconciled to the official population series.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
 > - Statbel Census 2021 labour-market position, with employment and unemployment rates by current municipality.
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
@@ -12,7 +13,7 @@ A **frontend-only Belgian public-data exploration app**.
 > - NGI-IGN 2025 municipal boundaries for all 565 municipalities (CC BY 4.0).
 > - Official Chamber of Representatives results for 2019 and 2024, harmonised to current municipalities.
 >
-> Median age and the rail-access correlation indicator remain illustrative demo values. The map's railway geometry, station/stop points and 2019/2024 Chamber election results are real.
+> The rail-access correlation indicator remains illustrative demo data. Median age is calculated from Statbel's 2026 age distribution; the municipality totals reconcile exactly to the official population series. The map's railway geometry, station/stop points and 2019/2024 Chamber election results are real.
 
 The interface is in Dutch.
 
@@ -21,9 +22,9 @@ The interface is in Dutch.
 | Section | What it does |
 | --- | --- |
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, wealth-index, Census employment/unemployment rates, RVA counts, Infrabel rail and official election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
-| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), Census 2021 employment and unemployment rates, RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age remains a demo value. |
+| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), Census 2021 employment and unemployment rates, RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age (2026) is calculated from Statbel's official age distribution. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. One rail-density example still uses demo data. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; eight datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; nine datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
 
 ## What is deliberately not in it
 
@@ -38,7 +39,7 @@ All data access goes through `src/data` (imported as `@/data`):
 
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: real municipality list plus a demo size class used by sample indicators.
-- `indicators.ts`: real Statbel population and wealth-index values and real RVA-UVW-WZ counts, plus generated demo values for median age.
+- `indicators.ts`: real Statbel population, age-structure and wealth-index values and real RVA-UVW-WZ counts. Median age is calculated from the 2026 age counts.
 - `rail.ts`: schematic municipality links retained only for the demo rail-access insight.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
 - `elections.ts`: official 2019/2024 Chamber results and deterministic party colours.

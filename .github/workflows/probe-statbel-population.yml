@@ -5,10 +5,11 @@ on:
     paths:
       - ".github/workflows/probe-statbel-population.yml"
       - "scripts/probe_statbel_population.py"
+      - "scripts/ingest_statbel_age_structure.py"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inspect-population:
@@ -27,4 +28,33 @@ jobs:
         with:
           name: statbel-population-1992-2026-inspection
           path: statbel-population-source/
+          retention-days: 7
+
+  inspect-age-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import and validate Statbel 2026 age-structure data
+        run: python scripts/ingest_statbel_age_structure.py
+      - name: Commit validated age-structure dataset to the current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-age-structure-2026.json
+          if git diff --cached --quiet; then
+            echo "Validated age-structure dataset is unchanged."
+          else
+            git commit -m "data: import Statbel age structure 2026"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Store processed age-structure data and schema preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-age-structure-schema
+          path: |
+            age-structure-probe/preview.json
+            src/data/generated/statbel-age-structure-2026.json
           retention-days: 7
