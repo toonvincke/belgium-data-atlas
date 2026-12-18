@@ -144,6 +144,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const regional2024 = getElectionResultByType(m.id, "regional");
   const germanCommunity2024 = getElectionResultByType(m.id, "germanCommunity");
   const railPointCount = getRailStationCount(m.id);
+  const transitStopCounts = getTransitStopCounts(m.id);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -213,6 +214,29 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           </p>
         </div>
         <SourceTag source="infrabel" status="actual" className="mt-2 block" />
+      </section>
+
+      <section>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <SectionLabel>Openbaar vervoer</SectionLabel>
+          <span className="text-xs tabular-nums text-muted-foreground">{formatValue({ decimals: 0 }, transitStopCounts.total)} haltes</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { label: "De Lijn", count: transitStopCounts.delijn },
+            { label: "MIVB/STIB", count: transitStopCounts.stibmivb },
+            { label: "TEC", count: transitStopCounts.tec },
+          ].map((item) => (
+            <div key={item.label} className="rounded-md border border-border bg-card p-2">
+              <p className="text-[0.6875rem] text-muted-foreground">{item.label}</p>
+              <p className="mt-1 text-lg font-bold tabular-nums">{formatValue({ decimals: 0 }, item.count)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Aantal GTFS-stoplocaties binnen de gemeentegrens. Dit zijn halte- en stationslocaties, geen dienstregelingen of reistijden.
+        </p>
+        <SourceTag source="mobility" status="actual" className="mt-2 block" />
       </section>
 
       {election2019 && election2024 && (
