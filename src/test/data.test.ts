@@ -13,18 +13,20 @@ describe("Belgium Insight data modules", () => {
     for (const m of getMunicipalities()) {
       for (const ind of getIndicators()) {
         const expectedYears = getIndicatorYears(ind.id);
-        expect(getSeries(m.id, ind.id).map((p) => p.year)).toEqual(expectedYears);
+        const actualYears = getSeries(m.id, ind.id).map((p) => p.year);
+        if (ind.id === "unemployment") {
+          const rva = getRvaUnemployment(m.id);
+          expect(expectedYears).toEqual(RVA_YEARS);
+          expect(actualYears).toEqual(RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] != null));
+        } else {
+          expect(actualYears).toEqual(expectedYears);
+        }
         if (ind.id === "income") expect(getFiscalIncome(m.id)).toBeDefined();
         else if (ind.id === "population") {
           expect(expectedYears).toEqual(POPULATION_YEARS);
           expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
-          expect(expectedYears).toEqual(RVA_YEARS);
-          const rva = getRvaUnemployment(m.id);
-          expect(rva?.jobSeekingFullUnemployedByYear).toHaveLength(10);
-          expect(getSeries(m.id, "unemployment").map((point) => point.year)).toEqual(
-            RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] !== null),
-          );
+          expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
         } else expect(expectedYears).toEqual([...YEARS]);
       }
     }
