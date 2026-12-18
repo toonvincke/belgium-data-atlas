@@ -11,7 +11,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "7 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "8 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -69,6 +69,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Jaargemiddelden 2017–2026 (2026 t/m oktober)",
     license: "RVA-statistieken zijn gratis herbruikbaar; vermeld de bron en de update-datum.",
     sourceUrl: "https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie",
+  },
+  {
+    id: "statbel-census-labour-2021",
+    title: "Statbel Census 2021 · Arbeidsmarkt",
+    source: "statbel",
+    theme: "Arbeidsmarkt",
+    description: "Bevolking per leeftijdsgroep en arbeidsmarktpositie. Werkgelegenheids-, werkloosheids- en activiteitsgraden zijn uit de officiële aantallen berekend.",
+    granularity: "565 huidige gemeenten (581 bron-gemeenten)",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Eenmalige Census-snapshot",
+    feeds: ["Verkennen · Werkgelegenheidsgraad", "Verkennen · Werkloosheidsgraad", "Statistieken · Arbeidsmarkt"],
+    status: "validated",
+    referencePeriod: "Referentiedatum 1 januari 2021; arbeidsmarktpositie voor de laatste week van 2020",
+    license: "Statbel Open Data: gratis hergebruik voor commerciële en niet-commerciële doeleinden; bronvermelding aanbevolen.",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/census/arbeidsmarkt/situatie-op-de-arbeidsmarkt-werkgelegenheid-en-werkloosheid",
   },
   {
     id: "statbel-fiscal-income",
