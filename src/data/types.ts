@@ -49,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "medianAge" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional";
+export type LayerId = "municipalities" | "population" | "medianAge" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
 
 export interface MapLayer {
   id: LayerId;
@@ -103,7 +103,7 @@ export interface Insight {
   dataStatus: "real" | "demo";
 }
 
-export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections";
+export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections" | "mobility";
 
 export interface DataSource {
   id: SourceId;
