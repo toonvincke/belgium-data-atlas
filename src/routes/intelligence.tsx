@@ -28,12 +28,12 @@ export const Route = createFileRoute("/intelligence")({
       { title: "Inzichten · Belgium Insight" },
       {
         name: "description",
-        content: "Mogelijke verbanden in Belgische openbare data. Een correlatie bewijst geen oorzakelijk verband. Illustratieve voorbeelddata.",
+        content: "Verkennende verbanden in Belgische openbare data. Een correlatie bewijst geen oorzakelijk verband; analyses kunnen officiële of illustratieve gegevens gebruiken.",
       },
       { property: "og:title", content: "Inzichten · Belgium Insight" },
       {
         property: "og:description",
-        content: "Mogelijke verbanden die een nadere blik verdienen. Een correlatie bewijst geen oorzakelijk verband. Illustratieve voorbeelddata.",
+        content: "Verkennende verbanden die een nadere blik verdienen. Een correlatie bewijst geen oorzakelijk verband.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,7 +75,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
   return (
     <Panel
       title={insight.title}
-      aside={<DemoBadge label="Berekend op voorbeelddata" />}
+      aside={insight.dataStatus === "demo" ? <DemoBadge label="Berekend op voorbeelddata" /> : <SourceTag source="elections" status="actual" />}
       bodyClassName="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
       <div className="min-w-0">
@@ -140,7 +140,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-md border border-border bg-background p-3">
-          <SectionLabel>Patroon in de voorbeelddata</SectionLabel>
+          <SectionLabel>{insight.dataStatus === "demo" ? "Patroon in de voorbeelddata" : "Patroon in de officiële data"}</SectionLabel>
           <p className="mt-1.5 text-[0.9375rem] font-medium">{describeStrength(stats.r)}</p>
           <p className="mt-0.5 tabular-nums text-xs tabular-nums text-muted-foreground">
             {`r = ${formatValue({ decimals: 2 }, stats.r)} · n = ${stats.points.length} gemeenten`}
@@ -182,8 +182,8 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
         </div>
 
         <div className="mt-auto flex flex-col gap-0.5 border-t border-border pt-3">
-          <SourceTag source={x.proposedSource} />
-          {y.proposedSource !== x.proposedSource && <SourceTag source={y.proposedSource} />}
+          <SourceTag source={x.proposedSource} status={insight.dataStatus === "real" ? "actual" : "proposed"} />
+          {y.proposedSource !== x.proposedSource && <SourceTag source={y.proposedSource} status={insight.dataStatus === "real" ? "actual" : "proposed"} />}
         </div>
       </div>
     </Panel>
@@ -201,7 +201,7 @@ function IntelligencePage() {
         eyebrow="03 — Inzichten"
         title="Verbanden die vragen oproepen."
         description="Paren van indicatoren die een nadere blik verdienen. Elk patroon is een vraag om te onderzoeken, nooit een conclusie: een correlatie bewijst geen oorzakelijk verband."
-        aside={<DemoBadge label="Patronen berekend op voorbeelddata" />}
+        aside={<div className="flex flex-wrap items-center gap-2"><SourceTag source="elections" status="actual" /><DemoBadge label="1 voorbeeldanalyse" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
@@ -233,7 +233,7 @@ function IntelligencePage() {
                 <MiniScatter stats={stats} />
                 <span className="text-right">
                   <span className="block tabular-nums text-sm tabular-nums">{`r = ${formatValue({ decimals: 2 }, stats.r)}`}</span>
-                  <span className="block text-[0.6875rem] text-subtle">voorbeelddata</span>
+                  <span className="block text-[0.6875rem] text-subtle">{insight.dataStatus === "demo" ? "voorbeelddata" : "officiële data"}</span>
                 </span>
               </span>
             </Route.Link>
