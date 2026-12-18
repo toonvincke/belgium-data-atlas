@@ -16,10 +16,10 @@ for suffix in ("", "/records?limit=1"):
     if "fields" in data:
         print("FIELDS:", [field.get("name") for field in data["fields"]])
     if "results" in data and data["results"]:
-        print("RECORD SAMPLE:", data["results"][0])
+        print("RECORD SAMPLE PROPERTIES:", {k: v for k, v in data["results"][0].items() if k != "geo_shape"})
 
 for year in (2019, 2024, 2025):
-    url = BASE + f"/exports/geojson?where=year%3D{year}"
+    url = BASE + f"/exports/geojson?where=year%3D%27{year}%27"
     request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
     with urllib.request.urlopen(request, timeout=120) as response:
         payload = response.read()
