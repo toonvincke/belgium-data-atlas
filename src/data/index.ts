@@ -8,7 +8,6 @@ export * from "./municipalities";
 export * from "./boundaries";
 export * from "./census";
 export * from "./indicators";
-export * from "./rail";
 export * from "./elections";
 export * from "./layers";
 export * from "./insights";
