@@ -26,11 +26,12 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 
 **Fiscal income**
 - Dataset: Fiscal statistics by municipality.
-- Latest file identified in this review: income year 2023, published in November 2025.
+- Latest file identified in this review: income year 2024, published on 19 November 2026.
 - Dataset page: https://statbel.fgov.be/en/themes/households/taxable-income
-- Direct file identified: https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2023_C_NL.xlsx
+- Direct file identified: Latest official download is linked from the Statbel page above; the exact 2024 workbook URL is being verified by the repository's download probe.
 - Granularity: municipality.
 - Important interpretation: this is income subject to personal income tax. Average net taxable income per declaration is not the same as average income per resident or disposable income. The source warns that averages are influenced by outliers; use the median where appropriate and label the metric precisely.
+- Geography warning: the 2024 historical-series workbook uses REFNIS codes valid through 2024. The app's current municipality boundaries/list are 2025 (565 municipalities), following municipal mergers. Do not join these datasets by code alone or imply a direct one-to-one match; build and validate a documented old-to-new municipality crosswalk, or show the income values on the matching 2024 geography.
 - Release lag: Statbel says results are available about two years after the reference period.
 
 **Employment and unemployment**
