@@ -41,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten. De welvaartsindex is gebaseerd op Statbel-fiscale inkomens voor inkomstenjaar 2024; overige indicatoren zijn illustratief.",
+        content: "Vergelijk Belgische gemeenten. Bevolking (1992–2026) en de welvaartsindex (inkomstenjaar 2024) zijn officiële Statbel-data; werkloosheid en mediane leeftijd zijn illustratief.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met Statbel-fiscale inkomens en duidelijk gemarkeerde voorbeeldindicatoren.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en inkomensgegevens en duidelijk gemarkeerde voorbeeldindicatoren.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
