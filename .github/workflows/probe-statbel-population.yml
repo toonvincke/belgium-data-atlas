@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inspect-population:
@@ -39,6 +39,17 @@ jobs:
           python-version: "3.12"
       - name: Import and validate Statbel 2026 age-structure data
         run: python scripts/ingest_statbel_age_structure.py
+      - name: Commit validated age-structure dataset to the current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-age-structure-2026.json
+          if git diff --cached --quiet; then
+            echo "Validated age-structure dataset is unchanged."
+          else
+            git commit -m "data: import Statbel age structure 2026"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Store processed age-structure data and schema preview
         uses: actions/upload-artifact@v4
         with:
