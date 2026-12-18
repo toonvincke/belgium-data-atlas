@@ -1,0 +1,60 @@
+name: Inspect Statbel fiscal income source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/probe-statbel-income.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and inspect official municipal workbook
+        run: |
+          python -m pip install --quiet openpyxl
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+          from openpyxl import load_workbook
+
+          url = "https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2023_C_NL.xlsx"
+          request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-data-ingestion/1.0"})
+          with urllib.request.urlopen(request, timeout=60) as response:
+              payload = response.read()
+              print(f"HTTP {response.status}; downloaded {len(payload):,} bytes")
+          Path("statbel-fiscal-income-2023.xlsx").write_bytes(payload)
+
+          workbook = load_workbook("statbel-fiscal-income-2023.xlsx", read_only=True, data_only=True)
+          preview = {"source_url": url, "sheets": []}
+          for sheet in workbook.worksheets:
+              rows = []
+              for row in sheet.iter_rows(min_row=1, max_row=min(sheet.max_row or 1, 18), values_only=True):
+                  rows.append([str(value) if value is not None else None for value in row[:16]])
+              preview["sheets"].append({
+                  "name": sheet.title,
+                  "max_row": sheet.max_row,
+                  "max_column": sheet.max_column,
+                  "preview_rows": rows,
+              })
+              print(f"\nSHEET {sheet.title}: {sheet.max_row} rows x {sheet.max_column} columns")
+              for row in rows[:12]:
+                  print(row)
+          Path("statbel-fiscal-income-preview.json").write_text(json.dumps(preview, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+      - name: Store source and schema preview as short-lived artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-fiscal-income-2023-inspection
+          path: |
+            statbel-fiscal-income-2023.xlsx
+            statbel-fiscal-income-preview.json
+          retention-days: 7
