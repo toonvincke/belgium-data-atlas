@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin, MousePointerClick, TrainFront, X } from "lucide-react";
 
-import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { SourceTag } from "@/components/common/SourceTag";
 import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
 import {
@@ -12,7 +12,6 @@ import {
   getElectionResultByType,
   getElectionListColor,
   getIndicators,
-  isRealIndicator,
   getLayer,
   getLayerRows,
   getLeadingListCounts,
@@ -186,9 +185,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
               <div className="flex items-center justify-between gap-1">
                 <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
-                {isRealIndicator(ind.id)
-                  ? <SourceTag source={ind.proposedSource} status="actual" />
-                  : <DemoBadge label="Demo" />}
+                <SourceTag source={ind.proposedSource} status="actual" />
               </div>
               <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
                 {formatValue(ind, getValue(m.id, ind.id))}
