@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -72,4 +74,51 @@ for ref_sheet in ref_wb.worksheets:
         print(row)
 ref_wb.close()
 (OUT / "refnis-preview.json").write_text(json.dumps(ref_preview, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def norm_name(value):
+    text = str(value).strip().lower()
+    text = text.replace("ü", "ue").replace("ö", "oe").replace("ä", "ae").replace("ß", "ss")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+ref_wb = load_workbook(ref_path, read_only=True, data_only=True)
+ref_sheet = ref_wb["TU_COM_REFNIS"]
+aliases = {}
+collisions = []
+for row in ref_sheet.iter_rows(min_row=2, values_only=True):
+    level, code, _parent, german, french, dutch, _start, end = row[:8]
+    if str(level) != "4" or str(code).zfill(5) not in {str(m["id"]).zfill(5) for m in municipalities}:
+        continue
+    end_text = str(end)
+    if "9999" not in end_text:
+        continue
+    code = str(code).zfill(5)
+    for name in (german, french, dutch):
+        if not name:
+            continue
+        key = norm_name(name)
+        if key in aliases and aliases[key] != code:
+            collisions.append((name, aliases[key], code))
+        else:
+            aliases[key] = code
+
+print(f"Current municipality REFNIS aliases: {len(aliases)}; collisions: {collisions[:10]}")
+current_codes = {str(m["id"]).zfill(5) for m in municipalities}
+for sheet in book.sheets():
+    mapped = set()
+    unknown = []
+    for row_index in range(6, sheet.nrows):
+        name = str(sheet.cell_value(row_index, 0)).strip()
+        if not name:
+            continue
+        code = aliases.get(norm_name(name))
+        if code:
+            mapped.add(code)
+        else:
+            unknown.append(name)
+    missing = sorted(current_codes - mapped)
+    print(f"{sheet.name}: {len(mapped)}/565 municipality names mapped; missing codes: {missing[:15]}; unmatched labels: {unknown[:15]}")
+
+ref_wb.close()
 print("Inspection complete.")
