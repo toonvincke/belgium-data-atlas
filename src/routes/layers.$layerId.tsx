@@ -28,7 +28,9 @@ export const Route = createFileRoute("/layers/$layerId")({
     const title = `${label} · volledige lijst · Belgium Insight`;
     const description = params.layerId === "population"
       ? "Officiële Statbel-bevolking op 1 januari 2026 voor alle 565 Belgische gemeenten."
-      : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
+      : params.layerId === "unemployment"
+        ? "Officiële RVA-jaargemiddelden van werkzoekende uitkeringsgerechtigde volledig werklozen (UVW-WZ) voor alle 565 gemeenten; 2026 t/m oktober."
+        : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
     return {
       meta: [
         { title },
@@ -64,7 +66,7 @@ function LayerListPage() {
   if (!layer) return null;
 
   const source = getSource(layer.proposedSource);
-  const isRealPopulation = layerId === "population";
+  const isRealLayer = layerId === "population" || layerId === "unemployment";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);
@@ -91,7 +93,7 @@ function LayerListPage() {
               <ArrowLeft className="size-4" aria-hidden />
               Terug naar de kaart
             </Link>
-            {column && (isRealPopulation ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge label="Illustratieve voorbeelddata" />)}
+            {column && (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge label="Illustratieve voorbeelddata" />)}
           </div>
         }
       />
@@ -100,7 +102,7 @@ function LayerListPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <Panel
           title={`${rows.length} steden en gemeenten`}
-          aside={column ? (isRealPopulation ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge />) : undefined}
+          aside={column ? (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge />) : undefined}
           bodyClassName="p-0"
           className="order-2 min-w-0 lg:order-1"
         >
@@ -182,11 +184,11 @@ function LayerListPage() {
         </Panel>
 
         <Panel title="Referentie" className="order-1 lg:order-2">
-          <SectionLabel>{isRealPopulation ? "Bron" : "Voorgestelde bron"}</SectionLabel>
+          <SectionLabel>{isRealLayer ? "Bron" : "Voorgestelde bron"}</SectionLabel>
           <p className="mt-1 text-sm font-bold">{source.name}</p>
           <p className="text-[0.8125rem] text-muted-foreground">{source.publisher}</p>
           <p className="mt-0.5 text-[0.8125rem] text-subtle">{source.portal}</p>
-          <p className={cn("mt-2 text-xs font-semibold", isRealPopulation ? "text-primary" : "text-demo")}>{isRealPopulation ? "Ingeladen · gevalideerd" : "Nog niet ingeladen"}</p>
+          <p className={cn("mt-2 text-xs font-semibold", isRealLayer ? "text-primary" : "text-demo")}>{isRealLayer ? "Ingeladen · gevalideerd" : "Nog niet ingeladen"}</p>
 
           <SectionLabel className="mt-4">Verwante datasets</SectionLabel>
           <ul className="mt-1.5 flex flex-col gap-1">
