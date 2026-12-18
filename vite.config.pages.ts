@@ -4,7 +4,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // Lovable/Cloudflare SSR build; this target emits only a browser app shell.
 export default defineConfig({
   vite: {
-    base: "/belgium-data-atlas/",
+    base: "/",
   },
   nitro: false,
   tanstackStart: {
