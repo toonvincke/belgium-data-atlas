@@ -43,5 +43,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: statbel-age-structure-schema
-          path: |\n            age-structure-probe/preview.json\n            src/data/generated/statbel-age-structure-2026.json
+          path: |
+            age-structure-probe/preview.json
+            src/data/generated/statbel-age-structure-2026.json
           retention-days: 7
