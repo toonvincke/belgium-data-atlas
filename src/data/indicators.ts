@@ -38,6 +38,24 @@ const INDICATORS: Indicator[] = [
     proposedSource: "rva",
   },
   {
+    id: "employmentRate",
+    label: "Werkgelegenheidsgraad (20-64)",
+    shortLabel: "Werkgelegenheidsgraad",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel van de bevolking van 20 tot en met 64 jaar dat werkt, volgens de Statbel Census 2021.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "censusUnemploymentRate",
+    label: "Werkloosheidsgraad (15-64)",
+    shortLabel: "Werkloosheidsgraad",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel van de beroepsbevolking van 15 tot en met 64 jaar dat werkloos is, volgens de Statbel Census 2021.",
+    proposedSource: "statbel",
+  },
+  {
     id: "income",
     label: "Welvaartsindex",
     shortLabel: "Welvaartsindex",
@@ -94,7 +112,7 @@ export function latent(m: Municipality): { urban: number; wealth: number } {
   return { urban, wealth };
 }
 
-function latestValue(m: Municipality, id: Exclude<IndicatorId, "income" | "population" | "unemployment">): number {
+function latestValue(m: Municipality, id: Exclude<IndicatorId, "income" | "population" | "unemployment" | "employmentRate" | "censusUnemploymentRate">): number {
   const { urban } = latent(m);
   const n = hash01(`${m.id}:${id}`);
   switch (id) {
@@ -126,6 +144,16 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
   }
+  if (id === "employmentRate") {
+    const record = getCensusLabourMarket(m.id);
+    return record ? [{ year: 2021, value: record.age20to64.employmentRate }] : [];
+  }
+  if (id === "censusUnemploymentRate") {
+    const record = getCensusLabourMarket(m.id);
+    return record && record.age15to64.unemploymentRate !== null
+      ? [{ year: 2021, value: record.age15to64.unemploymentRate }]
+      : [];
+  }
   const latest = latestValue(m, id);
   const t = hash01(`${m.id}:${id}:trend`);
   return YEARS.map((year) => {
@@ -146,11 +174,13 @@ for (const m of getMunicipalities()) {
 export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "population") return [...POPULATION_YEARS];
   if (indicator === "unemployment") return [...RVA_YEARS];
-  return indicator === "income" ? [2024] : [...YEARS];
+  if (indicator === "income") return [2024];
+  if (indicator === "employmentRate" || indicator === "censusUnemploymentRate") return [2021];
+  return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "unemployment";
+  return indicator === "income" || indicator === "population" || indicator === "unemployment" || indicator === "employmentRate" || indicator === "censusUnemploymentRate";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
