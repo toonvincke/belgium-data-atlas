@@ -1,14 +1,18 @@
 import { clamp, hash01, round } from "./demo";
 import { getMunicipalities, getMunicipality } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
+import populationData from "./generated/statbel-population-1992-2026.json";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
+export const POPULATION_YEARS = Array.from({ length: 35 }, (_, index) => 1992 + index);
 export const FIRST_YEAR = 2019;
 export const LATEST_YEAR = 2024;
 
 type FiscalIncomeRecord = (typeof fiscalIncome.municipalities)[number];
+type PopulationRecord = (typeof populationData.municipalities)[number];
 const INCOME_BY_MUNICIPALITY = new Map(fiscalIncome.municipalities.map((row) => [row.id, row] as const));
+const POPULATION_BY_MUNICIPALITY = new Map(populationData.municipalities.map((row) => [row.id, row] as const));
 
 const INDICATORS: Indicator[] = [
   {
@@ -94,12 +98,10 @@ export function latent(m: Municipality): { urban: number; wealth: number } {
   return { urban, wealth };
 }
 
-function latestValue(m: Municipality, id: Exclude<IndicatorId, "income">): number {
+function latestValue(m: Municipality, id: Exclude<IndicatorId, "income" | "population">): number {
   const { urban, wealth } = latent(m);
   const n = hash01(`${m.id}:${id}`);
   switch (id) {
-    case "population":
-      return Math.round((POPULATION_BASE[m.sizeClass] * (0.8 + 0.4 * n)) / 100) * 100;
     case "unemployment":
       return round(3 + 5.5 * urban + 4.5 * (1 - wealth) + 1.6 * (n - 0.5), 1);
     case "medianAge":
@@ -108,6 +110,15 @@ function latestValue(m: Municipality, id: Exclude<IndicatorId, "income">): numbe
 }
 
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
+  if (id === "population") {
+    const record = POPULATION_BY_MUNICIPALITY.get(m.id);
+    return record
+      ? POPULATION_YEARS.flatMap((year, index) => {
+          const value = record.populationByYear[index];
+          return value === undefined ? [] : [{ year, value }];
+        })
+      : [];
+  }
   if (id === "income") {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
@@ -118,8 +129,6 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const back = LATEST_YEAR - year;
     const wobble = back === 0 ? 0 : hash01(`${m.id}:${id}:${year}`) - 0.5;
     switch (id) {
-      case "population":
-        return { year, value: Math.round((latest * (1 - (0.002 + 0.007 * t) * back)) / 10) * 10 };
       case "unemployment":
         return { year, value: round(Math.max(1.5, latest + (t - 0.4) * 0.5 * back + 0.5 * wobble), 1) };
       case "medianAge":
@@ -134,15 +143,20 @@ for (const m of getMunicipalities()) {
 }
 
 export function getIndicatorYears(indicator: IndicatorId): number[] {
+  if (indicator === "population") return [...POPULATION_YEARS];
   return indicator === "income" ? [2024] : [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income";
+  return indicator === "income" || indicator === "population";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
   return INCOME_BY_MUNICIPALITY.get(municipalityId);
+}
+
+export function getPopulation(municipalityId: string): PopulationRecord | undefined {
+  return POPULATION_BY_MUNICIPALITY.get(municipalityId);
 }
 
 export function getIndicators(): Indicator[] {
@@ -166,9 +180,11 @@ export function getSeries(municipalityId: string, indicator: IndicatorId): Serie
 export function getValue(
   municipalityId: string,
   indicator: IndicatorId,
-  year: number = LATEST_YEAR,
+  year?: number,
 ): number | undefined {
-  return getSeries(municipalityId, indicator).find((p) => p.year === year)?.value;
+  const availableYears = getIndicatorYears(indicator);
+  const targetYear = year ?? availableYears[availableYears.length - 1] ?? LATEST_YEAR;
+  return getSeries(municipalityId, indicator).find((p) => p.year === targetYear)?.value;
 }
 
 /** Latest demo value for any metric, including the derived ones. */
