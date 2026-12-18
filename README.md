@@ -2,9 +2,10 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Seven official datasets are imported and validated:
+> **Data status:** Eight official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
+> - Statbel Census 2021 labour-market position, with employment and unemployment rates by current municipality.
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 > - Infrabel main tracks in operation.
 > - Infrabel operational stations and stops (750 points).
@@ -19,10 +20,10 @@ The interface is in Dutch.
 
 | Section | What it does |
 | --- | --- |
-| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, Statbel wealth-index, RVA, Infrabel rail and official election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
-| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age remains a demo value. |
+| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, wealth-index, Census employment/unemployment rates, RVA counts, Infrabel rail and official election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
+| **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), Census 2021 employment and unemployment rates, RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age remains a demo value. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. One rail-density example still uses demo data. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; seven datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; eight datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
 
 ## What is deliberately not in it
 
@@ -49,6 +50,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `generated/infrabel-station-counts.json`: Infrabel station/stop counts assigned to municipalities.
 - `public/data/infrabel-network.json`: simplified active main tracks and operational station/stop coordinates.
 - `generated/elections-chamber-2019-2024.json`: official Chamber list votes and shares by current municipality for 2019 and 2024.
+- `generated/census-labour-market-2021.json`: Census employment, unemployment and activity counts/rates by age group.
 - `insights.ts`, `datasets.ts`, `layers.ts`: relationship cards, source catalogue and map layers.
 
 Reproducible import scripts:
@@ -57,8 +59,9 @@ Reproducible import scripts:
 - `scripts/ingest_rva_unemployment.py`
 - `scripts/ingest_infrabel.py`
 - `scripts/ingest_elections.py`
+- `scripts/ingest_census_employment.py`
 
-GitHub Actions downloads official Statbel, RVA, Infrabel and IBZ data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Raw workbooks are not committed. Election results from 581 municipalities are mapped to the current 565 NIS codes using the official Statbel REFNIS nomenclature and municipal-merger crosswalk. No turnout rate is calculated because the municipality XML does not publish a registered-voter denominator. Blank-vote totals are omitted for six facility municipalities where the source does not provide a complete combined total. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
+GitHub Actions downloads official Statbel, RVA, Infrabel and IBZ data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Census 2021 employment rates use employed residents divided by the total population aged 20–64; the unemployment rate uses unemployed residents divided by the active population aged 15–64. Census figures are an administrative-register snapshot, not an annual EAK series. Raw workbooks are not committed. Election results from 581 municipalities are mapped to the current 565 NIS codes using the official Statbel REFNIS nomenclature and municipal-merger crosswalk. No turnout rate is calculated because the municipality XML does not publish a registered-voter denominator. Blank-vote totals are omitted for six facility municipalities where the source does not provide a complete combined total. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
 ## Running locally
 
