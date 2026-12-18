@@ -113,6 +113,9 @@ print(f"Current municipality REFNIS aliases: {len(aliases)}; ambiguous aliases: 
 for sheet in book.sheets():
     mapped = set()
     unknown = []
+    suppressed_jobseekers = 0
+    suppressed_total = 0
+    jobseeker_values = []
     for row_index in range(6, sheet.nrows):
         name = str(sheet.cell_value(row_index, 0)).strip()
         if not name:
@@ -120,10 +123,19 @@ for sheet in book.sheets():
         code = aliases.get(norm_name(name))
         if code:
             mapped.add(code)
+            job_value = sheet.cell_value(row_index, 7)
+            total_value = sheet.cell_value(row_index, 13)
+            if isinstance(job_value, str) and "<10" in job_value:
+                suppressed_jobseekers += 1
+            elif isinstance(job_value, (int, float)):
+                jobseeker_values.append(float(job_value))
+            if isinstance(total_value, str) and "<10" in total_value:
+                suppressed_total += 1
         else:
             unknown.append(name)
     missing = sorted(current_codes - mapped)
-    print(f"{sheet.name}: {len(mapped)}/565 municipality names mapped; missing codes: {missing[:15]}; unmatched labels: {unknown[:15]}")
+    value_range = (min(jobseeker_values), max(jobseeker_values)) if jobseeker_values else None
+    print(f"{sheet.name}: {len(mapped)}/565 municipalities; missing: {missing[:15]}; suppressed UVW-WZ: {suppressed_jobseekers}; suppressed total: {suppressed_total}; UVW-WZ range: {value_range}; unmatched aggregate labels: {unknown[:10]}")
 
 ref_wb.close()
 book.release_resources()
