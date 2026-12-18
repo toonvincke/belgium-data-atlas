@@ -6,6 +6,7 @@ on:
       - ".github/workflows/probe-statbel-population.yml"
       - "scripts/probe_statbel_population.py"
       - "scripts/ingest_statbel_age_structure.py"
+      - "scripts/probe_elections_2024.py"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,22 @@ jobs:
         with:
           name: statbel-population-1992-2026-inspection
           path: statbel-population-source/
+          retention-days: 7
+
+  inspect-elections:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official 2024 European and regional election XML files
+        run: python scripts/probe_elections_2024.py
+      - name: Store election XML schema preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibz-2024-election-xml-preview
+          path: election-xml-probe/preview.json
           retention-days: 7
 
   inspect-age-structure:
