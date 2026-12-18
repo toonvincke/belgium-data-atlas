@@ -19,7 +19,7 @@ export function DemoBadge({ label = "Voorbeelddata", className }: { label?: stri
   );
 }
 
-/** Provenance line: where real values are expected to come from. */
+/** Provenance line: identifies an integrated or proposed source. */
 export function SourceTag({ source, className, status = "proposed" }: { source: SourceId; className?: string; status?: "proposed" | "actual" }) {
   return (
     <span className={cn("tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle", className)}>
