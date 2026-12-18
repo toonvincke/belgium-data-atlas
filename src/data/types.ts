@@ -65,11 +65,6 @@ export interface LayerGroup {
   layers: MapLayer[];
 }
 
-export interface RailLink {
-  from: string;
-  to: string;
-}
-
 export interface ElectionList {
   id: string;
   label: string;
