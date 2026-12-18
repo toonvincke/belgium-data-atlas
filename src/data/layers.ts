@@ -124,10 +124,3 @@ export function getLayerScale(id: LayerId): { label: string; min: string; max: s
     max: sorted[sorted.length - 1]?.value ?? "–",
   };
 }
-
-  return getElectionLists().map((l) => ({
-    listId: l.id,
-    label: l.label,
-    count: getMunicipalities().filter((m) => getElectionResult(m.id)?.leadingListId === l.id).length,
-  }));
-}
