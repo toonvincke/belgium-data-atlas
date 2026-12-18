@@ -88,15 +88,15 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       )}
       <div className="flex items-center justify-between gap-2">
         <SectionLabel>{`${label} · ${theme === "population" ? 2026 : LATEST_YEAR}`}</SectionLabel>
-        {theme === "population" ? <SourceTag source="statbel" status="actual" /> : <DemoBadge />}
+        <SourceTag source={theme === "population" ? "statbel" : "rva"} status="actual" />
       </div>
       <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
       <RankList title="Laagste" rows={ranked.slice(-5).reverse()} onSelect={onSelect} />
-      <p className={theme === "population" ? "border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground" : "border-l-2 border-demo bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground"}>
+      <p className="border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
         {theme === "population" ? (
           <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De rangschikking gebruikt de bevolking op 1 januari 2026.</>
         ) : (
-          <><span className="font-medium text-demo">Voorbeelddata.</span> De werkloosheidswaarden zijn gegenereerde invulwaarden en geen echte Belgische statistieken.</>
+          <><span className="font-medium text-primary">Officiële RVA-cijfers.</span> De rangschikking toont het jaargemiddelde van werkzoekende uitkeringsgerechtigde volledig werklozen in 2026 (t/m oktober). Dit is geen werkloosheidsgraad.</>
         )}
       </p>
     </div>
