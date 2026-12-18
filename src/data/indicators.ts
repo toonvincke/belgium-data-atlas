@@ -77,12 +77,12 @@ const DERIVED_METRICS: Metric[] = [
     proposedSource: "infrabel",
   },
   {
-    id: "listAShare",
-    label: "Stemaandeel Lijst A",
-    shortLabel: "Aandeel Lijst A",
+    id: "leadingListShare",
+    label: "Aandeel grootste lijst",
+    shortLabel: "Grootste lijst",
     unit: "%",
     decimals: 1,
-    description: "Aandeel geldige stemmen voor de fictieve Lijst A.",
+    description: "Aandeel van de geldige stemmen voor de grootste lijst bij de Kamerverkiezingen van 2024.",
     proposedSource: "elections",
   },
 ];
