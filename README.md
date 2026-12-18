@@ -19,7 +19,7 @@ The interface is in Dutch.
 
 | Section | What it does |
 | --- | --- |
-| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable layers, official Statbel and RVA data, real Infrabel main tracks and operational points, and official 2024 election results; filters by region and province, a full-list screen and a collapsible detail panel. |
+| **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, Statbel wealth-index, RVA, Infrabel rail and official election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
 | **Statistieken** (Statistics) | Compare up to four municipalities. Population trends (1992–2026), RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age remains a demo value. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. One rail-density example still uses demo data. Correlation does not prove causation. |
 | **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; seven datasets from NGI, Statbel, RVA, Infrabel and IBZ are validated and integrated. |
