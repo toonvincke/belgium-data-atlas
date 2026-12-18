@@ -84,20 +84,27 @@ bun run test
 bun run build
 ```
 
-## Static hosting (GitHub Pages)
+## Static hosting (Cloudflare Pages)
 
-The pages use only client-side React, Tailwind CSS and local modules, and page
-state (selection, filters, layers) lives in the URL. A dedicated `vite.config.pages.ts` and `build:pages` command build a static
-client-rendered app shell without Nitro. The default `vite.config.ts` remains
-unchanged for Lovable's SSR preview. The static build sets the
-`/belgium-data-atlas/` base path; local JSON assets and the browser router use
-the same base path. The deployment workflow creates a `404.html` copy of the
-shell so direct links to client-side routes continue to work on GitHub Pages.
+The app is a client-rendered static site: it uses React, Tailwind CSS and local
+processed data, with no runtime backend, database, sign-in or paid API. The
+dedicated `vite.config.pages.ts` and `build:pages` command create the static
+app shell without Nitro. The default `vite.config.ts` remains unchanged for
+the existing Lovable preview. The static build uses the root path (`/`), as
+required for a `*.pages.dev` site.
 
-The manual deployment workflow is `.github/workflows/deploy-pages.yml`. To publish,
-enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository
-and run that workflow. Deployment is manual; normal commits and Lovable previews
-do not publish to GitHub Pages. No server, database or API is required.
+Cloudflare Pages can connect directly to this private GitHub repository and
+deploy from `main`; pull requests receive preview deployments. Suggested
+build configuration:
+
+- Production branch: `main`
+- Build command: `bun run build:pages`
+- Build output directory: `dist/client`
+- Bun version: `1.4.4`
+
+Do not add a top-level `404.html`: Cloudflare Pages uses the root
+`index.html` as the SPA fallback for client-side routes when no top-level
+`404.html` exists. No GitHub Pages workflow is used.
 
 ## Built with
 
