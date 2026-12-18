@@ -37,7 +37,7 @@ const LAYERS: MapLayer[] = [
     id: "elections",
     label: "Verkiezingsuitslagen",
     kind: "fill",
-    description: "Gemeenten ingekleurd volgens de grootste lijst van een fictieve voorbeeldverkiezing.",
+    description: "Officiële Kamerverkiezingen van 2019 en 2024, geaggregeerd naar de huidige 565 gemeenten. Kleur = grootste lijst in 2024.",
     proposedSource: "elections",
   },
 ];
@@ -105,7 +105,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       }
       case "elections": {
         const result = getElectionResult(mId);
-        const share = result?.shares.find((s) => s.listId === result.leadingListId)?.share ?? 0;
+        const share = result?.leadingListShare ?? 0;
         const label = lists.find((l) => l.id === result?.leadingListId)?.label ?? "–";
         return { municipality, value: `${label} · ${formatValue({ decimals: 1 }, share)} %`, sortValue: share };
       }
