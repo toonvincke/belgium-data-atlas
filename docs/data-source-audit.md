@@ -26,12 +26,12 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 
 **Fiscal income**
 - Dataset: Fiscal statistics by municipality.
-- Latest file identified in this review: income year 2024, published on 19 November 2026.
+- Latest file identified in this review: income year 2024, published on 19 November 2026. The 2024 workbook was downloaded successfully in GitHub Actions.
 - Dataset page: https://statbel.fgov.be/en/themes/households/taxable-income
-- Direct file identified: Latest official download is linked from the Statbel page above; the exact 2024 workbook URL is being verified by the repository's download probe.
+- Direct file identified: https://statbel.fgov.be/sites/default/files/files/documents/Huishoudens/10.9%20Fiscale%20inkomens/fisc2024_C_NL.xlsx
 - Granularity: municipality.
 - Important interpretation: this is income subject to personal income tax. Average net taxable income per declaration is not the same as average income per resident or disposable income. The source warns that averages are influenced by outliers; use the median where appropriate and label the metric precisely.
-- Geography warning: the 2024 historical-series workbook uses REFNIS codes valid through 2024. The app's current municipality boundaries/list are 2025 (565 municipalities), following municipal mergers. Do not join these datasets by code alone or imply a direct one-to-one match; build and validate a documented old-to-new municipality crosswalk, or show the income values on the matching 2024 geography.
+- Geography validation: the imported 2024 workbook matched all 565 current municipality NIS codes in the app's 2025 municipality list (565/565). Aggregate rows were excluded. The 2024 file therefore joins directly to the current map by five-character NIS code; the import script fails rather than guessing if this coverage changes.
 - Release lag: Statbel says results are available about two years after the reference period.
 
 **Employment and unemployment**
@@ -114,4 +114,6 @@ Decision: before public release, either confirm the exact licence and attributio
 
 ## Ingestion status
 
-This is a source review, not a claim that the source files have already been downloaded or validated. The first file import must record the exact source file, inspect its columns and definitions, test NIS-code coverage, and reconcile row counts before the app stops labelling the relevant indicator as demo data.
+**Statbel fiscal income 2024 is imported and validated.** GitHub Actions downloaded the official 398,829-byte workbook, inspected its sheets and metadata, matched 565 of 565 current municipality NIS codes, and generated `src/data/generated/statbel-fiscal-income-2024.json` (196,191 bytes). The reproducible importer is `scripts/ingest_statbel_income.py`; the raw workbook is not committed. The UI now uses Statbel's official wealth index (Belgium = 100) and labels the reference year and source. No values were estimated or interpolated.
+
+The other source candidates in this audit have not yet been downloaded, parsed or integrated. Their status remains proposed until the same checks are completed.
