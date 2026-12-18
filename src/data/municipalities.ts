@@ -1,4 +1,3 @@
-import { hash01 } from "./demo";
 import generated from "./generated/municipalities.json";
 import type { Municipality, Region } from "./types";
 
