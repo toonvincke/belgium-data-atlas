@@ -3,7 +3,7 @@ import type { MunicipalityShape } from "./types";
 export const MAP_WIDTH = 1000;
 export const MAP_HEIGHT = 840;
 
-export const BOUNDARY_NOTE = "Gemeentegrenzen 2025 · vereenvoudigd";
+export const BOUNDARY_NOTE = "Gemeentegrenzen ©NGI-IGN, 2025 · CC BY 4.0";
 
 /** Simple equirectangular projection into the map's viewBox. */
 export function project(lon: number, lat: number): { x: number; y: number } {
