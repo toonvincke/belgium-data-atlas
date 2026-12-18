@@ -10,13 +10,13 @@ import { Switch } from "@/components/ui/switch";
 import { filterMunicipalities, getLayerGroups, getMunicipalities, getProvinces, getRegions, getStandaloneLayers, type LayerId, type MapLayer, type Region } from "@/data";
 import { cn } from "@/lib/utils";
 
-function LayerRow({ layer, on, onToggle }: { layer: MapLayer; on: boolean; onToggle: (id: LayerId) => void }) {
+function LayerRow({ layer, on, onToggle, nested = false }: { layer: MapLayer; on: boolean; onToggle: (id: LayerId) => void; nested?: boolean }) {
   return (
-    <div className="flex h-10 items-center gap-2.5 pl-1">
+    <div className={cn("flex h-10 items-center pl-1", nested ? "gap-2" : "gap-2.5")}>
       <Switch id={`layer-${layer.id}`} checked={on} onCheckedChange={() => onToggle(layer.id)} className="shrink-0" />
       <label
         htmlFor={`layer-${layer.id}`}
-        className={cn("min-w-0 flex-1 cursor-pointer truncate text-sm font-semibold", on ? "text-foreground" : "text-muted-foreground")}
+        className={cn("min-w-0 flex-1 cursor-pointer truncate font-semibold", nested ? "text-[0.8125rem] tracking-tight" : "text-sm", on ? "text-foreground" : "text-muted-foreground")}
       >
         {layer.label}
       </label>
@@ -25,7 +25,7 @@ function LayerRow({ layer, on, onToggle }: { layer: MapLayer; on: boolean; onTog
         params={{ layerId: layer.id }}
         aria-label={`Volledige lijst openen voor ${layer.label}`}
         title="Volledige lijst openen"
-        className="flex size-9 shrink-0 items-center justify-center text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className={cn("flex h-9 shrink-0 items-center justify-center text-subtle transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", nested ? "w-7" : "w-9")}
       >
         <ChevronRight className="size-4" aria-hidden />
       </Link>
@@ -97,10 +97,10 @@ export function LayerPanel({
                   )}
                 </button>
                 {open && (
-                  <ul id={`group-${group.id}`} className="border-t border-border bg-background/60 pl-5">
+                  <ul id={`group-${group.id}`} className="border-t border-border bg-background/60 pl-1.5">
                     {group.layers.map((layer) => (
                       <li key={layer.id}>
-                        <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} />
+                        <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} nested />
                       </li>
                     ))}
                   </ul>
