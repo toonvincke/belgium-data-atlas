@@ -29,12 +29,12 @@ jobs:
       - name: Production build
         run: bun run build
       - name: Static GitHub Pages build
-        env:
-          GITHUB_PAGES: "true"
         run: bun run build:pages
       - name: Verify static pages output
         run: |
-          if [ -d ".output/public" ]; then
+          if [ -d "dist/client" ]; then
+            output="dist/client"
+          elif [ -d ".output/public" ]; then
             output=".output/public"
           elif [ -d "dist" ]; then
             output="dist"
