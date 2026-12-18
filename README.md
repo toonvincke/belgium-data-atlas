@@ -44,7 +44,6 @@ All data access goes through `src/data` (imported as `@/data`):
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: official list of the 565 current municipalities.
 - `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income values, Census labour-market rates and RVA-UVW-WZ counts.
-- `rail.ts`: legacy schematic links; not used in the map or any published indicator.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
 - `transit.ts`: lazy-loads De Lijn, MIVB/STIB and TEC GTFS stop locations and exposes per-municipality operator counts.
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
