@@ -28,8 +28,8 @@ The interface is in Dutch.
 
 No backend, database, sign-in, server functions, AI or paid APIs, secrets or
 environment variables. Processed statistical data is bundled as local JSON.
-The only data request is for the app's own static boundary file
-(`public/data/municipalities.geojson`), and fonts are bundled locally.
+The only data requests are for the app's own static boundary and Infrabel network files
+(`public/data/municipalities.geojson` and `public/data/infrabel-network.json`); fonts are bundled locally.
 
 ## Data layer
 
@@ -58,7 +58,7 @@ Reproducible import scripts:
 - `scripts/ingest_infrabel.py`
 - `scripts/ingest_elections.py`
 
-GitHub Actions downloads the official Statbel, RVA and Infrabel data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Raw workbooks are not committed. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
+GitHub Actions downloads official Statbel, RVA, Infrabel and IBZ data, validates municipality coverage and totals where available, then commits processed JSON/GeoJSON. Raw workbooks are not committed. Election results from 581 municipalities are mapped to the current 565 NIS codes using the official Statbel REFNIS nomenclature and municipal-merger crosswalk. No turnout rate is calculated because the municipality XML does not publish a registered-voter denominator. Blank-vote totals are omitted for six facility municipalities where the source does not provide a complete combined total. The RVA figure is an administrative count of benefit recipients registered as jobseekers, not the ILO unemployment rate or all jobseekers. Infrabel operational-point coordinates are indicative and may be off by up to 3 km for large stations. Real and illustrative values must remain visibly distinguished; do not remove demo labels until a dataset is actually imported and validated.
 
 ## Running locally
 
