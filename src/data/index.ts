@@ -6,6 +6,7 @@ export * from "./types";
 export * from "./demo";
 export * from "./municipalities";
 export * from "./boundaries";
+export * from "./census";
 export * from "./indicators";
 export * from "./rail";
 export * from "./elections";
