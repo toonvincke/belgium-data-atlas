@@ -86,7 +86,7 @@ export interface Insight {
   confounders: string[];
 }
 
-export type SourceId = "statbel" | "rva" | "infrabel" | "elections";
+export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections";
 
 export interface DataSource {
   id: SourceId;
