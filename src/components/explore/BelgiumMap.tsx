@@ -324,7 +324,8 @@ export function BelgiumMap({
   const leadingLists = getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
-  const unemployment = getIndicator("unemployment");\n  const income = getIndicator("income");
+  const unemployment = getIndicator("unemployment");
+  const income = getIndicator("income");
   const hoveredElection = getElectionResult(hoveredId ?? "", 2024);
   const hoveredLeading = hoveredElection?.leadingListId;
 
