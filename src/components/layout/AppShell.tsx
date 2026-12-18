@@ -1,28 +1,28 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ChartLine, Compass, Database, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DemoBadge } from "@/components/common/DemoBadge";
 
 const NAV = [
-  { to: "/", label: "Verkennen", icon: Compass, blurb: "Steden en gemeenten verkennen op de kaart" },
-  { to: "/statistics", label: "Statistieken", icon: ChartLine, blurb: "Indicatoren vergelijken tussen gemeenten en jaren" },
-  { to: "/intelligence", label: "Inzichten", icon: Waypoints, blurb: "Mogelijke verbanden die een nadere blik verdienen" },
-  { to: "/database", label: "Databank", icon: Database, blurb: "Catalogus van voorgestelde openbare databronnen" },
+  { to: "/", label: "Verkennen", icon: Compass },
+  { to: "/statistics", label: "Statistieken", icon: ChartLine },
+  { to: "/intelligence", label: "Inzichten", icon: Waypoints },
+  { to: "/database", label: "Databank", icon: Database },
 ] as const;
 
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="var(--secondary)" />
-      <path d="M16 5.5 26.5 16 16 26.5 5.5 16Z" fill="none" stroke="var(--primary)" strokeWidth="1.6" />
-      <path d="M16 5.5v21M5.5 16h21" stroke="var(--primary)" strokeOpacity="0.35" strokeWidth="1" />
-      <circle cx="16" cy="16" r="3" fill="var(--primary)" />
+      <rect width="32" height="32" rx="5" fill="var(--primary)" />
+      <path d="M16 5.5 26.5 16 16 26.5 5.5 16Z" fill="none" stroke="var(--primary-foreground)" strokeWidth="1.8" />
+      <path d="M16 5.5v21M5.5 16h21" stroke="var(--primary-foreground)" strokeOpacity="0.35" strokeWidth="1" />
+      <circle cx="16" cy="16" r="3" fill="var(--primary-foreground)" />
     </svg>
   );
 }
 
-function NavLinks({ variant }: { variant: "rail" | "bar" }) {
+function NavLinks({ variant }: { variant: "top" | "bar" }) {
   return (
     <>
       {NAV.map(({ to, label, icon: Icon }) => (
@@ -31,12 +31,12 @@ function NavLinks({ variant }: { variant: "rail" | "bar" }) {
           to={to}
           activeOptions={{ exact: true, includeSearch: false }}
           className={
-            variant === "rail"
-              ? "group relative flex flex-col items-center gap-1 rounded-md px-1 py-2.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-primary/10 data-[status=active]:text-primary"
-              : "flex flex-1 flex-col items-center gap-0.5 py-2 text-[0.6875rem] text-muted-foreground transition-colors data-[status=active]:text-primary"
+            variant === "top"
+              ? "relative flex h-full items-center border-b-[3px] border-transparent px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[status=active]:border-primary data-[status=active]:text-foreground"
+              : "flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
           }
         >
-          <Icon className="size-[1.125rem]" strokeWidth={1.6} aria-hidden />
+          {variant === "bar" && <Icon className="size-[1.125rem]" strokeWidth={1.8} aria-hidden />}
           {label}
         </Link>
       ))}
@@ -45,48 +45,39 @@ function NavLinks({ variant }: { variant: "rail" | "bar" }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const pathname = useLocation({ select: (l) => l.pathname });
-  const current = NAV.find((n) => n.to === pathname) ?? NAV[0];
-
   return (
-    <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-      <aside className="hidden w-[5.25rem] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <Link to="/" className="flex h-12 items-center justify-center border-b border-sidebar-border" aria-label="Belgium Insight, naar de startpagina">
-          <LogoMark className="size-7" />
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <header className="flex h-[4.5rem] shrink-0 items-center border-b border-sidebar-border bg-sidebar px-4 md:px-6 lg:px-8">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Belgium Insight, naar de startpagina"
+        >
+          <LogoMark className="size-9" />
+          <span className="text-xl font-extrabold tracking-[-0.04em]">
+            Belgium <span className="text-primary">Insight</span>
+          </span>
         </Link>
-        <nav aria-label="Hoofdnavigatie" className="flex flex-1 flex-col gap-1 p-2">
-          <NavLinks variant="rail" />
-        </nav>
-        <div className="border-t border-sidebar-border p-2 text-center">
-          <p className="label-caps">Bronnen</p>
-          <p className="mt-0.5 tabular-nums text-[0.6875rem] text-muted-foreground">0 / 3 actief</p>
-        </div>
-      </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-sidebar px-3 md:px-4">
-          <LogoMark className="size-6 md:hidden" />
-          <div className="flex min-w-0 flex-1 items-baseline gap-3">
-            <p className="min-w-0 truncate text-[0.9375rem] font-extrabold tracking-tight lg:shrink-0">
-              Belgium Insight
-              <span className="mx-2 text-subtle">/</span>
-              <span className="text-primary">{current.label}</span>
-            </p>
-            <p className="hidden truncate text-xs text-subtle lg:block">{current.blurb}</p>
-          </div>
-          <DemoBadge label="Illustratieve voorbeelddata" className="hidden sm:inline-flex" />
+        <nav aria-label="Hoofdnavigatie" className="ml-8 hidden h-full items-stretch md:flex lg:ml-14">
+          <NavLinks variant="top" />
+        </nav>
+
+        <div className="ml-auto flex items-center gap-3 pl-4">
+          <DemoBadge label="Illustratieve voorbeelddata" className="hidden lg:inline-flex" />
           <DemoBadge className="sm:hidden" />
-          <span className="hidden tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle sm:inline">
+          <span className="hidden border-l border-border pl-3 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-subtle sm:inline lg:hidden">
             Prototype
           </span>
-        </header>
+          <span className="hidden text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-subtle lg:inline">Prototype · 2026</span>
+        </div>
+      </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+      <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
 
-        <nav aria-label="Hoofdnavigatie" className="flex shrink-0 border-t border-border bg-sidebar md:hidden">
-          <NavLinks variant="bar" />
-        </nav>
-      </div>
+      <nav aria-label="Hoofdnavigatie" className="flex shrink-0 border-t border-border bg-sidebar md:hidden">
+        <NavLinks variant="bar" />
+      </nav>
     </div>
   );
 }

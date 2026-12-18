@@ -7,6 +7,7 @@ import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from
 import { Chip } from "@/components/common/Chip";
 import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
 import { Panel, SectionLabel } from "@/components/common/Panel";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   FIRST_YEAR,
@@ -97,16 +98,14 @@ function StatisticsPage() {
     .sort((a, b) => b.value - a.value);
 
   return (
-    <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Vergelijken</h1>
-          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
-            Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode.
-          </p>
-        </div>
-        <DemoBadge label="Alle waarden zijn illustratieve voorbeelddata" />
-      </div>
+    <div className="flex w-full flex-col">
+      <PageHeader
+        eyebrow="02 — Statistieken"
+        title="Vergelijken, helder en precies."
+        description="Zet tot vier steden of gemeenten naast elkaar voor één indicator en periode. Lees de trend, het verschil en de onderliggende waarden in één werkomgeving."
+        aside={<DemoBadge label="Alle waarden zijn illustratieve voorbeelddata" />}
+      />
+      <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
       <Panel bodyClassName="grid gap-4 md:grid-cols-[14rem_auto_minmax(0,1fr)]">
         <div>
@@ -215,20 +214,20 @@ function StatisticsPage() {
         </Panel>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
             {compared.map((m) => {
               const end = getValue(m.id, indicator.id, to);
               const start = getValue(m.id, indicator.id, from);
               const delta = end !== undefined && start !== undefined ? end - start : undefined;
               const pct = delta !== undefined && start ? (delta / start) * 100 : undefined;
               return (
-                <div key={m.id} className="rounded-lg border border-border bg-card p-3.5" data-testid={`stat-card-${m.id}`}>
+                <div key={m.id} className="rounded-md border border-border bg-card p-4 shadow-depth" data-testid={`stat-card-${m.id}`}>
                   <div className="flex items-center gap-2">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(m.id) }} aria-hidden />
                     <p className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium">{m.name}</p>
                     <span className="tabular-nums text-[0.625rem] uppercase tracking-wider text-subtle">{to}</span>
                   </div>
-                  <p className="mt-2 tabular-nums text-2xl font-medium tabular-nums tracking-tight">
+                  <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-[-0.04em]">
                     {fmt(end)}
                     <span className="ml-1.5 text-xs font-normal text-subtle">{indicator.unit}</span>
                   </p>
@@ -242,7 +241,7 @@ function StatisticsPage() {
             })}
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Panel title={`${indicator.label} doorheen de tijd`} aside={<DemoBadge />}>
               <ChartFrame className="h-72">
                 <LineChart data={trend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
@@ -354,11 +353,12 @@ function StatisticsPage() {
         </>
       )}
 
-      <div className="flex flex-wrap items-center gap-1.5 pb-2">
-        <span className="label-caps mr-1">Snelle keuzes</span>
-        <Chip onClick={() => setCompared(["21004", "11002", "44021", "62063"])}>Grootste steden</Chip>
-        <Chip onClick={() => setCompared(["63023", "82039", "91034"])}>Kleine gemeenten</Chip>
-        <Chip onClick={() => setCompared(["31005", "35013", "34022"])}>West-Vlaanderen</Chip>
+        <div className="flex flex-wrap items-center gap-1.5 pb-2">
+          <span className="label-caps mr-1">Snelle keuzes</span>
+          <Chip onClick={() => setCompared(["21004", "11002", "44021", "62063"])}>Grootste steden</Chip>
+          <Chip onClick={() => setCompared(["63023", "82039", "91034"])}>Kleine gemeenten</Chip>
+          <Chip onClick={() => setCompared(["31005", "35013", "34022"])}>West-Vlaanderen</Chip>
+        </div>
       </div>
     </div>
   );

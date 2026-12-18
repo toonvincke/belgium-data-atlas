@@ -17,10 +17,10 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-lg border border-border bg-card", className)}>
+    <section className={cn("rounded-md border border-border bg-card shadow-depth", className)}>
       {(title || aside) && (
-        <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3.5 py-2">
-          <h2 className="min-w-0 text-[0.8125rem] font-medium text-foreground">{title}</h2>
+        <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-2.5">
+          <h2 className="min-w-0 text-sm font-bold tracking-tight text-foreground">{title}</h2>
           {aside}
         </header>
       )}

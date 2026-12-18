@@ -284,7 +284,7 @@ export function BelgiumMap({
   const hoveredLeading = getElectionResult(hoveredId ?? "")?.leadingListId;
 
   return (
-    <div ref={wrapRef} className="relative h-full w-full overflow-hidden [background:var(--map-backdrop)]">
+    <div ref={wrapRef} className="relative h-full w-full overflow-hidden rounded-md border border-border shadow-depth [background:var(--map-backdrop)]">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
@@ -300,12 +300,16 @@ export function BelgiumMap({
         onClick={onClick}
       >
         <defs>
+          <pattern id="atlas-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+            <path d="M72 0H0V72" fill="none" stroke="var(--foreground)" strokeOpacity={0.045} strokeWidth={1} />
+          </pattern>
           <linearGradient id="land-light" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={MAP_WIDTH * 0.55} y2={MAP_HEIGHT}>
             <stop offset="0" stopColor="var(--foreground)" stopOpacity={0.13} />
             <stop offset="0.45" stopColor="var(--foreground)" stopOpacity={0} />
             <stop offset="1" stopColor="var(--map-shadow)" stopOpacity={0.3} />
           </linearGradient>
         </defs>
+        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#atlas-grid)" pointerEvents="none" aria-hidden />
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
           {NEIGHBOURS.map((n) => {
             const p = project(n.lon, n.lat);
@@ -452,7 +456,7 @@ export function BelgiumMap({
       <div
         ref={tipRef}
         data-testid="map-hover-card"
-        className={`pointer-events-none absolute left-0 top-0 w-58 rounded-lg border border-border bg-popover p-3 shadow-lg transition-opacity duration-100 ${hovered ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute left-0 top-0 w-58 rounded-md border border-border bg-popover p-3 shadow-depth transition-opacity duration-100 ${hovered ? "opacity-100" : "opacity-0"}`}
         aria-hidden
       >
         {hovered && (
@@ -509,7 +513,7 @@ export function BelgiumMap({
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2">
-        <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+        <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground shadow-depth backdrop-blur-sm">
           {layers.size === 0 && <span>Geen lagen actief. Zet er een aan in de lagenlijst.</span>}
           {layers.size > 0 && !fillLayer && !show("rail") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
           {scale && (

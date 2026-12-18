@@ -32,13 +32,13 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
   return (
     <div>
       <SectionLabel className="mb-1.5">{title}</SectionLabel>
-      <ol className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+      <ol className="divide-y divide-border border-y border-border">
         {rows.map(({ municipality: m, value }, i) => (
           <li key={m.id}>
             <button
               type="button"
               onClick={() => onSelect(m.id)}
-              className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-2 px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-2 px-2 py-2 text-left text-sm transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <span className="tabular-nums text-xs text-subtle">{i + 1}</span>
               <span className="truncate font-medium">{m.name}</span>
@@ -59,12 +59,12 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
   const counts = getLeadingListCounts();
   const total = getMunicipalities().length;
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6 p-5">
       <div>
-        <div className="flex size-9 items-center justify-center rounded-md border border-border bg-card text-primary">
-          <MousePointerClick className="size-4" aria-hidden />
+        <div className="flex size-10 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+          <MousePointerClick className="size-5" aria-hidden />
         </div>
-        <h2 className="mt-3 text-base font-bold tracking-tight">Kies een plaats om te beginnen</h2>
+        <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-[-0.035em]">Kies een plaats om te beginnen</h2>
         <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
           Klik op een stad of gemeente op de kaart of in de lijst om het profiel te zien. De kleur van de kaart volgt het
           thema dat je links aanzet.
@@ -92,7 +92,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       </div>
       <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
       <RankList title="Laagste" rows={ranked.slice(-5).reverse()} onSelect={onSelect} />
-      <p className="rounded-md border border-demo/25 bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="border-l-2 border-demo bg-demo/5 p-3 text-xs leading-relaxed text-muted-foreground">
         <span className="font-medium text-demo">Alles hier is illustratief.</span> De waarden zijn gegenereerde
         invulwaarden om de interface te kunnen verkennen. Het zijn geen echte Belgische statistieken.
       </p>
@@ -108,14 +108,14 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
     .filter((x): x is Municipality => Boolean(x));
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6 p-5">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
           <p className="label-caps flex items-center gap-1">
             <MapPin className="size-3" aria-hidden />
             {m.region}
           </p>
-          <h2 className="mt-1 truncate text-xl font-bold tracking-tight">{m.name}</h2>
+          <h2 className="mt-1.5 break-words text-3xl font-extrabold leading-none tracking-[-0.04em]">{m.name}</h2>
           <p className="text-[0.8125rem] text-muted-foreground">{m.province}</p>
         </div>
         <button
@@ -135,9 +135,9 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         </div>
         <dl className="grid grid-cols-2 gap-2">
           {getIndicators().map((ind) => (
-            <div key={ind.id} className="rounded-md border border-border bg-card p-2.5">
+            <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
               <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
-              <dd className="mt-1 tabular-nums text-[0.9375rem] font-medium tabular-nums">
+              <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
                 {formatValue(ind, getValue(m.id, ind.id))}
                 <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
               </dd>
@@ -205,7 +205,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       <Link
         to="/statistics"
         search={{ cmp: [m.id] }}
-        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-[0.8125rem] font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         Vergelijken in Statistieken
         <ArrowUpRight className="size-4" aria-hidden />

@@ -86,56 +86,58 @@
   --color-map-line: var(--map-line);
   --color-scale-pop: var(--scale-pop);
   --color-scale-rate: var(--scale-rate);
+  --shadow-depth: var(--depth-shadow);
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  /* Single dark theme: neutral graphite, one violet accent, vivid colours reserved for data. */
+  /* Warm graphite, a signal-yellow accent and vivid colours reserved for data. */
   color-scheme: dark;
-  --radius: 0.625rem;
-  --background: oklch(0.165 0.004 285);
-  --foreground: oklch(0.96 0.003 285);
-  --card: oklch(0.215 0.005 285);
-  --card-foreground: oklch(0.96 0.003 285);
-  --popover: oklch(0.24 0.006 285);
-  --popover-foreground: oklch(0.96 0.003 285);
-  --primary: oklch(0.74 0.15 287);
-  --primary-foreground: oklch(0.16 0.02 287);
-  --secondary: oklch(0.27 0.006 285);
-  --secondary-foreground: oklch(0.96 0.003 285);
-  --muted: oklch(0.255 0.006 285);
-  --muted-foreground: oklch(0.77 0.008 285);
-  --accent: oklch(0.3 0.008 285);
-  --accent-foreground: oklch(0.97 0.003 285);
+  --radius: 0.375rem;
+  --background: oklch(0.235 0.008 85);
+  --foreground: oklch(0.96 0.006 85);
+  --card: oklch(0.295 0.009 85);
+  --card-foreground: oklch(0.96 0.006 85);
+  --popover: oklch(0.33 0.009 85);
+  --popover-foreground: oklch(0.96 0.006 85);
+  --primary: oklch(0.87 0.17 96);
+  --primary-foreground: oklch(0.23 0.02 85);
+  --secondary: oklch(0.35 0.009 85);
+  --secondary-foreground: oklch(0.96 0.006 85);
+  --muted: oklch(0.34 0.009 85);
+  --muted-foreground: oklch(0.8 0.008 85);
+  --accent: oklch(0.39 0.012 85);
+  --accent-foreground: oklch(0.97 0.006 85);
   --destructive: oklch(0.68 0.2 25);
-  --destructive-foreground: oklch(0.16 0.004 285);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.74 0.15 287 / 75%);
-  --chart-1: oklch(0.74 0.15 287);
+  --destructive-foreground: oklch(0.16 0.004 85);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 24%);
+  --ring: oklch(0.87 0.17 96 / 75%);
+  --chart-1: oklch(0.87 0.17 96);
   --chart-2: oklch(0.87 0.17 95);
-  --chart-3: oklch(0.76 0.17 55);
-  --chart-4: oklch(0.66 0.21 25);
-  --chart-5: oklch(0.74 0.17 150);
-  --sidebar: oklch(0.14 0.004 285);
-  --sidebar-foreground: oklch(0.96 0.003 285);
-  --sidebar-primary: oklch(0.74 0.15 287);
-  --sidebar-primary-foreground: oklch(0.16 0.02 287);
-  --sidebar-accent: oklch(0.27 0.006 285);
-  --sidebar-accent-foreground: oklch(0.96 0.003 285);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.74 0.15 287 / 75%);
+  --chart-3: oklch(0.78 0.17 55);
+  --chart-4: oklch(0.68 0.2 25);
+  --chart-5: oklch(0.76 0.17 145);
+  --sidebar: oklch(0.2 0.008 85);
+  --sidebar-foreground: oklch(0.96 0.006 85);
+  --sidebar-primary: oklch(0.87 0.17 96);
+  --sidebar-primary-foreground: oklch(0.23 0.02 85);
+  --sidebar-accent: oklch(0.31 0.009 85);
+  --sidebar-accent-foreground: oklch(0.96 0.006 85);
+  --sidebar-border: oklch(1 0 0 / 14%);
+  --sidebar-ring: oklch(0.87 0.17 96 / 75%);
   /* App-specific tokens */
-  --panel: oklch(0.19 0.004 285);
-  --demo: oklch(0.85 0.15 88);
-  --subtle: oklch(0.66 0.008 285);
-  --map-land: oklch(0.275 0.006 285);
-  --map-line: oklch(0.165 0.004 285);
-  --map-edge: oklch(0.105 0.004 285);
-  --map-shadow: oklch(0.04 0 0);
-  --map-backdrop: radial-gradient(ellipse 75% 70% at 50% 42%, oklch(0.25 0.006 285), oklch(0.165 0.004 285) 78%);
-  --scale-pop: oklch(0.78 0.16 287);
-  --scale-rate: oklch(0.76 0.18 50);
+  --panel: oklch(0.26 0.008 85);
+  --demo: oklch(0.87 0.15 88);
+  --subtle: oklch(0.72 0.008 85);
+  --map-land: oklch(0.36 0.009 85);
+  --map-line: oklch(0.19 0.008 85);
+  --map-edge: oklch(0.17 0.008 85);
+  --map-shadow: oklch(0.08 0.006 85);
+  --map-backdrop: radial-gradient(ellipse 78% 72% at 48% 40%, oklch(0.34 0.01 85), oklch(0.225 0.008 85) 82%);
+  --scale-pop: oklch(0.88 0.17 96);
+  --scale-rate: oklch(0.72 0.19 35);
+  --depth-shadow: 0 18px 45px -28px oklch(0.05 0.01 85 / 80%), inset 0 1px 0 oklch(1 0 0 / 4%);
 }
 
 @layer base {
@@ -163,10 +165,10 @@
 
 /* Small uppercase label used for section headings and provenance. */
 @utility label-caps {
-  font-size: 0.6875rem;
+  font-size: 0.71875rem;
   line-height: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  font-weight: 750;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--subtle);
 }

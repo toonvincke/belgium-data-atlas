@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { Chip } from "@/components/common/Chip";
 import { Panel, SectionLabel } from "@/components/common/Panel";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Input } from "@/components/ui/input";
 import {
   DATASET_STATUS,
@@ -158,19 +159,18 @@ function DatabasePage() {
     });
 
   return (
-    <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Catalogus van datasets</h1>
-          <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
-            Openbare bronnen waarop we willen voortbouwen. Elke fiche is nog niet ingeladen of gevalideerd; geen enkele
-            voedt de app al.
-          </p>
-        </div>
-        <span className="rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 tabular-nums text-[0.625rem] uppercase tracking-wider text-demo">
-          {DATASET_STATUS}
-        </span>
-      </div>
+    <div className="flex w-full flex-col">
+      <PageHeader
+        eyebrow="04 — Databank"
+        title="Van bron naar betrouwbare data."
+        description="Openbare bronnen waarop we willen voortbouwen. Elke fiche is nog niet ingeladen of gevalideerd; geen enkele voedt de app al."
+        aside={
+          <span className="inline-flex rounded-sm border border-demo/30 bg-demo/10 px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-demo">
+            {DATASET_STATUS}
+          </span>
+        }
+      />
+      <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
@@ -269,6 +269,7 @@ function DatabasePage() {
             </p>
           )}
         </Panel>
+      </div>
       </div>
     </div>
   );

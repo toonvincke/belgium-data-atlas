@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
 import { Panel, SectionLabel } from "@/components/common/Panel";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   describeStrength,
   formatValue,
@@ -195,19 +196,16 @@ function IntelligencePage() {
   const active = getInsight(search.insight) ?? insights[0];
 
   return (
-    <div className="mx-auto flex max-w-[90rem] flex-col gap-4 p-3 md:p-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Mogelijke verbanden</h1>
-          <p className="mt-0.5 max-w-2xl text-[0.8125rem] text-muted-foreground">
-            Paren van indicatoren die een nadere blik kunnen verdienen. Elke kaart is een vraag om te onderzoeken, nooit
-            een conclusie: een correlatie bewijst geen oorzakelijk verband.
-          </p>
-        </div>
-        <DemoBadge label="Patronen berekend op voorbeelddata" />
-      </div>
+    <div className="flex w-full flex-col">
+      <PageHeader
+        eyebrow="03 — Inzichten"
+        title="Verbanden die vragen oproepen."
+        description="Paren van indicatoren die een nadere blik verdienen. Elk patroon is een vraag om te onderzoeken, nooit een conclusie: een correlatie bewijst geen oorzakelijk verband."
+        aside={<DemoBadge label="Patronen berekend op voorbeelddata" />}
+      />
+      <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
         {insights.map((insight) => {
           const stats = getInsightStats(insight);
           const isActive = insight.id === active?.id;
@@ -220,14 +218,14 @@ function IntelligencePage() {
               resetScroll={false}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group flex flex-col rounded-lg border bg-card p-3.5 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                isActive ? "border-primary/60 bg-primary/5" : "border-border hover:border-input",
+                "group flex flex-col rounded-md border bg-card p-4 text-left shadow-depth transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                isActive ? "border-primary bg-primary/5" : "border-border hover:border-input",
               )}
             >
               <span className="label-caps">
                 {`${getMetricInfo(insight.x).shortLabel} × ${getMetricInfo(insight.y).shortLabel}`}
               </span>
-              <span className={cn("mt-1.5 text-[0.9375rem] font-medium leading-snug", isActive && "text-primary")}>
+              <span className={cn("mt-2 text-lg font-extrabold leading-snug tracking-[-0.025em]", isActive && "text-primary")}>
                 {insight.title}
               </span>
               <span className="mt-1 text-xs leading-relaxed text-muted-foreground">{insight.question}</span>
@@ -243,7 +241,8 @@ function IntelligencePage() {
         })}
       </div>
 
-      {active && <InsightDetail insight={active} stats={getInsightStats(active)} />}
+        {active && <InsightDetail insight={active} stats={getInsightStats(active)} />}
+      </div>
     </div>
   );
 }

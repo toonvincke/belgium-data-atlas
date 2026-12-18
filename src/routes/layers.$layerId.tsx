@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Chip } from "@/components/common/Chip";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { Panel, SectionLabel } from "@/components/common/Panel";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DATASET_STATUS, getDatasets, getLayer, getLayerColumn, getLayerRows, getProvinces, getRegion, getRegions, getSource, isLayerId, matchesFilter } from "@/data";
@@ -76,21 +77,22 @@ function LayerListPage() {
     navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false });
 
   return (
-    <div className="mx-auto flex max-w-[78rem] flex-col gap-4 p-3 md:p-5">
-      <div>
-        <Link to="/" className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden />
-          Terug naar de kaart
-        </Link>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="label-caps">Kaartlaag</p>
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">{layer.label}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{layer.description}</p>
+    <div className="flex w-full flex-col">
+      <PageHeader
+        eyebrow="Kaartlaag — Volledige lijst"
+        title={layer.label}
+        description={layer.description}
+        aside={
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary">
+              <ArrowLeft className="size-4" aria-hidden />
+              Terug naar de kaart
+            </Link>
+            {column && <DemoBadge label="Illustratieve voorbeelddata" />}
           </div>
-          {column && <DemoBadge label="De waarden zijn illustratieve voorbeelddata" />}
-        </div>
-      </div>
+        }
+      />
+      <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <Panel
@@ -199,6 +201,7 @@ function LayerListPage() {
             ))}
           </ul>
         </Panel>
+      </div>
       </div>
     </div>
   );
