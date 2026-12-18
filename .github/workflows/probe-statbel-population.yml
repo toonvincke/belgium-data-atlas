@@ -10,6 +10,8 @@ on:
       - "scripts/ingest_elections_2024.py"
       - "scripts/ingest_elections.py"
       - "scripts/ingest_transit_stops.py"
+      - "scripts/ingest_statbel_density.py"
+      - "scripts/ingest_statbel_population.py"
   workflow_dispatch:
 
 permissions:
@@ -70,6 +72,41 @@ jobs:
           path: |
             election-xml-probe/preview.json
             src/data/generated/elections-2024-european-regional.json
+          retention-days: 7
+
+  inspect-density:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: python -m pip install --quiet openpyxl
+      - name: Download, harmonise and validate Statbel density data
+        run: python scripts/ingest_statbel_density.py
+      - name: Commit validated density data to the current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-population-density-1992-2026.json
+          if git diff --cached --quiet; then
+            echo "Validated Statbel density dataset is unchanged."
+          else
+            git commit -m "data: import Statbel municipal density 1992-2026"
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+              sleep 2
+            done
+            exit 1
+          fi
+      - name: Store validated density data
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-municipal-density-data
+          path: src/data/generated/statbel-population-density-1992-2026.json
           retention-days: 7
 
   inspect-transit:
