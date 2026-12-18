@@ -36,7 +36,7 @@ export interface Metric {
   unit: string;
   decimals: number;
   description: string;
-  /** Where real values are expected to come from once ingested. */
+  /** Source that provides this metric or is planned for future integration. */
   proposedSource: SourceId;
 }
 
