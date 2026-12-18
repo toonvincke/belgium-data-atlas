@@ -153,7 +153,9 @@ export function BelgiumMap({
   const [pxPerUnit, setPxPerUnit] = useState(0.62);
   const [hoveredId, setHoveredId] = useState<string | undefined>();
   const [shapes, setShapes] = useState<MunicipalityShape[]>([]);
-  const [loadFailed, setLoadFailed] = useState(false);\n  const [infrabel, setInfrabel] = useState<InfrabelNetwork | null>(null);\n  const [railLoadFailed, setRailLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [infrabel, setInfrabel] = useState<InfrabelNetwork | null>(null);
+  const [railLoadFailed, setRailLoadFailed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
 
