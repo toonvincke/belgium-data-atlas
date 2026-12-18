@@ -37,7 +37,7 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 - Statbel's high-value employment and unemployment datasets cover recent years but should not be assumed to provide municipal values.
 - The employment-rate dataset found in this review covers ages 20–64 and the 2021–2025 period.
 - Municipal employment characteristics from the Census are a 2021 snapshot, not an annual time series.
-- Decision: do not populate a municipality-level annual unemployment layer from national/regional survey figures. Assess VDAB, Actiris and Forem municipality-level administrative statistics separately, preserving each provider's definition and reference date.
+- Decision: do not populate a municipality-level annual unemployment layer from national/regional survey figures. A stronger nationwide candidate is the RVA monthly statistics by status, municipality, arrondissement and province (https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie). This measures administrative benefit recipients, not every person who is unemployed or seeking work; the RVA's own description distinguishes its population from VDAB/Actiris/Forem registered jobseekers. Review the exact workbook definitions and reuse terms before importing. Regional sources remain useful complements: VDAB Arvastat for Flanders (https://www.vdab.be/trends-en-cijfers/arvastat), Actiris ViewStat for Brussels (https://viewstat.actiris.brussels/?lang=nl), and Forem Stats Emploi for Wallonia (https://www.leforem.be/chiffres-et-analyses/chiffres.html). Keep the source methodology visible and do not splice unlike definitions into one supposedly homogeneous rate.
 
 ### 2. Infrabel — railway infrastructure
 
