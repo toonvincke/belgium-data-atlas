@@ -88,11 +88,15 @@ bun run build
 ## Static hosting (GitHub Pages)
 
 The pages use only client-side React, Tailwind CSS and local modules, and page
-state (selection, filters, layers) lives in the URL. The current project
-template renders pages through a small server at build time, so publishing to
-GitHub Pages needs one extra step: switch the build to static prerendering of
-the four routes (`/`, `/statistics`, `/intelligence`, `/database`) and set the
-base path to the repository name. No application code depends on a server.
+state (selection, filters, layers) lives in the URL. A dedicated `build:pages` command now uses TanStack Start/Nitro's GitHub Pages
+preset, prerenders the four static routes (`/`, `/statistics`, `/intelligence`,
+`/database`) and sets the `/belgium-data-atlas/` base path. The app's local JSON
+assets use Vite's base URL, and the router uses the same base path.
+
+The manual deployment workflow is `.github/workflows/deploy-pages.yml`. To publish,
+enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository
+and run that workflow. Deployment is manual; normal commits and Lovable previews
+do not publish to GitHub Pages. No server, database or API is required.
 
 ## Built with
 
