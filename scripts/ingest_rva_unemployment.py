@@ -155,6 +155,9 @@ def main() -> None:
             job_value, job_suppressed = parse_average(sheet.cell_value(row_index, 7))
             non_job_value, _ = parse_average(sheet.cell_value(row_index, 12))
             total_value, total_suppressed = parse_average(sheet.cell_value(row_index, 13))
+            if job_value is not None and non_job_value is not None and total_value is not None:
+                if abs(job_value + non_job_value - total_value) > 0.2:
+                    raise SystemExit(f"RVA status totals do not reconcile for NIS {code} in {year}")
 
             target = result_by_id[code]
             target["jobSeekingFullUnemployedByYear"].append(job_value)
@@ -198,8 +201,9 @@ def main() -> None:
             "yearCount": len(YEARS),
             "years": YEARS,
             "measure": "UVW-WZ: average monthly number of fully unemployed benefit recipients registered as jobseekers. This is an administrative count, not the ILO unemployment rate and not all jobseekers.",
-            "suppression": "Values reported by the RVA as <10 are stored as null and flagged; no value is imputed.",
-            "method": "The RVA workbook has municipality names but no NIS codes. Names were matched to the current municipality codes using Dutch/German REFNIS names, with unambiguous French aliases as a fallback. Every year matched 565/565 municipalities.",
+            "suppression": "Values reported by the RVA as <10 or left blank are stored as null; <10 values are flagged separately. No value is imputed.",
+            "method": "The RVA workbook has municipality names but no NIS codes. Names were matched to the current municipality codes using Dutch/German REFNIS names, with unambiguous French aliases as a fallback. Every year matched 565/565 municipalities; where all status values are present, UVW-WZ plus UVW-NWZ reconciles to the workbook total.",
+            "caveats": "The 2026 unemployment-benefit reform changes eligibility and the composition of UVW-WZ; comparisons between 2026 and earlier years require care."
         },
         "municipalities": output_rows,
     }
