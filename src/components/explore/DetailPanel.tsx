@@ -87,7 +87,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
-        <SectionLabel>{`${label} · ${LATEST_YEAR}`}</SectionLabel>
+        <SectionLabel>{`${label} · ${theme === "population" ? 2026 : LATEST_YEAR}`}</SectionLabel>
         {theme === "population" ? <SourceTag source="statbel" status="actual" /> : <DemoBadge />}
       </div>
       <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
@@ -141,7 +141,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             const periodLabel = series.length === 1
               ? String(series[0]?.year ?? LATEST_YEAR)
               : series.length > 1
-                ? `${series[0]?.year}–${String(series[series.length - 1]?.year ?? LATEST_YEAR).slice(2)}`
+                ? `${series[0]?.year}–${series[series.length - 1]?.year ?? LATEST_YEAR}`
                 : "Geen data";
             return (
             <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
