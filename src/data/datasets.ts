@@ -9,9 +9,10 @@ const SOURCES: DataSource[] = [
   { id: "infrabel", name: "Infrabel", publisher: "Infrabel, de Belgische spoorweginfrastructuurbeheerder", portal: "opendata.infrabel.be" },
   { id: "ngi", name: "NGI-IGN", publisher: "Nationaal Geografisch Instituut", portal: "ngi.be" },
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
+  { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "11 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "12 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -148,6 +149,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Bron bijgewerkt 15 juni 2026",
     license: "CC0 1.0 — vrij herbruikbaar.",
     sourceUrl: "https://opendata.infrabel.be/explore/dataset/geosporen/information/",
+  },
+  {
+    id: "belgian-transit-stops",
+    title: "Haltes van De Lijn, MIVB/STIB en TEC",
+    source: "mobility",
+    theme: "Mobiliteit",
+    description: "GTFS-stoplocaties van de drie Belgische openbaarvervoeroperatoren. Alleen stopplaatsen en stations worden ingeladen; er worden geen dienstregelingen, ritten of reistijden verwerkt.",
+    granularity: "Stoplocaties in 565 gemeenten",
+    expectedFormat: "GTFS ZIP (stops.txt) → JSON",
+    expectedCadence: "Wekelijkse controle; locaties wijzigen beperkt",
+    feeds: ["Verkennen · OV-haltes", "Gemeenteprofiel · OV-haltes"],
+    status: "validated",
+    referencePeriod: "Feeddownload 2026",
+    license: "Creative Commons Attribution 4.0 International (CC BY 4.0). Vermeld de operator en Belgian Mobility Open Data Portal als bron.",
+    sourceUrl: "https://data.belgianmobility.io/",
   },
   {
     id: "elections-chamber-2019-2024",
