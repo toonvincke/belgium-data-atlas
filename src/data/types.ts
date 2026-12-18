@@ -49,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "medianAge" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections";
+export type LayerId = "municipalities" | "population" | "medianAge" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional";
 
 export interface MapLayer {
   id: LayerId;
@@ -78,9 +78,12 @@ export interface ElectionList {
   color: string;
 }
 
+export type ElectionResultType = "european" | "regional" | "germanCommunity";
+
 export interface ElectionResult {
   municipalityId: string;
   year: 2019 | 2024;
+  parliament?: string;
   validVotes: number;
   blankVotes: number | null;
   blankShare: number | null;
