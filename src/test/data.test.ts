@@ -47,7 +47,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["ngi-municipal-boundaries", "infrabel-main-tracks", "infrabel-stations", "elections-chamber-2019-2024"]) {
+    for (const id of ["ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
