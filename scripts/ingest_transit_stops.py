@@ -78,7 +78,7 @@ def parse_feed(operator: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 feed_version = str(feed_info_row.get("feed_version", "")).strip() or None
     feed_update_date = None
     if feed_version:
-        version_date = re.search(r"(20\\d{6})", feed_version)
+        version_date = re.search(r"(20\d{6})", feed_version)
         if version_date:
             try:
                 feed_update_date = datetime.strptime(version_date.group(1), "%Y%m%d").date().isoformat()
