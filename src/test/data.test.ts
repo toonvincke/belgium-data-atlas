@@ -67,8 +67,8 @@ describe("Belgium Insight data modules", () => {
     expect(toggleLayer(["population"], "rail")).toEqual(["population", "rail"]);
   });
 
-  it("covers all four sources in the catalogue", () => {
-    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "elections"]));
+  it("covers all five sources in the catalogue", () => {
+    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections"]));
   });
 
   it("filters municipalities by region and by province", () => {
