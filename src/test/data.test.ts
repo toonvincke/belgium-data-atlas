@@ -1,19 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, pearson, YEARS } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerRows, getMunicipalities, toggleLayer, getRailLinks, getSeries, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, pearson, YEARS } from "@/data";
 
-describe("demo data modules", () => {
+describe("Belgium Insight data modules", () => {
   it("computes a Pearson correlation", () => {
     expect(pearson([1, 2, 3, 4], [2, 4, 6, 8]).r).toBeCloseTo(1);
     expect(pearson([1, 2, 3, 4], [8, 6, 4, 2]).r).toBeCloseTo(-1);
     expect(pearson([1, 2, 3], [5, 5, 5]).r).toBe(0);
   });
 
-  it("has a full series for every municipality and indicator", () => {
+  it("uses only the official 2024 year for real income and keeps demo series labelled by year", () => {
     for (const m of getMunicipalities()) {
       for (const ind of getIndicators()) {
-        expect(getSeries(m.id, ind.id).map((p) => p.year)).toEqual([...YEARS]);
+        const expectedYears = getIndicatorYears(ind.id);
+        expect(getSeries(m.id, ind.id).map((p) => p.year)).toEqual(expectedYears);
+        if (ind.id === "income") expect(getFiscalIncome(m.id)).toBeDefined();
+        else expect(expectedYears).toEqual([...YEARS]);
       }
+    }
+  });
+
+  it("has a complete, validated Statbel income dataset for all 565 municipalities", () => {
+    const dataset = getDatasets().find((item) => item.id === "statbel-fiscal-income");
+    expect(dataset?.status).toBe("validated");
+    for (const municipality of getMunicipalities()) {
+      expect(getFiscalIncome(municipality.id)?.wealthIndex).toBeGreaterThan(0);
     }
   });
 
