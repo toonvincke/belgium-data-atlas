@@ -158,7 +158,7 @@ const DATASETS: Dataset[] = [
     description: "GTFS-stoplocaties van de drie Belgische openbaarvervoeroperatoren. Alleen stopplaatsen en stations worden ingeladen; er worden geen dienstregelingen, ritten of reistijden verwerkt.",
     granularity: "Stoplocaties in 565 gemeenten",
     expectedFormat: "GTFS ZIP (stops.txt) → JSON",
-    expectedCadence: "Wekelijkse controle; locaties wijzigen beperkt",
+    expectedCadence: "Periodieke handmatige refresh via GitHub Actions",
     feeds: ["Verkennen · OV-haltes", "Gemeenteprofiel · OV-haltes"],
     status: "validated",
     referencePeriod: "Feeddownload 2026",
