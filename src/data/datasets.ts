@@ -5,11 +5,12 @@ import type { DataSource, Dataset, SourceId } from "./types";
  */
 const SOURCES: DataSource[] = [
   { id: "statbel", name: "Statbel", publisher: "Statbel, het Belgische statistiekbureau", portal: "statbel.fgov.be" },
+  { id: "rva", name: "RVA", publisher: "Rijksdienst voor Arbeidsvoorziening", portal: "rva.be" },
   { id: "infrabel", name: "Infrabel", publisher: "Infrabel, de Belgische spoorweginfrastructuurbeheerder", portal: "opendata.infrabel.be" },
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
 ];
 
-export const DATASET_STATUS = "2 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "3 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -47,11 +48,26 @@ const DATASETS: Dataset[] = [
     title: "Arbeidsmarktindicatoren",
     source: "statbel",
     theme: "Werk",
-    description: "Indicatoren over werk en werkloosheid op het fijnste beschikbare niveau.",
-    granularity: "Te bevestigen",
+    description: "Statbel-enquête-indicatoren zijn niet beschikbaar op gemeentelijk niveau. Voor de gemeentelijke kaart gebruiken we daarom een apart, precies gelabeld RVA-administratief cijfer; dat is geen ILO-werkloosheidsgraad.",
+    granularity: "Nationaal / gewestelijk",
     expectedFormat: "Tabel (CSV / XLSX)",
     expectedCadence: "Jaarlijks",
-    feeds: ["Verkennen · Werkloosheid", "Statistieken · Werkloosheidsgraad"],
+    feeds: ["Context · Nationale en gewestelijke arbeidsmarkt"],
+  },
+  {
+    id: "rva-full-unemployment",
+    title: "Uitkeringsgerechtigde volledig werklozen (UVW-WZ)",
+    source: "rva",
+    theme: "Werk",
+    description: "Jaargemiddelde van het aantal uitkeringsgerechtigde volledig werklozen dat als werkzoekend geregistreerd staat, per gemeente. Dit is een administratieve telling, geen ILO-werkloosheidsgraad.",
+    granularity: "565 gemeenten",
+    expectedFormat: "XLS → JSON",
+    expectedCadence: "Maandelijks bijgewerkt; hier als jaargemiddelde",
+    feeds: ["Verkennen · RVA-werkzoekenden", "Statistieken · RVA-werkzoekenden"],
+    status: "validated",
+    referencePeriod: "Jaargemiddelden 2017–2026 (2026 t/m oktober)",
+    license: "RVA-statistieken zijn gratis herbruikbaar; vermeld de bron en de update-datum.",
+    sourceUrl: "https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie",
   },
   {
     id: "statbel-fiscal-income",
