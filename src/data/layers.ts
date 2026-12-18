@@ -9,8 +9,8 @@ const LAYERS: MapLayer[] = [
     id: "municipalities",
     label: "Steden en gemeenten",
     kind: "overlay",
-    description: "Grenzen en namen van alle Belgische steden en gemeenten.",
-    proposedSource: "statbel",
+    description: "2025-gemeentegrenzen van NGI-IGN, vereenvoudigd voor de kaartweergave.",
+    proposedSource: "ngi",
   },
   {
     id: "population",
