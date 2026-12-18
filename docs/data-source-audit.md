@@ -14,9 +14,11 @@ Reuse statement: Statbel describes its open data as public, non-personal, standa
 **Population by municipality**
 - Official series: Population per municipality on 1 January, 1992–2026.
 - Publisher page: https://statbel.fgov.be/en/themes/population/structure-population
-- Granularity: municipality.
-- Intended use: population time series, population growth and map layer.
-- Important: municipality boundaries and codes change over time. Do not compare municipality series across mergers without a documented harmonisation method.
+- Direct file: https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.1%20Structuur%20van%20de%20bevolking/Bevolking_per_gemeente.xlsx
+- Granularity: municipality; 565 current municipalities in the 2025/2026 sheets.
+- Reference date: 1 January of each year. Statbel states results are available six months after the reference period.
+- Intended use: real population time series, population growth and map layer.
+- Geography: 1992–2018 source sheets use 589 municipalities; 2019–2024 use 581; 2025–2026 use 565. Historical counts are summed to the current 565 municipalities using Statbel's official 2019 and 2025 REFNIS changes. The importer validates all 565 codes and reconciles each year's municipal total exactly to Statbel's Belgium total.
 
 **Population structure**
 - Dataset: Population by place of residence, nationality, marital status, age and sex.
@@ -114,6 +116,8 @@ Decision: before public release, either confirm the exact licence and attributio
 
 ## Ingestion status
 
-**Statbel fiscal income 2024 is imported and validated.** GitHub Actions downloaded the official 398,829-byte workbook, inspected its sheets and metadata, matched 565 of 565 current municipality NIS codes, and generated `src/data/generated/statbel-fiscal-income-2024.json` (196,191 bytes). The reproducible importer is `scripts/ingest_statbel_income.py`; the raw workbook is not committed. The UI now uses Statbel's official wealth index (Belgium = 100) and labels the reference year and source. No values were estimated or interpolated.
+**Statbel population 1992–2026 is imported and validated.** GitHub Actions downloaded the official 1,197,540-byte workbook and generated `src/data/generated/statbel-population-1992-2026.json` (369,858 bytes). The reproducible importer is `scripts/ingest_statbel_population.py`; the raw workbook is not committed. It maps all historical municipal codes to the current 565 municipalities using Statbel's official 2019 and 2025 REFNIS changes. Every year has 565/565 municipalities and the sum of municipal populations reconciles exactly to the official Belgium total. No values were estimated or interpolated.
 
-The other source candidates in this audit have not yet been downloaded, parsed or integrated. Their status remains proposed until the same checks are completed.
+**Statbel fiscal income 2024 is imported and validated.** GitHub Actions downloaded the official 398,829-byte workbook, inspected its sheets and metadata, matched 565 of 565 current municipality NIS codes, and generated `src/data/generated/statbel-fiscal-income-2024.json` (196,191 bytes). The reproducible importer is `scripts/ingest_statbel_income.py`; the raw workbook is not committed. The UI uses Statbel's official wealth index (Belgium = 100) and labels the reference year and source. No values were estimated or interpolated.
+
+The remaining source candidates in this audit (municipal labour-market data, Infrabel infrastructure and election results) have not yet been imported. Their status remains proposed until the same checks are completed.
