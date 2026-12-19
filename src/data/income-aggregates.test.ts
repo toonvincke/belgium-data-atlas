@@ -77,6 +77,16 @@ describe("Statbel fiscal-income geographic aggregates", () => {
     expect(getFiscalIncomeContext("11001")?.community).toBeUndefined();
   });
 
+  it("checks each municipal per-resident average against its income total and population denominator", () => {
+    for (const municipality of getMunicipalities()) {
+      const row = getFiscalIncome(municipality.id)!;
+      expect(row.averageNetTaxableIncomePerResident).toBeCloseTo(
+        row.totalNetTaxableIncome / row.residentPopulation,
+        2,
+      );
+    }
+  });
+
   it("uses the correct 2025 resident-population reference date and documents the fiscal-income limitation", () => {
     expect(FISCAL_INCOME_METADATA.residentPopulationReferenceDate).toBe("1 januari 2025");
     expect(FISCAL_INCOME_METADATA.limitation).toContain("Niet-belastbare inkomsten zijn niet inbegrepen");
