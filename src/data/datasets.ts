@@ -9,9 +9,10 @@ const SOURCES: DataSource[] = [
   { id: "infrabel", name: "Infrabel", publisher: "Infrabel, de Belgische spoorweginfrastructuurbeheerder", portal: "opendata.infrabel.be" },
   { id: "ngi", name: "NGI-IGN", publisher: "Nationaal Geografisch Instituut", portal: "ngi.be" },
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
+  { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "11 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "12 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -32,6 +33,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1 januari 1992–2026",
     license: "Statbel Open Data — gratis herbruikbaar voor commercieel en niet-commercieel gebruik.",
     sourceUrl: "https://statbel.fgov.be/en/themes/population/structure-population",
+  },
+  {
+    id: "statbel-population-density",
+    title: "Bevolkingsdichtheid per gemeente",
+    source: "statbel",
+    theme: "Demografie",
+    description: "Officiële bevolkingsdichtheid op 1 januari per gemeente, 1992–2026. De historische oppervlakte per jaar is mee opgenomen; alle 565 huidige gemeenten zijn gedekt en de nationale totalen sluiten aan op de Statbel-bron.",
+    granularity: "565 huidige gemeenten",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Verkennen · Bevolkingsdichtheid", "Statistieken · Bevolkingsdichtheid", "Gemeenteprofiel · Indicatoren"],
+    status: "validated",
+    referencePeriod: "1 januari 1992–2026",
+    license: "Statbel Open Data; gratis hergebruik voor commercieel en niet-commercieel gebruik, met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/bevolking/bevolkingsdichtheid",
   },
   {
     id: "statbel-age-structure",
@@ -73,21 +89,6 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Jaargemiddelden 2017–2026 (2026 t/m oktober)",
     license: "RVA-statistieken zijn gratis herbruikbaar; vermeld de bron en de update-datum.",
     sourceUrl: "https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie",
-  },
-  {
-    id: "statbel-census-labour-2021",
-    title: "Statbel Census 2021 · Arbeidsmarkt",
-    source: "statbel",
-    theme: "Arbeidsmarkt",
-    description: "Bevolking per leeftijdsgroep en arbeidsmarktpositie. Werkgelegenheids-, werkloosheids- en activiteitsgraden zijn uit de officiële aantallen berekend.",
-    granularity: "565 huidige gemeenten (581 bron-gemeenten)",
-    expectedFormat: "XLSX → JSON",
-    expectedCadence: "Eenmalige Census-snapshot",
-    feeds: ["Verkennen · Werkgelegenheidsgraad", "Verkennen · Werkloosheidsgraad", "Statistieken · Arbeidsmarkt"],
-    status: "validated",
-    referencePeriod: "Referentiedatum 1 januari 2021; arbeidsmarktpositie voor de laatste week van 2020",
-    license: "Statbel Open Data: gratis hergebruik voor commerciële en niet-commerciële doeleinden; bronvermelding aanbevolen.",
-    sourceUrl: "https://statbel.fgov.be/nl/themas/census/arbeidsmarkt/situatie-op-de-arbeidsmarkt-werkgelegenheid-en-werkloosheid",
   },
   {
     id: "statbel-fiscal-income",
@@ -148,6 +149,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Bron bijgewerkt 15 juni 2026",
     license: "CC0 1.0 — vrij herbruikbaar.",
     sourceUrl: "https://opendata.infrabel.be/explore/dataset/geosporen/information/",
+  },
+  {
+    id: "belgian-transit-stops",
+    title: "Haltes van De Lijn, MIVB/STIB en TEC",
+    source: "mobility",
+    theme: "Mobiliteit",
+    description: "GTFS-stoplocaties van de drie Belgische openbaarvervoeroperatoren. Alleen stopplaatsen en stations worden ingeladen; er worden geen dienstregelingen, ritten of reistijden verwerkt.",
+    granularity: "Stoplocaties in 565 gemeenten",
+    expectedFormat: "GTFS ZIP (stops.txt) → JSON",
+    expectedCadence: "Periodieke handmatige refresh via GitHub Actions",
+    feeds: ["Verkennen · OV-haltes", "Gemeenteprofiel · OV-haltes"],
+    status: "validated",
+    referencePeriod: "Feeddownload 2026",
+    license: "Creative Commons Attribution 4.0 International (CC BY 4.0). Elke vervoersoperator is licentiegever; vermeld per operator de feed-update-datum volgens de portaalvoorwaarden.",
+    sourceUrl: "https://data.belgianmobility.io/",
   },
   {
     id: "elections-chamber-2019-2024",

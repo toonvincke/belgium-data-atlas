@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ChartLine, Compass, Database, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { DemoBadge } from "@/components/common/DemoBadge";
 
 const NAV = [
   { to: "/", label: "Verkennen", icon: Compass },
@@ -64,8 +63,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 pl-4">
-          <DemoBadge label="Illustratieve voorbeelddata" className="border-sidebar-foreground/30 bg-sidebar-foreground/10 text-sidebar-foreground hidden lg:inline-flex" />
-          <DemoBadge className="border-sidebar-foreground/30 bg-sidebar-foreground/10 text-sidebar-foreground sm:hidden" />
+          <span className="hidden rounded-sm border border-sidebar-foreground/30 bg-sidebar-foreground/10 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-sidebar-foreground lg:inline-flex">Officiële data</span>
+          <span className="rounded-sm border border-sidebar-foreground/30 bg-sidebar-foreground/10 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-sidebar-foreground sm:hidden">Officiële data</span>
           <span className="hidden border-l border-sidebar-border pl-3 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-sidebar-foreground/70 sm:inline lg:hidden">
             Prototype
           </span>

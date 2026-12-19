@@ -2,6 +2,7 @@ import { getElectionLists, getElectionListsByType, getElectionResult, getElectio
 import { formatValue, getIndicator, getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getRailStationCount } from "./infrabel";
+import { getTransitStopCount } from "./transit";
 import type { LayerGroup, LayerId, LayerRow, MapLayer } from "./types";
 
 const LAYERS: MapLayer[] = [
@@ -17,6 +18,13 @@ const LAYERS: MapLayer[] = [
     label: "Bevolking",
     kind: "fill",
     description: "Officiële Statbel-bevolking op 1 januari 2026: gemeenten ingekleurd volgens het aantal inwoners. De tijdreeks loopt van 1992 tot 2026.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "density",
+    label: "Bevolkingsdichtheid",
+    kind: "fill",
+    description: "Officiële Statbel-bevolkingsdichtheid per km² op 1 januari. De historische tijdreeks loopt van 1992 tot 2026 en houdt rekening met de oppervlakte per jaar.",
     proposedSource: "statbel",
   },
   {
@@ -41,25 +49,18 @@ const LAYERS: MapLayer[] = [
     proposedSource: "rva",
   },
   {
-    id: "employmentRate",
-    label: "Werkgelegenheidsgraad",
-    kind: "fill",
-    description: "Statbel Census 2021: werkende bevolking als aandeel van alle 20-64-jarigen.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "censusUnemploymentRate",
-    label: "Werkloosheidsgraad",
-    kind: "fill",
-    description: "Statbel Census 2021: werklozen als aandeel van de actieve bevolking van 15-64 jaar.",
-    proposedSource: "statbel",
-  },
-  {
     id: "rail",
     label: "Spoorwegnet & stations",
     kind: "overlay",
     description: "Infrabel-hoofdsporen in exploitatie en operationele stations/stopplaatsen. De puntlocaties zijn indicatief.",
     proposedSource: "infrabel",
+  },
+  {
+    id: "transitStops",
+    label: "OV-haltes",
+    kind: "overlay",
+    description: "Stoplocaties van De Lijn, MIVB/STIB en TEC. Alleen haltes en stations; geen dienstregelingen of reistijden.",
+    proposedSource: "mobility",
   },
   {
     id: "elections",
@@ -95,10 +96,10 @@ const STANDALONE: LayerId[] = ["municipalities", "population"];
 
 /** Main themes, each with the layers that belong to it. */
 const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
-  { id: "demography", label: "Demografie", layers: ["medianAge"] },
+  { id: "demography", label: "Demografie", layers: ["medianAge", "density"] },
   { id: "welfare", label: "Welvaart", layers: ["income"] },
-  { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
-  { id: "mobility", label: "Mobiliteit", layers: ["rail"] },
+  { id: "work", label: "Werk", layers: ["unemployment"] },
+  { id: "mobility", label: "Mobiliteit", layers: ["rail", "transitStops"] },
   { id: "politics", label: "Politiek", layers: ["elections", "electionsEuropean", "electionsRegional"] },
 ];
 
@@ -141,16 +142,16 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Bevolking";
     case "medianAge":
       return "Mediane leeftijd";
+    case "density":
+      return "Inwoners per km²";
     case "income":
       return "Welvaartsindex";
     case "unemployment":
       return "RVA-werkzoekenden (jaargem.)";
-    case "employmentRate":
-      return "Werkgelegenheidsgraad (20-64)";
-    case "censusUnemploymentRate":
-      return "Werkloosheidsgraad (15-64)";
     case "rail":
       return "Operationele punten";
+    case "transitStops":
+      return "OV-haltes";
     case "elections":
     case "electionsEuropean":
     case "electionsRegional":
@@ -169,10 +170,9 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       case "municipalities":
         return { municipality, value: undefined, sortValue: 0 };
       case "population":
+      case "density":
       case "medianAge":
       case "income":
-      case "employmentRate":
-      case "censusUnemploymentRate":
       case "unemployment": {
         const indicator = getIndicator(id);
         const v = getValue(mId, id);
@@ -181,6 +181,10 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       }
       case "rail": {
         const count = getRailStationCount(mId);
+        return { municipality, value: String(count), sortValue: count };
+      }
+      case "transitStops": {
+        const count = getTransitStopCount(mId);
         return { municipality, value: String(count), sortValue: count };
       }
       case "elections": {
@@ -204,7 +208,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
 
 /** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
 export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
-  if (id !== "population" && id !== "medianAge" && id !== "income" && id !== "employmentRate" && id !== "censusUnemploymentRate" && id !== "unemployment") return undefined;
+  if (id !== "population" && id !== "density" && id !== "medianAge" && id !== "income" && id !== "unemployment") return undefined;
   const rows = getLayerRows(id);
   const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
   return {

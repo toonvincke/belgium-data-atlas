@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import { z } from "zod";
 
 import { Chip } from "@/components/common/Chip";
-import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { SourceTag } from "@/components/common/SourceTag";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Input } from "@/components/ui/input";
@@ -104,7 +104,7 @@ function LayerListPage() {
               <ArrowLeft className="size-4" aria-hidden />
               Terug naar de kaart
             </Link>
-            {column && (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge label="Illustratieve voorbeelddata" />)}
+            {column && (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <SourceTag source={layer.proposedSource} status="proposed" />)}
           </div>
         }
       />
@@ -113,7 +113,7 @@ function LayerListPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <Panel
           title={`${rows.length} steden en gemeenten`}
-          aside={column ? (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <DemoBadge />) : undefined}
+          aside={column ? (isRealLayer ? <SourceTag source={layer.proposedSource} status="actual" /> : <SourceTag source={layer.proposedSource} status="proposed" />) : undefined}
           bodyClassName="p-0"
           className="order-2 min-w-0 lg:order-1"
         >

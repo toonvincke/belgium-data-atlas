@@ -1,34 +1,22 @@
 import { getElectionResult } from "./elections";
-import { getDerivedValue, getValue } from "./indicators";
+import { getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import type { Insight, MetricId } from "./types";
 
 const INSIGHTS: Insight[] = [
   {
-    id: "rail-density",
-    title: "Spoorbereikbaarheid en bevolkingsdichtheid",
-    question: "Zijn dichtbevolkte gemeenten beter bereikbaar per spoor?",
-    x: "density",
-    y: "railAccess",
-    readings: [
-      "Spoorlijnen werden vaak aangelegd tussen plaatsen die al dichtbevolkt waren.",
-      "Goede verbindingen kunnen ook inwoners aantrekken, dus de richting is onduidelijk.",
-    ],
-    confounders: ["Historische opbouw van het net", "Reliëf", "Afstand tot Brussel", "Alternatieven met bus en tram"],
-    dataStatus: "demo",
-  },
-  {
     id: "income-election",
     title: "Welvaart en concentratie van stemmen",
-    question: "Hangt het aandeel van de grootste lijst bij de Kamerverkiezingen van 2024 samen met de fiscale welvaartsindex?",
+    question: "Hangt de fiscale welvaartsindex samen met het aandeel van de grootste lijst bij de Kamerverkiezingen van 2024?",
     x: "income",
     y: "leadingListShare",
+    sourceLabel: "Statbel · FOD Binnenlandse Zaken",
+    referencePeriod: "Fiscale inkomens 2024 · Kamerverkiezingen 9 juni 2024",
     readings: [
-      "Een groot aandeel voor de grootste lijst wijst op minder versnipperde stemmen, niet op steun voor één specifieke ideologie.",
+      "Een groter aandeel voor de grootste lijst wijst op minder versnipperde stemmen, niet op steun voor één specifieke ideologie.",
       "De grootste lijst kan per gemeente verschillen; deze maatstaf vergelijkt stemconcentratie, niet de populariteit van één partij.",
     ],
     confounders: ["Gewest en kieskring", "Taalgebied", "Stedelijkheid", "Lokale coalities", "Leeftijdsopbouw"],
-    dataStatus: "real",
   },
 ];
 
@@ -40,17 +28,10 @@ export function getInsight(id: string | undefined): Insight | undefined {
   return INSIGHTS.find((i) => i.id === id);
 }
 
-/** Latest available value of any metric for a municipality. */
-export function getMetricValue(municipalityId: string, metric: MetricId): number {
-  switch (metric) {
-    case "density":
-    case "railAccess":
-      return getDerivedValue(municipalityId, metric);
-    case "leadingListShare":
-      return getElectionResult(municipalityId, 2024)?.leadingListShare ?? 0;
-    default:
-      return getValue(municipalityId, metric) ?? 0;
-  }
+/** Return only observed, official values; missing values are never imputed as zero. */
+export function getMetricValue(municipalityId: string, metric: MetricId): number | undefined {
+  if (metric === "leadingListShare") return getElectionResult(municipalityId, 2024)?.leadingListShare;
+  return getValue(municipalityId, metric);
 }
 
 export interface InsightPoint {
@@ -62,7 +43,7 @@ export interface InsightPoint {
 
 export interface InsightStats {
   points: InsightPoint[];
-  /** Pearson correlation coefficient computed on the selected dataset values. */
+  /** Pearson correlation coefficient computed on municipalities with both observations. */
   r: number;
   slope: number;
   intercept: number;
@@ -71,8 +52,8 @@ export interface InsightStats {
 export function pearson(xs: number[], ys: number[]): { r: number; slope: number; intercept: number } {
   const n = Math.min(xs.length, ys.length);
   if (n < 2) return { r: 0, slope: 0, intercept: 0 };
-  const mx = xs.reduce((a, b) => a + b, 0) / n;
-  const my = ys.reduce((a, b) => a + b, 0) / n;
+  const mx = xs.slice(0, n).reduce((a, b) => a + b, 0) / n;
+  const my = ys.slice(0, n).reduce((a, b) => a + b, 0) / n;
   let sxy = 0;
   let sxx = 0;
   let syy = 0;
@@ -89,13 +70,14 @@ export function pearson(xs: number[], ys: number[]): { r: number; slope: number;
 }
 
 export function getInsightStats(insight: Insight): InsightStats {
-  const points = getMunicipalities().map((m) => ({
-    municipalityId: m.id,
-    name: m.name,
-    x: getMetricValue(m.id, insight.x),
-    y: getMetricValue(m.id, insight.y),
-  }));
-  return { points, ...pearson(points.map((p) => p.x), points.map((p) => p.y)) };
+  const points = getMunicipalities().flatMap((municipality) => {
+    const x = getMetricValue(municipality.id, insight.x);
+    const y = getMetricValue(municipality.id, insight.y);
+    return x === undefined || y === undefined || !Number.isFinite(x) || !Number.isFinite(y)
+      ? []
+      : [{ municipalityId: municipality.id, name: municipality.name, x, y }];
+  });
+  return { points, ...pearson(points.map((point) => point.x), points.map((point) => point.y)) };
 }
 
 export function describeStrength(r: number): string {

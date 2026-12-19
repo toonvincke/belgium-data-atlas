@@ -4,7 +4,7 @@ import { CartesianGrid, ReferenceLine, Scatter, ScatterChart, Tooltip, XAxis, YA
 import { z } from "zod";
 
 import { AXIS_TICK, ChartFrame, GRID_STROKE, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
-import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { SourceTag } from "@/components/common/SourceTag";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/intelligence")({
       { title: "Inzichten · Belgium Insight" },
       {
         name: "description",
-        content: "Verkennende verbanden in Belgische openbare data. Een correlatie bewijst geen oorzakelijk verband; analyses kunnen officiële of illustratieve gegevens gebruiken.",
+        content: "Verkennende verbanden in Belgische openbare data, berekend op gevalideerde officiële gegevens. Een correlatie bewijst geen oorzakelijk verband.",
       },
       { property: "og:title", content: "Inzichten · Belgium Insight" },
       {
@@ -75,11 +75,12 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
   return (
     <Panel
       title={insight.title}
-      aside={insight.dataStatus === "demo" ? <DemoBadge label="Berekend op voorbeelddata" /> : <SourceTag source="elections" status="actual" />}
+      aside={<span className="text-xs text-muted-foreground">{insight.sourceLabel}</span>}
       bodyClassName="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
       <div className="min-w-0">
         <p className="text-[0.8125rem] text-muted-foreground">{insight.question}</p>
+        <p className="mt-1 text-xs text-subtle">Referentieperiode: {insight.referencePeriod}</p>
         <ChartFrame className="mt-3 h-80">
           <ScatterChart margin={{ top: 8, right: 16, bottom: 22, left: 4 }}>
             <CartesianGrid stroke={GRID_STROKE} />
@@ -125,7 +126,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
                 { x: xMin, y: stats.intercept + stats.slope * xMin },
                 { x: xMax, y: stats.intercept + stats.slope * xMax },
               ]}
-              stroke="var(--demo)"
+              stroke="var(--primary)"
               strokeDasharray="5 4"
               strokeOpacity={0.7}
               ifOverflow="extendDomain"
@@ -140,22 +141,22 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="rounded-md border border-border bg-background p-3">
-          <SectionLabel>{insight.dataStatus === "demo" ? "Patroon in de voorbeelddata" : "Patroon in de officiële data"}</SectionLabel>
+          <SectionLabel>Patroon in de officiële data</SectionLabel>
           <p className="mt-1.5 text-[0.9375rem] font-medium">{describeStrength(stats.r)}</p>
           <p className="mt-0.5 tabular-nums text-xs tabular-nums text-muted-foreground">
             {`r = ${formatValue({ decimals: 2 }, stats.r)} · n = ${stats.points.length} gemeenten`}
           </p>
         </div>
 
-        <div className="rounded-md border border-demo/30 bg-demo/5 p-3">
-          <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-demo">
+        <div className="rounded-md border border-border bg-muted/30 p-3">
+          <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-foreground">
             <TriangleAlert className="size-4" aria-hidden />
             Een correlatie bewijst geen oorzakelijk verband
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
             Twee dingen die samen bewegen kunnen een verborgen gemeenschappelijke oorzaak hebben, elkaar in beide
-            richtingen beïnvloeden of toevallig samenvallen. Met {stats.points.length} gegenereerde voorbeeldpunten is
-            dit patroon een aanleiding voor een vraag, geen bevinding.
+            richtingen beïnvloeden of toevallig samenvallen. Dit patroon is een beschrijvende samenhang tussen gemeenten,
+            geen bewijs van een oorzakelijk verband.
           </p>
         </div>
 
@@ -182,8 +183,8 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
         </div>
 
         <div className="mt-auto flex flex-col gap-0.5 border-t border-border pt-3">
-          <SourceTag source={x.proposedSource} status={insight.dataStatus === "real" ? "actual" : "proposed"} />
-          {y.proposedSource !== x.proposedSource && <SourceTag source={y.proposedSource} status={insight.dataStatus === "real" ? "actual" : "proposed"} />}
+          <SourceTag source={x.proposedSource} status="actual" />
+          {y.proposedSource !== x.proposedSource && <SourceTag source={y.proposedSource} status="actual" />}
         </div>
       </div>
     </Panel>
@@ -200,8 +201,8 @@ function IntelligencePage() {
       <PageHeader
         eyebrow="03 — Inzichten"
         title="Verbanden die vragen oproepen."
-        description="Paren van indicatoren die een nadere blik verdienen. Elk patroon is een vraag om te onderzoeken, nooit een conclusie: een correlatie bewijst geen oorzakelijk verband."
-        aside={<div className="flex flex-wrap items-center gap-2"><SourceTag source="elections" status="actual" /><DemoBadge label="1 voorbeeldanalyse" /></div>}
+        description="Verkennende verbanden op basis van gevalideerde Belgische statistieken. Elk patroon verdient context: een correlatie bewijst geen oorzakelijk verband."
+        aside={<div className="flex flex-wrap items-center gap-2"><SourceTag source="statbel" status="actual" /><SourceTag source="elections" status="actual" /></div>}
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
@@ -233,7 +234,7 @@ function IntelligencePage() {
                 <MiniScatter stats={stats} />
                 <span className="text-right">
                   <span className="block tabular-nums text-sm tabular-nums">{`r = ${formatValue({ decimals: 2 }, stats.r)}`}</span>
-                  <span className="block text-[0.6875rem] text-subtle">{insight.dataStatus === "demo" ? "voorbeelddata" : "officiële data"}</span>
+                  <span className="block text-[0.6875rem] text-subtle">{"officiële data"}</span>
                 </span>
               </span>
             </Route.Link>

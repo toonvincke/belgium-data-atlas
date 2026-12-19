@@ -20,9 +20,12 @@ import {
   getMunicipalities,
   getMunicipality,
   getRailStationCount,
+  getTransitStopCount,
   loadInfrabelNetwork,
+  loadTransitStops,
   getValue,
   type InfrabelNetwork,
+  type TransitStop,
   loadMunicipalityShapes,
   project,
   type LayerId,
@@ -32,6 +35,11 @@ import {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 10;
 const LAND = "var(--map-land)";
+const TRANSIT_COLOURS: Record<TransitStop["operator"], string> = {
+  delijn: "#2878c8",
+  stibmivb: "#009b70",
+  tec: "#e45151",
+};
 
 interface View {
   k: number;
@@ -78,6 +86,13 @@ function buildFills(layer: LayerId | undefined): Map<string, string> {
       const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
       fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
     }
+  } else if (layer === "density") {
+    const values = all.map((m) => getValue(m.id, "density") ?? 0);
+    const sorted = [...values].sort((a, b) => a - b);
+    all.forEach((m, i) => {
+      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
+      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
+    });
   } else if (layer === "medianAge") {
     const values = all.map((m) => getValue(m.id, "medianAge") ?? 0);
     const sorted = [...values].sort((a, b) => a - b);
@@ -185,6 +200,8 @@ export function BelgiumMap({
   const [loadFailed, setLoadFailed] = useState(false);
   const [infrabel, setInfrabel] = useState<InfrabelNetwork | null>(null);
   const [railLoadFailed, setRailLoadFailed] = useState(false);
+  const [transitStops, setTransitStops] = useState<TransitStop[]>([]);
+  const [transitLoadFailed, setTransitLoadFailed] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
 
@@ -213,6 +230,18 @@ export function BelgiumMap({
     };
   }, [layers, infrabel]);
 
+  useEffect(() => {
+    if (!layers.has("transitStops") || transitStops.length > 0) return;
+    let alive = true;
+    loadTransitStops().then(
+      (data) => alive && setTransitStops(data.stops),
+      () => alive && setTransitLoadFailed(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [layers, transitStops.length]);
+
   const projectedRailLines = useMemo(
     () => (infrabel?.lines ?? []).map((line) => ({
       id: line.id,
@@ -231,6 +260,63 @@ export function BelgiumMap({
     () => new Set(projectedStations.map((station) => station.municipalityId).filter((id): id is string => Boolean(id))),
     [projectedStations],
   );
+  const projectedTransitStops = useMemo(
+    () => transitStops.map((stop) => ({ ...stop, ...project(stop.lon, stop.lat) })),
+    [transitStops],
+  );
+  const visibleTransitStops = useMemo(
+    () => projectedTransitStops.filter((stop) => {
+      const x = stop.x * view.k + view.x;
+      const y = stop.y * view.k + view.y;
+      return x >= -12 && x <= MAP_WIDTH + 12 && y >= -12 && y <= MAP_HEIGHT + 12;
+    }),
+    [projectedTransitStops, view],
+  );
+
+  const displayedTransitStops = useMemo(() => {
+    const cellSize = view.k >= 5 ? 0 : view.k >= 3.5 ? 2.5 : 5;
+    if (cellSize === 0) return visibleTransitStops;
+    const clusters = new Map<string, {
+      id: string;
+      name: string;
+      operator: TransitStop["operator"];
+      operatorLabel: string;
+      municipalityId: string | null;
+      sumX: number;
+      sumY: number;
+      memberCount: number;
+      stopCount: number;
+    }>();
+    for (const stop of visibleTransitStops) {
+      const key = `${stop.operator}:${Math.floor(stop.x / cellSize)}:${Math.floor(stop.y / cellSize)}`;
+      const cluster = clusters.get(key);
+      if (cluster) {
+        cluster.sumX += stop.x;
+        cluster.sumY += stop.y;
+        cluster.memberCount += 1;
+        cluster.stopCount += stop.stopCount;
+        if (cluster.municipalityId !== stop.municipalityId) cluster.municipalityId = null;
+      } else {
+        clusters.set(key, {
+          id: key,
+          name: stop.name,
+          operator: stop.operator,
+          operatorLabel: stop.operatorLabel,
+          municipalityId: stop.municipalityId,
+          sumX: stop.x,
+          sumY: stop.y,
+          memberCount: 1,
+          stopCount: stop.stopCount,
+        });
+      }
+    }
+    return [...clusters.values()].map((cluster) => ({
+      ...cluster,
+      x: cluster.sumX / cluster.memberCount,
+      y: cluster.sumY / cluster.memberCount,
+    }));
+  }, [visibleTransitStops, view.k]);
+
   const fillLayer = getFillLayer([...layers]);
   const fills = useMemo(() => buildFills(fillLayer), [fillLayer]);
   const scale = useMemo(() => (fillLayer ? getLayerScale(fillLayer) : undefined), [fillLayer]);
@@ -359,6 +445,7 @@ export function BelgiumMap({
       : getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
+  const density = getIndicator("density");
   const unemployment = getIndicator("unemployment");
   const income = getIndicator("income");
   const employmentRate = getIndicator("employmentRate");
@@ -527,6 +614,31 @@ export function BelgiumMap({
             </text>
           )}
 
+          {show("transitStops") && view.k >= 2.2 && (
+            <g pointerEvents="none">
+              {displayedTransitStops.map((stop) => (
+                <circle
+                  key={stop.id}
+                  cx={stop.x}
+                  cy={stop.y}
+                  r={(1.35 + (view.k >= 5 ? 0 : Math.min(2, Math.sqrt(stop.stopCount) * 0.18))) * inv}
+                  fill={selectedId === stop.municipalityId ? "var(--primary)" : TRANSIT_COLOURS[stop.operator]}
+                  stroke="var(--background)"
+                  strokeWidth={0.45}
+                  vectorEffect="non-scaling-stroke"
+                  opacity={selectedId && stop.municipalityId !== selectedId ? 0.55 : 0.9}
+                >
+                  <title>{`${stop.stopCount} ${stop.operatorLabel} halte(n)`}</title>
+                </circle>
+              ))}
+            </g>
+          )}
+          {show("transitStops") && transitStops.length === 0 && view.k >= 2.2 && (
+            <text x={MAP_WIDTH / 2} y={MAP_HEIGHT / 2} textAnchor="middle" className="fill-muted-foreground text-sm" pointerEvents="none">
+              {transitLoadFailed ? "OV-haltes konden niet geladen worden." : "OV-haltes laden…"}
+            </text>
+          )}
+
           {/* Names: more appear as you zoom in */}
           <g pointerEvents="none">
             {nodes.map((n) => {
@@ -573,6 +685,7 @@ export function BelgiumMap({
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
               <dt className="text-muted-foreground">Bevolking (2026)</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
+              {fillLayer === "density" && density && <><dt className="text-muted-foreground">Bevolkingsdichtheid</dt><dd className="text-right font-semibold tabular-nums">{formatValue(density, getValue(hovered.id, "density"))} inw./km²</dd></>}
               {show("unemployment") && (
                 <>
                   <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
@@ -585,6 +698,12 @@ export function BelgiumMap({
                 <>
                   <dt className="text-muted-foreground">Stations en stopplaatsen</dt>
                   <dd className="text-right font-semibold tabular-nums">{getRailStationCount(hovered.id)}</dd>
+                </>
+              )}
+              {show("transitStops") && (
+                <>
+                  <dt className="text-muted-foreground">OV-haltes</dt>
+                  <dd className="text-right font-semibold tabular-nums">{getTransitStopCount(hovered.id)}</dd>
                 </>
               )}
               {show("income") && (
@@ -649,7 +768,7 @@ export function BelgiumMap({
       <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2">
         <div className="flex max-w-full flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-border bg-card/95 px-3 py-2 text-xs font-medium text-muted-foreground shadow-depth backdrop-blur-sm">
           {layers.size === 0 && <span>Geen lagen actief. Zet er een aan in de lagenlijst.</span>}
-          {layers.size > 0 && !fillLayer && !show("rail") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
+          {layers.size > 0 && !fillLayer && !show("rail") && !show("transitStops") && <span>Beweeg over een gemeente voor details, klik om ze te selecteren.</span>}
           {scale && (
             <span className="flex flex-col gap-1" data-testid="map-legend">
               <span className="font-bold text-foreground">{`Kleur = ${scale.label}`}</span>
@@ -657,7 +776,7 @@ export function BelgiumMap({
                 {`laag · ${scale.min}`}
                 <span
                   className="h-2 w-20 rounded-full"
-                  style={{ background: `linear-gradient(to right, ${LAND}, var(${(fillLayer === "population" || fillLayer === "medianAge") ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
+                  style={{ background: `linear-gradient(to right, ${LAND}, var(${(fillLayer === "population" || fillLayer === "density" || fillLayer === "medianAge") ? "--scale-pop" : fillLayer === "income" ? "--scale-income" : fillLayer === "employmentRate" ? "--scale-employment" : "--scale-rate"}))` }}
                   aria-hidden
                 />
                 {`${scale.max} · hoog`}
@@ -673,6 +792,15 @@ export function BelgiumMap({
                   {l.label} ({l.count})
                 </span>
               ))}
+            </span>
+          )}
+          {show("transitStops") && (
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-bold text-foreground">OV-haltes</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.delijn }} aria-hidden />De Lijn</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.stibmivb }} aria-hidden />MIVB/STIB</span>
+              <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.tec }} aria-hidden />TEC</span>
+              <span className="text-subtle">{view.k < 2.2 ? "Zoom in om haltes te zien" : transitLoadFailed ? "Gegevens niet geladen" : `${displayedTransitStops.length.toLocaleString("nl-BE")} markers · ${visibleTransitStops.length.toLocaleString("nl-BE")} locaties`}</span>
             </span>
           )}
           {show("rail") && (

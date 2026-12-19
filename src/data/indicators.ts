@@ -1,10 +1,9 @@
-import { clamp, hash01 } from "./demo";
-import { getMunicipalities, getMunicipality } from "./municipalities";
+import { getMunicipalities } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
+import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
 import ageStructureData from "./generated/statbel-age-structure-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
-import { getCensusLabourMarket } from "./census";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
@@ -15,10 +14,12 @@ export const LATEST_YEAR = 2024;
 
 type FiscalIncomeRecord = (typeof fiscalIncome.municipalities)[number];
 type PopulationRecord = (typeof populationData.municipalities)[number];
+type PopulationDensityRecord = (typeof populationDensityData.municipalities)[number];
 type AgeStructureRecord = (typeof ageStructureData.municipalities)[number];
 type RvaRecord = (typeof rvaData.municipalities)[number];
 const INCOME_BY_MUNICIPALITY = new Map(fiscalIncome.municipalities.map((row) => [row.id, row] as const));
 const POPULATION_BY_MUNICIPALITY = new Map(populationData.municipalities.map((row) => [row.id, row] as const));
+const POPULATION_DENSITY_BY_MUNICIPALITY = new Map(populationDensityData.municipalities.map((row) => [row.id, row] as const));
 const AGE_BY_MUNICIPALITY = new Map(ageStructureData.municipalities.map((row) => [row.id, row] as const));
 const RVA_BY_MUNICIPALITY = new Map(rvaData.municipalities.map((row) => [row.id, row] as const));
 
@@ -33,6 +34,15 @@ const INDICATORS: Indicator[] = [
     proposedSource: "statbel",
   },
   {
+    id: "density",
+    label: "Bevolkingsdichtheid",
+    shortLabel: "Dichtheid",
+    unit: "inwoners/km²",
+    decimals: 1,
+    description: "Officiële Statbel-bevolkingsdichtheid per gemeente op 1 januari, 1992–2026. De historische oppervlakte per jaar is meegenomen.",
+    proposedSource: "statbel",
+  },
+  {
     id: "unemployment",
     label: "RVA-werkzoekende werklozen",
     shortLabel: "RVA-werklozen",
@@ -40,24 +50,6 @@ const INDICATORS: Indicator[] = [
     decimals: 1,
     description: "Gemiddeld aantal uitkeringsgerechtigde volledig werklozen die als werkzoekend geregistreerd staan (UVW-WZ). Dit is geen ILO-werkloosheidsgraad en omvat niet alle werkzoekenden. RVA, jaargemiddelden 2017–2026; 2026 t/m oktober.",
     proposedSource: "rva",
-  },
-  {
-    id: "employmentRate",
-    label: "Werkgelegenheidsgraad (20-64)",
-    shortLabel: "Werkgelegenheidsgraad",
-    unit: "%",
-    decimals: 1,
-    description: "Aandeel van de bevolking van 20 tot en met 64 jaar dat werkt, volgens de Statbel Census 2021.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "censusUnemploymentRate",
-    label: "Werkloosheidsgraad (15-64)",
-    shortLabel: "Werkloosheidsgraad",
-    unit: "%",
-    decimals: 1,
-    description: "Aandeel van de beroepsbevolking van 15 tot en met 64 jaar dat werkloos is, volgens de Statbel Census 2021.",
-    proposedSource: "statbel",
   },
   {
     id: "income",
@@ -81,24 +73,6 @@ const INDICATORS: Indicator[] = [
 
 const DERIVED_METRICS: Metric[] = [
   {
-    id: "density",
-    label: "Bevolkingsdichtheid",
-    shortLabel: "Dichtheid",
-    unit: "inw./km²",
-    decimals: 0,
-    description: "Inwoners per vierkante kilometer.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "railAccess",
-    label: "Score spoorbereikbaarheid",
-    shortLabel: "Spoorbereikbaarheid",
-    unit: "/ 100",
-    decimals: 0,
-    description: "Voorlopige score voor hoe goed een gemeente per spoor bereikbaar is.",
-    proposedSource: "infrabel",
-  },
-  {
     id: "leadingListShare",
     label: "Aandeel grootste lijst",
     shortLabel: "Grootste lijst",
@@ -109,19 +83,21 @@ const DERIVED_METRICS: Metric[] = [
   },
 ];
 
-/** Two hidden demo factors so indicators relate to each other in a plausible way. */
-export function latent(m: Municipality): { urban: number; wealth: number } {
-  const urban = clamp(((m.sizeClass - 1) / 4) * 0.7 + 0.3 * hash01(`${m.id}:u`), 0, 1);
-  const wealth = hash01(`${m.id}:w`);
-  return { urban, wealth };
-}
-
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "population") {
     const record = POPULATION_BY_MUNICIPALITY.get(m.id);
     return record
       ? POPULATION_YEARS.flatMap((year, index) => {
           const value = record.populationByYear[index];
+          return value === undefined ? [] : [{ year, value }];
+        })
+      : [];
+  }
+  if (id === "density") {
+    const record = POPULATION_DENSITY_BY_MUNICIPALITY.get(m.id);
+    return record
+      ? POPULATION_YEARS.flatMap((year, index) => {
+          const value = record.densityByYear[index];
           return value === undefined ? [] : [{ year, value }];
         })
       : [];
@@ -139,16 +115,6 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
   }
-  if (id === "employmentRate") {
-    const record = getCensusLabourMarket(m.id);
-    return record ? [{ year: 2021, value: record.age20to64.employmentRate }] : [];
-  }
-  if (id === "censusUnemploymentRate") {
-    const record = getCensusLabourMarket(m.id);
-    return record && record.age15to64.unemploymentRate !== null
-      ? [{ year: 2021, value: record.age15to64.unemploymentRate }]
-      : [];
-  }
   if (id === "medianAge") {
     const record = AGE_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2026, value: record.medianAge }] : [];
@@ -162,16 +128,15 @@ for (const m of getMunicipalities()) {
 }
 
 export function getIndicatorYears(indicator: IndicatorId): number[] {
-  if (indicator === "population") return [...POPULATION_YEARS];
+  if (indicator === "population" || indicator === "density") return [...POPULATION_YEARS];
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
-  if (indicator === "employmentRate" || indicator === "censusUnemploymentRate") return [2021];
   if (indicator === "medianAge") return [2026];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "unemployment" || indicator === "employmentRate" || indicator === "censusUnemploymentRate" || indicator === "medianAge";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
@@ -180,6 +145,10 @@ export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | un
 
 export function getPopulation(municipalityId: string): PopulationRecord | undefined {
   return POPULATION_BY_MUNICIPALITY.get(municipalityId);
+}
+
+export function getPopulationDensity(municipalityId: string): PopulationDensityRecord | undefined {
+  return POPULATION_DENSITY_BY_MUNICIPALITY.get(municipalityId);
 }
 
 export function getAgeStructure(municipalityId: string): AgeStructureRecord | undefined {
@@ -216,17 +185,6 @@ export function getValue(
   const availableYears = getIndicatorYears(indicator);
   const targetYear = year ?? availableYears[availableYears.length - 1] ?? LATEST_YEAR;
   return getSeries(municipalityId, indicator).find((p) => p.year === targetYear)?.value;
-}
-
-/** Latest demo value for any metric, including the derived ones. */
-export function getDerivedValue(municipalityId: string, metric: "density" | "railAccess"): number {
-  const m = getMunicipality(municipalityId);
-  if (!m) return 0;
-  const { urban } = latent(m);
-  const n = hash01(`${m.id}:${metric}`);
-  if (metric === "density") return Math.round(180 + 2900 * urban ** 1.6 + 250 * n);
-  const score = Math.round(clamp(22 + 62 * urban + 14 * (n - 0.5), 0, 100));
-  return m.id === "82039" ? Math.min(score, 18) : score;
 }
 
 export function formatValue(metric: Pick<Metric, "decimals">, value: number | undefined): string {

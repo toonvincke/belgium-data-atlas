@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
-import { DemoBadge, SourceTag } from "@/components/common/DemoBadge";
+import { SourceTag } from "@/components/common/SourceTag";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -41,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings- en leeftijdsgegevens, de welvaartsindex en RVA-werkzoekenden.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids- en leeftijdsgegevens, de welvaartsindex en RVA-werkzoekenden.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, leeftijds- en inkomensgegevens en RVA-werkloosheidsstatistieken.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids-, leeftijds- en inkomensgegevens en RVA-werkloosheidsstatistieken.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -85,9 +85,7 @@ function StatisticsPage() {
 
   const colorOf = (id: string) => SERIES_COLORS[comparedIds.indexOf(id)] ?? "var(--subtle)";
   const fmt = (v: number | undefined) => formatValue(indicator, v);
-  const dataBadge = isRealIndicator(indicator.id)
-    ? <SourceTag source={indicator.proposedSource} status="actual" />
-    : <DemoBadge />;
+  const dataBadge = <SourceTag source={indicator.proposedSource} status="actual" />;
 
   const trend = years.map((year) => {
     const row: Record<string, number> = { year };

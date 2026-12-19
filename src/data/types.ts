@@ -16,8 +16,6 @@ export interface Municipality {
   /** Centre point of the municipality, used to place labels and markers. */
   lon: number;
   lat: number;
-  /** 1 (small) to 5 (large): drives demo value ranges, not a real classification. */
-  sizeClass: 1 | 2 | 3 | 4 | 5;
 }
 
 /** One municipality outline, already projected into the map's viewBox as an SVG path. */
@@ -26,8 +24,8 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "income" | "medianAge";
-export type MetricId = IndicatorId | "density" | "railAccess" | "leadingListShare";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge";
+export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {
   id: MetricId;
@@ -49,7 +47,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "medianAge" | "income" | "employmentRate" | "censusUnemploymentRate" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional";
+export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
 
 export interface MapLayer {
   id: LayerId;
@@ -65,11 +63,6 @@ export interface LayerGroup {
   id: string;
   label: string;
   layers: MapLayer[];
-}
-
-export interface RailLink {
-  from: string;
-  to: string;
 }
 
 export interface ElectionList {
@@ -100,10 +93,11 @@ export interface Insight {
   y: MetricId;
   readings: string[];
   confounders: string[];
-  dataStatus: "real" | "demo";
+  sourceLabel: string;
+  referencePeriod: string;
 }
 
-export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections";
+export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections" | "mobility";
 
 export interface DataSource {
   id: SourceId;
