@@ -48,6 +48,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: official list of the 565 current municipalities.
 - `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income values, RVA-UVW-WZ counts.
+- `income-aggregates.ts`: validated fiscal-income context for province, region, German-speaking Community and Belgium.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
 - `transit.ts`: lazy-loads De Lijn, MIVB/STIB and TEC GTFS stop locations and exposes per-municipality operator counts.
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
@@ -56,6 +57,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `generated/statbel-households-2026.json`: private and collective household counts and household types for all 565 municipalities, plus official province, region and Belgium aggregates (1 January 2026).
 - `generated/statbel-population-1992-2026.json`: population by municipality and year, harmonised to current 2025 NIS codes.
 - `generated/statbel-population-density-1992-2026.json`: official density per km² and municipal surface area by year for all 565 current municipalities.
+- `generated/statbel-fiscal-income-aggregates-2024.json`: directly published Statbel province, region, Belgium and German-speaking Community fiscal-income aggregates, reconciled against municipal totals (income year 2024).
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
 - `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
 - `generated/infrabel-station-counts.json`: Infrabel station/stop counts assigned to municipalities.
@@ -70,6 +72,7 @@ Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
 - `scripts/ingest_statbel_density.py`
 - `scripts/ingest_statbel_income.py`
+- `scripts/ingest_statbel_income_aggregates.py`
 - `scripts/ingest_statbel_households.py`
 - `scripts/ingest_rva_unemployment.py`
 - `scripts/ingest_infrabel.py`
