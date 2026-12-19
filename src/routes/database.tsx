@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Search } from "lucide-react";
+import { Check, ExternalLink, Search } from "lucide-react";
 import { z } from "zod";
 
 import { Chip } from "@/components/common/Chip";
@@ -87,6 +87,25 @@ function DatasetDetail({ dataset }: { dataset: Dataset }) {
           </div>
         ))}
       </dl>
+
+      <div>
+        <SectionLabel className="mb-2">Officiële databron</SectionLabel>
+        <a
+          href={dataset.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-[0.8125rem] font-medium text-primary transition-colors hover:bg-accent/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="min-w-0 break-all">{source.publisher} · {source.portal}</span>
+          <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+          <span className="sr-only">(opent in een nieuw tabblad)</span>
+        </a>
+        <p className="mt-1.5 text-xs leading-relaxed text-subtle">
+          {dataset.status === "validated"
+            ? "Raadpleeg de oorspronkelijke publicatie en bronvoorwaarden via deze link."
+            : "Dit is de officiële referentiebron voor deze voorgestelde dataset; de concrete gegevensselectie moet nog worden bevestigd."}
+        </p>
+      </div>
 
       <div>
         <SectionLabel className="mb-2">Status van het inladen</SectionLabel>
