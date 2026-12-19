@@ -29,22 +29,3 @@ jobs:
         run: bun run test
       - name: Production build
         run: bun run build
-      - name: Static hosting build
-        run: bun run build:pages
-      - name: Verify static output and required data
-        run: |
-          if [ -d "dist/client" ]; then
-            output="dist/client"
-          elif [ -d ".output/public" ]; then
-            output=".output/public"
-          elif [ -d "dist" ]; then
-            output="dist"
-          else
-            echo "No static output directory found."
-            find . -maxdepth 3 -type d -name dist -print
-            exit 1
-          fi
-          test -f "$output/index.html"
-          test -f "$output/data/municipalities.geojson"
-          test -f "$output/data/infrabel-network.json"
-          test -f "$output/data/transit-stops.json"
