@@ -329,7 +329,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </div>
           </div>
           <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
-            {ADI_METADATA.medianDefinition} Armoededrempel 2024: €{formatValue({ decimals: 0 }, ADI_METADATA.administrativePovertyThreshold2024)}. {ADI_METADATA.limitation} {ADI_METADATA.benchmarkNote}
+            {ADI_METADATA.medianDefinition} {ADI_METADATA.povertyDefinition} Armoededrempel 2024: €{formatValue({ decimals: 0 }, ADI_METADATA.administrativePovertyThreshold2024)}. {ADI_METADATA.qualityDefinition} {ADI_METADATA.limitation} {ADI_METADATA.benchmarkNote} {ADI_METADATA.communityNote}
           </p>
           <a href={ADI_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
             Statbel ADI-bron <ArrowUpRight className="size-3" aria-hidden />
