@@ -25,7 +25,7 @@ const DATASETS: Dataset[] = [
     source: "statbel",
     theme: "Demografie",
     description: "Officiële bevolking op 1 januari per gemeente, 1992-2026. Historische gemeentecijfers zijn via de officiële REFNIS-fusietabellen geharmoniseerd naar de huidige 565 gemeenten.",
-    granularity: "565 gemeenten",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten, Duitstalige Gemeenschap en België",
     expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
     feeds: ["Verkennen · Bevolking", "Statistieken · Bevolking"],
