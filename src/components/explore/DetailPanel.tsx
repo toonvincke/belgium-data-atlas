@@ -23,6 +23,7 @@ import {
   getTransitStopCounts,
   getAgeComposition,
   getRegionalAgeComposition,
+  getProvinceAgeComposition,
   getBelgiumAgeComposition,
   AGE_COMPOSITION_METADATA,
   getValue,
@@ -149,6 +150,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const transitStopCounts = getTransitStopCounts(m.id);
   const ageComposition = getAgeComposition(m.id);
   const regionalAgeComposition = getRegionalAgeComposition(m.region);
+  const provinceAgeComposition = getProvinceAgeComposition(m.province);
   const belgiumAgeComposition = getBelgiumAgeComposition();
 
   return (
@@ -271,7 +273,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         </section>
       )}
 
-      {regionalAgeComposition && belgiumAgeComposition && (
+      {provinceAgeComposition && regionalAgeComposition && belgiumAgeComposition && (
         <section>
           <SectionLabel className="mb-1.5">Regionale en nationale context</SectionLabel>
           <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
@@ -279,6 +281,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           </p>
           <div className="grid grid-cols-2 gap-2">
             {[
+              { label: m.province, value: provinceAgeComposition },
               { label: m.region, value: regionalAgeComposition },
               { label: "België", value: belgiumAgeComposition },
             ].map(({ label, value }) => (
