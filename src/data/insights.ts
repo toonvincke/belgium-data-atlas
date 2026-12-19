@@ -5,20 +5,6 @@ import type { Insight, MetricId } from "./types";
 
 const INSIGHTS: Insight[] = [
   {
-    id: "density-age",
-    title: "Bevolkingsdichtheid en leeftijd",
-    question: "Hoe hangt de bevolkingsdichtheid samen met de mediane leeftijd van gemeenten op 1 januari 2026?",
-    x: "density",
-    y: "medianAge",
-    sourceLabel: "Statbel",
-    referencePeriod: "Bevolkingsdichtheid en leeftijdsstructuur op 1 januari 2026",
-    readings: [
-      "Een verschil tussen dichtbevolkte en dunbevolkte gemeenten kan samengaan met verschillen in leeftijdsopbouw.",
-      "Dit is een vergelijking tussen gemeenten; ze zegt niets rechtstreeks over de leeftijd of woonkeuze van individuele inwoners.",
-    ],
-    confounders: ["Woningmarkt", "Studentenpopulatie", "Migratie", "Gezinssamenstelling", "Gewest en stedelijkheid"],
-  },
-  {
     id: "income-election",
     title: "Welvaart en concentratie van stemmen",
     question: "Hangt de fiscale welvaartsindex samen met het aandeel van de grootste lijst bij de Kamerverkiezingen van 2024?",
@@ -31,20 +17,6 @@ const INSIGHTS: Insight[] = [
       "De grootste lijst kan per gemeente verschillen; deze maatstaf vergelijkt stemconcentratie, niet de populariteit van één partij.",
     ],
     confounders: ["Gewest en kieskring", "Taalgebied", "Stedelijkheid", "Lokale coalities", "Leeftijdsopbouw"],
-  },
-  {
-    id: "employment-unemployment",
-    title: "Werkgelegenheid en werkloosheid",
-    question: "Hoe hangen de gemeentelijke werkgelegenheids- en werkloosheidsgraden uit de Statbel Census 2021 samen?",
-    x: "employmentRate",
-    y: "censusUnemploymentRate",
-    sourceLabel: "Statbel · Census 2021",
-    referencePeriod: "Arbeidsmarktpositie eind 2020 · Census-referentiejaar 2021",
-    readings: [
-      "De werkgelegenheidsgraad gebruikt de bevolking van 20–64 jaar als noemer; de werkloosheidsgraad gebruikt de actieve bevolking van 15–64 jaar.",
-      "De twee percentages beschrijven verschillende populaties en noemers. Ze zijn dus niet elkaars complement.",
-    ],
-    confounders: ["Leeftijdsopbouw", "Opleidingsniveau", "Pendelmobiliteit", "Regionale arbeidsmarkt", "Economische structuur"],
   },
 ];
 
