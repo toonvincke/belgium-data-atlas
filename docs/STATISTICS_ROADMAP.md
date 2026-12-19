@@ -25,28 +25,29 @@ Regional and community-level context is a required part of every category, not a
 - Reconcile regional totals to the national total where categories are mutually exclusive and exhaustive. Document any residuals, exclusions or coverage differences.
 - Every displayed aggregate needs a plain-language explanation, source link, reference period and a clear label identifying whether it is directly published or calculated.
 
-## Implementation order
+## Implementation order — five new statistics domains
 
-1. **Demografie en huishoudens**
-   - Population and age structure.
-   - Private households by type, household size and household composition.
-   - Municipal, provincial, regional, community (where methodologically valid) and national context.
-2. **Inkomen en welvaart**
-   - Broad, commonly used income and prosperity indicators; avoid niche snapshot indicators.
-   - Publish aggregate values with the correct population/household denominator and income year.
-3. **Werk en arbeidsmarkt**
-   - Clearly distinguish survey-based ILO employment/unemployment rates from administrative counts such as RVA benefit recipients.
-   - Include regional/community context where the source permits; do not relabel administrative counts as unemployment rates.
-4. **Huisvesting en vastgoed**
-   - Housing stock, housing types, tenure and robust property-price indicators.
-   - Aggregate transaction-based indicators using counts/weighted statistics, not averages of municipal averages.
-5. **Onderwijs**
-   - Educational attainment, enrolment and other broadly used indicators.
-   - Community-level coverage is especially important, but must follow the competent authority and source population definitions.
-6. **Mobiliteit en verkeersveiligheid**
-   - Road safety and mobility indicators with consistent geographic attribution and exposure denominators where available.
-7. **Integrale eindcontrole**
-   - Verify data provenance, licences, reference periods, geographic crosswalks, definitions, aggregation formulas, municipal filters, profile explanations and production builds.
+The five domains below are implemented strictly one at a time. A domain is not complete until official sources, reproducible import, geographic coverage, aggregation logic, UI integration, documentation, tests and Worker-compatible production build are validated and its pull request is merged. Do not begin the next domain while the previous one remains incomplete.
+
+1. **Economie en welvaart** — GitHub issue #16 (active; domain 1/5)
+   - Fiscal income, income distribution and official prosperity indicators.
+   - Employment, ILO unemployment and activity rates only where the source supports robust geographic publication.
+   - Keep administrative counts such as RVA UVW-WZ distinct from survey-based unemployment rates.
+   - Wages, poverty/inequality and business dynamics only where official definitions, coverage and statistical reliability support publication.
+2. **Onderwijs** — GitHub issue #18 (queued; domain 2/5)
+   - Educational attainment, enrolment, participation, early school leaving and institution/capacity indicators.
+   - Distinguish learner residence from institution location and respect the different Community education systems.
+3. **Criminaliteit en veiligheid** — GitHub issue #19 (queued; domain 3/5)
+   - Registered crime by broad category and time, road safety, and carefully selected justice/safety indicators.
+   - Distinguish recorded offences, victimisation, suspects, prosecutions and convictions; document police-zone geography and reporting effects.
+4. **Migratie en asiel** — GitHub issue #20 (queued; domain 4/5)
+   - Immigration/emigration, foreign population, nationality acquisitions, asylum applications/decisions/statuses and reception indicators.
+   - Distinguish stocks from flows and nationality, country of birth, migration background and residence status.
+5. **Wonen en vastgoed** — GitHub issue #21 (queued; domain 5/5)
+   - Housing stock/types/tenure, robust transaction prices, rental indicators, building permits, new construction, social housing and housing quality.
+   - Distinguish medians, means, asking prices and price indices; aggregate transaction data with correct weighting.
+
+After these five domains, perform an integrated quality audit across definitions, source licences, reference periods, geographic crosswalks, aggregation formulas, profile explanations, catalogue metadata and production build. Do not add map layers as a side effect of profile or comparison statistics.
 
 ## Release and validation policy
 
