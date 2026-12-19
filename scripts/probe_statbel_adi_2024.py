@@ -1,7 +1,19 @@
 #!/usr/bin/env python3
 """Inspect official Statbel ADI 2024 workbook layouts in CI."""
-import io, urllib.request
+import io, re, urllib.request, zipfile
 from openpyxl import load_workbook
+
+def sanitize_xlsx(payload):
+    source=zipfile.ZipFile(io.BytesIO(payload))
+    output=io.BytesIO()
+    with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as target:
+        for item in source.infolist():
+            data=source.read(item.filename)
+            if item.filename=="docProps/core.xml":
+                data=re.sub(rb"<dcterms:(?:created|modified)\\b[^>]*>.*?</dcterms:(?:created|modified)>",b"",data,flags=re.DOTALL)
+            target.writestr(item,data)
+    source.close()
+    return output.getvalue()
 
 URLS={
  "ADI_T1":"https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T1_STATBEL_NL.xlsx",
@@ -13,7 +25,7 @@ for label,url in URLS.items():
  with urllib.request.urlopen(req,timeout=120) as response:
   payload=response.read()
   print(f"\n=== {label} HTTP {response.status} bytes={len(payload):,} url={response.geturl()} ===")
- wb=load_workbook(io.BytesIO(payload),read_only=True,data_only=True)
+ wb=load_workbook(io.BytesIO(sanitize_xlsx(payload)),read_only=True,data_only=True)
  print("SHEETS",wb.sheetnames)
  for sheet in wb.worksheets:
   print(f"SHEET {sheet.title!r} rows={sheet.max_row} cols={sheet.max_column}")
