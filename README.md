@@ -6,7 +6,7 @@ A **frontend-only Belgian public-data exploration app**.
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population density on 1 January, 1992–2026, including annual municipal surface area, harmonised to all 565 current municipalities.
 > - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level age figures are not derived where the source has no valid Community classification.
-- Statbel household counts and household types on 1 January 2026, covering all 565 municipalities with directly published province, region and national aggregates reconciled against municipal sums.
+> - Statbel household counts and household types on 1 January 2026, covering all 565 municipalities with directly published province, region and national aggregates reconciled against municipal sums.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 > - Infrabel main tracks in operation.
