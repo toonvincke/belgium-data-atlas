@@ -288,7 +288,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             <>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-sm border border-border bg-card p-3">
-                  <p className="text-xs text-muted-foreground">Mediaan equivalent beschikbaar inkomen</p>
+                  <p className="text-xs text-muted-foreground">Mediaan equivalent administratief beschikbaar inkomen</p>
                   <p className="mt-1 text-xl font-extrabold tabular-nums">€{formatValue({ decimals: 0 }, adiContext.municipality.medianIncome ?? undefined)}</p>
                 </div>
                 <div className="rounded-sm border border-border bg-card p-3">
