@@ -119,7 +119,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
@@ -216,11 +216,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirteen validated datasets", () => {
+  it("has unique dataset identifiers and exactly fourteen validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(13);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(14);
   });
 
   it("covers all six sources in the catalogue", () => {
