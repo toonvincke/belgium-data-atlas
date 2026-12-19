@@ -20,6 +20,10 @@ A **frontend-only Belgian public-data exploration app**.
 
 The interface is in Dutch.
 
+## Statistics coverage standard
+
+Every statistics category is planned for municipal, provincial, regional and national context, plus community-level aggregates wherever the official definitions and source coverage support valid figures. Regions and Communities are treated as distinct concepts; Brussels is never assigned to one Community by assumption. Aggregation formulas, denominators, reference periods and source links must be documented. See [`docs/STATISTICS_ROADMAP.md`](docs/STATISTICS_ROADMAP.md) for the mandatory coverage and validation rules.
+
 ## What is in it
 
 | Section | What it does |
