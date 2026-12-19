@@ -216,7 +216,7 @@ function StatisticsPage() {
       </p>
       {(indicator.id === "adiMedianIncome" || indicator.id === "adiPovertyRisk") && (
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {ADI_METADATA.qualityDefinition} {ADI_METADATA.herstappeNote} {ADI_METADATA.benchmarkNote}
+          {ADI_METADATA.qualityDefinition} {ADI_METADATA.herstappeNote} {ADI_METADATA.benchmarkNote} {ADI_METADATA.communityNote}
         </p>
       )}
 
