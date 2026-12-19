@@ -41,7 +41,7 @@ jobs:
             output="dist"
           else
             echo "No static output directory found."
-            find . -maxdepth 3 -type d \\( -name public -o -name dist \\) -print
+            find . -maxdepth 3 -type d -name dist -print
             exit 1
           fi
           test -f "$output/index.html"
