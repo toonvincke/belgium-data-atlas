@@ -40,9 +40,17 @@ import json
 municipalities=json.loads((__import__("pathlib").Path(__file__).resolve().parents[1]/"src/data/generated/municipalities.json").read_text(encoding="utf-8"))
 current={str(m["id"]).zfill(5):m["name"] for m in municipalities}
 
-def summarize(sheet, first_data_row, label):
+def summarize(sheet, label):
+    header_row=None
+    for row_number,row in enumerate(sheet.iter_rows(min_row=1,max_row=12,min_col=1,max_col=2,values_only=True),start=1):
+        first=str(row[0]).replace("\\n"," ").strip().lower() if row[0] is not None else ""
+        second=str(row[1]).strip().lower() if row[1] is not None else ""
+        if first.startswith("nis") and second=="gemeente":
+            header_row=row_number
+            break
+    if header_row is None: raise ValueError(f"NIS/Gemeente header not found in {label}")
     seen={}
-    for row in sheet.iter_rows(min_row=first_data_row,min_col=1,max_col=2,values_only=True):
+    for row in sheet.iter_rows(min_row=header_row+1,min_col=1,max_col=2,values_only=True):
         value=row[0]
         if value is None: continue
         if isinstance(value,(int,float)) and float(value).is_integer(): nis=str(int(value)).zfill(5)
@@ -62,11 +70,25 @@ def summarize(sheet, first_data_row, label):
 # T1: three title/header rows; T2: four rows before the first municipality.
 # Reload the small workbooks for the coverage comparison.
 for label,url,sheet_name,first_data_row in [
- ("T1","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T1_STATBEL_NL.xlsx","2024",4),
- ("T2","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T2_STATBEL_NL.xlsx","Mediaan",5),
+ ("T1","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T1_STATBEL_NL.xlsx","2024"),
+ ("T2","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T2_STATBEL_NL.xlsx","Mediaan"),
 ]:
  req=urllib.request.Request(url,headers={"User-Agent":"BelgiumInsight-ADI-coverage/1.0"})
  with urllib.request.urlopen(req,timeout=120) as response: data=response.read()
  wb=load_workbook(io.BytesIO(sanitize_xlsx(data)),read_only=True,data_only=True)
- summarize(wb[sheet_name],first_data_row,label)
+ summarize(wb[sheet_name],label)
+ if label=="T1":
+  sheet=wb["2024"]
+  header=None
+  for i,row in enumerate(sheet.iter_rows(min_row=1,max_row=12,values_only=True),start=1):
+   if row[0] is not None and str(row[0]).replace("\\n"," ").strip().lower().startswith("nis"):
+    header=i; break
+  rows=list(sheet.iter_rows(min_row=header+1,values_only=True))
+  valid=[row for row in rows if row[0] is not None and isinstance(row[0],(int,float))]
+  shares=[float(row[2]) for row in valid if row[2] is not None]
+  print(f"QUALITY 2024: municipalities={len(valid)} warnings_10_to_15={sum(0.10<=x<=0.15 for x in shares)} over_15={sum(x>0.15 for x in shares)} max_not_in_scope={max(shares) if shares else None}")
+  meta=wb["Metadata - Indicatoren"]
+  print("ADI 2024 BENCHMARK ROWS", [list(row) for row in meta.iter_rows(values_only=True) if row and row[0]==2024])
+  threshold=wb["Metadata - Drempel"]
+  print("ADI 2024 POVERTY THRESHOLD", [list(row) for row in threshold.iter_rows(values_only=True) if row and row[0]==2024])
  wb.close()
