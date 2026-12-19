@@ -446,6 +446,7 @@ export function BelgiumMap({
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
   const population = getIndicator("population");
   const density = getIndicator("density");
+  const medianAge = getIndicator("medianAge");
   const unemployment = getIndicator("unemployment");
   const income = getIndicator("income");
   const employmentRate = getIndicator("employmentRate");
@@ -686,6 +687,7 @@ export function BelgiumMap({
               <dt className="text-muted-foreground">Bevolking (2026)</dt>
               <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
               {fillLayer === "density" && density && <><dt className="text-muted-foreground">Bevolkingsdichtheid</dt><dd className="text-right font-semibold tabular-nums">{formatValue(density, getValue(hovered.id, "density"))} inw./km²</dd></>}
+              {fillLayer === "medianAge" && medianAge && <><dt className="text-muted-foreground">Mediane leeftijd</dt><dd className="text-right font-semibold tabular-nums">{formatValue(medianAge, getValue(hovered.id, "medianAge"))} jaar</dd></>}
               {show("unemployment") && (
                 <>
                   <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
