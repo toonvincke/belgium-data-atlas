@@ -120,4 +120,6 @@ for year,records in sorted(groups.items()):
     suppressed=sum(r["notEligible"]>15 or r["internationalEmployment"]>15 for r in records)
     print(f"OPEN_DATA {year}: rows={len(records)} current_matches={len(codes & set(current))}/{len(current)} missing={missing} warning_missing={warning_missing} warning_international={warning_international} suppressed={suppressed}")
     print("OPEN_DATA SPECIAL",[(r["nis"],r["name"]) for r in records if "tongeren" in r["name"].lower() or "herstappe" in r["name"].lower()])
+    print("OPEN_DATA WARNINGS",[(r["nis"],r["name"],r["notEligible"],r["internationalEmployment"]) for r in records if (10<=r["notEligible"]<=15 or 10<=r["internationalEmployment"]<=15) and not (r["notEligible"]>15 or r["internationalEmployment"]>15)])
+    print("OPEN_DATA SUPPRESSED",[(r["nis"],r["name"],r["notEligible"],r["internationalEmployment"]) for r in records if r["notEligible"]>15 or r["internationalEmployment"]>15])
 wb.close()
