@@ -135,6 +135,7 @@ def main()->None:
     regions=[]
     for source_name,region in REGIONS.items():
         record=get(source_name)
+        record["name"]=region
         members=[income_by_id[m["id"]] for m in municipalities if m["region"]==region]
         validate_aggregate(record,members,belgium_average,f"Region {region}")
         regions.append(record)
