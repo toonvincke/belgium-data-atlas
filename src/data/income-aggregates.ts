@@ -6,13 +6,8 @@ import type { Region } from "./types";
 export interface FiscalIncomeAggregate {
   name: string;
   nisCode: string;
-  zeroIncomeDeclarations: number;
-  taxableDeclarations: number;
-  totalDeclarations: number;
   residentPopulation: number;
   totalNetTaxableIncome: number;
-  averageNetTaxableIncomePerDeclaration: number;
-  medianNetTaxableIncomePerDeclaration: number;
   averageNetTaxableIncomePerResident: number;
   wealthIndex: number;
 }
