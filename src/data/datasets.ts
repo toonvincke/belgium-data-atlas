@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "13 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "14 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -216,16 +216,16 @@ const DATASETS: Dataset[] = [
     title: "Administratief equivalent beschikbaar inkomen (ADI)",
     source: "statbel",
     theme: "Economie en welvaart",
-    description: "Statbel-DataLab publiceert per gemeente het mediane equivalent administratief beschikbaar inkomen en het administratieve armoederisico. Het inkomensconcept omvat belastbare en verschillende niet-belastbare inkomsten en corrigeert voor de huishoudsamenstelling. De gegevens zijn een administratieve benadering en vervangen de officiële SILC-cijfers op nationaal, gewestelijk of provinciaal niveau niet. De gemeentelijke waarden en kwaliteitswaarschuwingen worden nog onderzocht. Statbel publiceert bij 10–15% ontbrekende of geïmputeerde waarden met waarschuwing en onderdrukt waarden boven 15%. De 2024-bron bevat 564 afzonderlijke gemeentelijke records; Herstappe is samengevoegd met Tongeren-Borgloon. Er wordt geen afzonderlijke waarde aan Herstappe toegekend. De administratieve armoededrempel bedraagt in 2024 €18.397. Beide kwaliteitscontroles (ontbrekend inkomen en imputatie wegens internationale tewerkstelling) gebruiken Statbel-waarschuwingsgrenzen van 10–15%; boven 15% wordt niet gepubliceerd, ook wanneer de ruwe open-datadownload nog een waarde bevat.",
-    granularity: "Gemeentelijk; nationale, gewestelijke en provinciale ADI-waarden uitsluitend als benchmark",
+    description: "Statbel DataLab publiceert per gemeente het mediane equivalent administratief beschikbaar inkomen en het administratieve armoederisico voor 2020–2024. Het inkomen is gecorrigeerd voor huishoudsamenstelling. De 564 gemeentelijke records per jaar bevatten kwaliteitsvlaggen: 10–15% geeft een waarschuwing en boven 15% wordt de waarde onderdrukt. Herstappe is samengevoegd met Tongeren-Borgloon. De rechtstreeks gepubliceerde provinciale, gewestelijke, nationale en Duitstalige Gemeenschapswaarden zijn benchmarks; officiële hogere armoedecijfers blijven gebaseerd op SILC.",
+    granularity: "564 gemeentelijke records per jaar; 10 provinciale, 3 gewestelijke, Belgische en Duitstalige Gemeenschapsbenchmarks",
     expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
     feeds: ["Gemeenteprofiel · Inkomen en armoederisico", "Statistieken · Gemeenten vergelijken"],
-    status: "proposed",
-    referencePeriod: "2015–2024 (laatste jaar: 2024)",
-    license: "Statbel DataLab open data; hergebruikvoorwaarden en bronvermelding vóór publicatie bevestigen.",
+    status: "validated",
+    referencePeriod: "2020–2024",
+    license: "CC BY 4.0 (Statbel; bronvermelding, licentielink en vermelding van wijzigingen vereist)",
     sourceUrl: "https://statbel.fgov.be/nl/themas/datalab/administratief-beschikbaar-inkomen",
-  },
+
   {
     id: "elections-regional",
     title: "Regionale parlementsverkiezingen 2024",
