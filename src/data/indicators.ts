@@ -4,7 +4,6 @@ import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
 import ageStructureData from "./generated/statbel-age-structure-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
-import { getCensusLabourMarket } from "./census";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
@@ -51,24 +50,6 @@ const INDICATORS: Indicator[] = [
     decimals: 1,
     description: "Gemiddeld aantal uitkeringsgerechtigde volledig werklozen die als werkzoekend geregistreerd staan (UVW-WZ). Dit is geen ILO-werkloosheidsgraad en omvat niet alle werkzoekenden. RVA, jaargemiddelden 2017–2026; 2026 t/m oktober.",
     proposedSource: "rva",
-  },
-  {
-    id: "employmentRate",
-    label: "Werkgelegenheidsgraad (20-64)",
-    shortLabel: "Werkgelegenheidsgraad",
-    unit: "%",
-    decimals: 1,
-    description: "Aandeel van de bevolking van 20 tot en met 64 jaar dat werkt, volgens de Statbel Census 2021.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "censusUnemploymentRate",
-    label: "Werkloosheidsgraad (15-64)",
-    shortLabel: "Werkloosheidsgraad",
-    unit: "%",
-    decimals: 1,
-    description: "Aandeel van de beroepsbevolking van 15 tot en met 64 jaar dat werkloos is, volgens de Statbel Census 2021.",
-    proposedSource: "statbel",
   },
   {
     id: "income",
@@ -134,16 +115,6 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
   }
-  if (id === "employmentRate") {
-    const record = getCensusLabourMarket(m.id);
-    return record ? [{ year: 2021, value: record.age20to64.employmentRate }] : [];
-  }
-  if (id === "censusUnemploymentRate") {
-    const record = getCensusLabourMarket(m.id);
-    return record && record.age15to64.unemploymentRate !== null
-      ? [{ year: 2021, value: record.age15to64.unemploymentRate }]
-      : [];
-  }
   if (id === "medianAge") {
     const record = AGE_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2026, value: record.medianAge }] : [];
@@ -160,13 +131,12 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "population" || indicator === "density") return [...POPULATION_YEARS];
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
-  if (indicator === "employmentRate" || indicator === "censusUnemploymentRate") return [2021];
   if (indicator === "medianAge") return [2026];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "employmentRate" || indicator === "censusUnemploymentRate" || indicator === "medianAge";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
