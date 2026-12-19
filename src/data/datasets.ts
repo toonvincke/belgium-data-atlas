@@ -74,6 +74,7 @@ const DATASETS: Dataset[] = [
     expectedFormat: "Tabel (CSV / XLSX)",
     expectedCadence: "Jaarlijks",
     feeds: ["Context · Nationale en gewestelijke arbeidsmarkt"],
+    sourceUrl: "https://statbel.fgov.be/en/themes/work-training/labour-market/employment-and-unemployment",
   },
   {
     id: "rva-full-unemployment",
