@@ -14,7 +14,7 @@ INCOME_PATH=ROOT/"src/data/generated/statbel-fiscal-income-2024.json"
 ELECTIONS_PATH=ROOT/"src/data/generated/elections-2024-european-regional.json"
 OUTPUT_PATH=ROOT/"src/data/generated/statbel-fiscal-income-aggregates-2024.json"
 REGIONS={"Vlaams Gewest":"Vlaanderen","Waals Gewest":"Wallonië","Brussels Hoofdstedelijk Gewest":"Brussel"}
-FIELDS=("zeroIncomeDeclarations","taxableDeclarations","residentPopulation","totalNetTaxableIncome","averageNetTaxableIncomePerDeclaration","medianNetTaxableIncomePerDeclaration","averageNetTaxableIncomePerResident","wealthIndex")
+FIELDS=("residentPopulation","totalNetTaxableIncome","averageNetTaxableIncomePerResident","wealthIndex")
 
 def code(value: Any)->str|None:
     if value is None: return None
@@ -43,24 +43,17 @@ def read_record(row: tuple[Any,...], col: dict[str,int], name: str, nis: str)->d
         return number(row[col[key]] if len(row)>col[key] else None)
     record={
       "name":name,"nisCode":nis,
-      "zeroIncomeDeclarations":n("Aantal aangiften met nul netto belastbaar inkomen"),
-      "taxableDeclarations":n("Totaal"),
       "residentPopulation":n("Aantal inwoners"),
       "totalNetTaxableIncome":n("Totaal netto belastbaar inkomen"),
-      "averageNetTaxableIncomePerDeclaration":n("Gemiddeld inkomen per aangifte"),
-      "medianNetTaxableIncomePerDeclaration":n("Mediaan inkomen per aangifte"),
       "averageNetTaxableIncomePerResident":n("Gemiddeld inkomen per inwoner"),
       "wealthIndex":n("Welvaartsindex"),
     }
     if any(record[k] is None for k in FIELDS):
         raise ValueError(f"Missing fiscal-income field in aggregate {name}")
-    record["totalDeclarations"]=int(record["zeroIncomeDeclarations"])+int(record["taxableDeclarations"])
     return record
 
 def sum_fields(rows: list[dict[str,Any]])->dict[str,float]:
     return {
-      "zeroIncomeDeclarations":sum(float(row["zeroIncomeDeclarations"]) for row in rows),
-      "taxableDeclarations":sum(float(row.get("taxableDeclarations",row.get("taxDeclarations",0))) for row in rows),
       "residentPopulation":sum(float(row["residentPopulation"]) for row in rows),
       "totalNetTaxableIncome":sum(float(row["totalNetTaxableIncome"]) for row in rows),
     }
@@ -74,8 +67,7 @@ def validate_aggregate(record: dict[str,Any], members: list[dict[str,Any]], belg
     close(float(record["averageNetTaxableIncomePerResident"]),average,0.02,f"{label} average per resident")
     index=average/belgium_average*100
     close(float(record["wealthIndex"]),index,0.02,f"{label} wealth index")
-    per_declaration=float(record["totalNetTaxableIncome"])/float(record["taxableDeclarations"])
-    close(float(record["averageNetTaxableIncomePerDeclaration"]),per_declaration,0.02,f"{label} average per taxable declaration")
+
 
 def main()->None:
     municipalities=json.loads(MUNICIPALITIES_PATH.read_text(encoding="utf-8"))
@@ -156,11 +148,9 @@ def main()->None:
         "definitions":{
           "averageNetTaxableIncomePerResident":"Total net taxable income divided by the official resident population on 1 January of the assessment year (1 January 2025).",
           "wealthIndex":"Average net taxable income per resident compared with Belgium (Belgium = 100).",
-          "medianNetTaxableIncomePerDeclaration":"Median value per tax declaration; it is not median income per resident.",
           "limitations":"Fiscal statistics cover taxable income subject to personal income tax. They exclude non-taxable income and are not disposable income or household wealth.",
           "communityCoverage":"The source provides a separate aggregate for the German-speaking Community only. It does not provide distinct Flemish or French Community aggregates; no values are inferred for those Communities or for Brussels.",
           "aggregation":"All additive municipal counts and total income reconcile to the directly published official aggregate rows. Per-resident averages are calculated from aggregate total income divided by aggregate resident population; the wealth index is recalculated against Belgium.",
-          "declarationCounts":"The workbook's Totaal field is the count excluding the separately reported zero-income declarations. Total declarations equals Totaal plus zero-income declarations. Per-declaration averages are not used in the municipality context display.",
         },
         "municipalCoverage":565,
         "provinceCoverage":10,
