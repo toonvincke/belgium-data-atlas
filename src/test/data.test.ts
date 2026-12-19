@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -54,6 +54,9 @@ describe("Belgium Insight data modules", () => {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
           expect(actualYears).toEqual(RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] != null));
+        } else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") {
+          expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
+          expect(actualYears).toEqual(expectedYears.filter((year) => getADIRecord(m.id, year)?.qualityStatus !== undefined && getADIRecord(m.id, year)?.qualityStatus !== "suppressed"));
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
