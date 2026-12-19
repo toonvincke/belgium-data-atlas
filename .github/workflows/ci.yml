@@ -32,6 +32,10 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Probe official Statbel income aggregates
+        run: |
+          python -m pip install --quiet openpyxl
+          python scripts/probe_statbel_income_aggregates.py
       - name: Tests
         run: bun run test
       - name: Production build
