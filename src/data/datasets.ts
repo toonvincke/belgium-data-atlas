@@ -216,7 +216,7 @@ const DATASETS: Dataset[] = [
     title: "Administratief equivalent beschikbaar inkomen (ADI)",
     source: "statbel",
     theme: "Economie en welvaart",
-    description: "Statbel-DataLab publiceert per gemeente het mediane equivalent administratief beschikbaar inkomen en het administratieve armoederisico. Het inkomensconcept omvat belastbare en verschillende niet-belastbare inkomsten en corrigeert voor de huishoudsamenstelling. De gegevens zijn een administratieve benadering en vervangen de officiële SILC-cijfers op nationaal, gewestelijk of provinciaal niveau niet. De gemeentelijke waarden en kwaliteitswaarschuwingen worden nog onderzocht. Statbel voegt Herstappe en Tongeren samen; harmonisatie naar de huidige gemeentelijke indeling moet eerst worden gevalideerd.",
+    description: "Statbel-DataLab publiceert per gemeente het mediane equivalent administratief beschikbaar inkomen en het administratieve armoederisico. Het inkomensconcept omvat belastbare en verschillende niet-belastbare inkomsten en corrigeert voor de huishoudsamenstelling. De gegevens zijn een administratieve benadering en vervangen de officiële SILC-cijfers op nationaal, gewestelijk of provinciaal niveau niet. De gemeentelijke waarden en kwaliteitswaarschuwingen worden nog onderzocht. Statbel publiceert bij 10–15% ontbrekende of geïmputeerde waarden met waarschuwing en onderdrukt waarden boven 15%. Herstappe en Tongeren zijn samengevoegd; harmonisatie naar de huidige gemeentelijke indeling moet eerst worden gevalideerd.",
     granularity: "Gemeentelijk; nationale, gewestelijke en provinciale ADI-waarden uitsluitend als benchmark",
     expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
