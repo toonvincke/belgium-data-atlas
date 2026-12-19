@@ -2,10 +2,11 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Twelve official datasets are imported and validated:
+> **Data status:** Thirteen official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population density on 1 January, 1992–2026, including annual municipal surface area, harmonised to all 565 current municipalities.
-> - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level figures are not derived where the source has no valid Community classification.
+> - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level age figures are not derived where the source has no valid Community classification.
+> - Statbel household counts and household types on 1 January 2026, covering all 565 municipalities with directly published province, region and national aggregates reconciled against municipal sums.
 > - Statbel fiscal-income statistics, income year 2024 (including the official wealth index).
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 > - Infrabel main tracks in operation.
@@ -52,6 +53,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
+- `generated/statbel-households-2026.json`: private and collective household counts and household types for all 565 municipalities, plus official province, region and Belgium aggregates (1 January 2026).
 - `generated/statbel-population-1992-2026.json`: population by municipality and year, harmonised to current 2025 NIS codes.
 - `generated/statbel-population-density-1992-2026.json`: official density per km² and municipal surface area by year for all 565 current municipalities.
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
@@ -68,6 +70,7 @@ Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
 - `scripts/ingest_statbel_density.py`
 - `scripts/ingest_statbel_income.py`
+- `scripts/ingest_statbel_households.py`
 - `scripts/ingest_rva_unemployment.py`
 - `scripts/ingest_infrabel.py`
 - `scripts/ingest_elections.py`

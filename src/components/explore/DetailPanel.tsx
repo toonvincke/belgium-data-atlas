@@ -25,6 +25,11 @@ import {
   getRegionalAgeComposition,
   getProvinceAgeComposition,
   getBelgiumAgeComposition,
+  getHouseholdComposition,
+  getProvinceHouseholdComposition,
+  getRegionalHouseholdComposition,
+  getBelgiumHouseholdComposition,
+  HOUSEHOLD_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -152,6 +157,10 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const regionalAgeComposition = getRegionalAgeComposition(m.region);
   const provinceAgeComposition = m.region === "Brussel" ? undefined : getProvinceAgeComposition(m.province);
   const belgiumAgeComposition = getBelgiumAgeComposition();
+  const householdComposition = getHouseholdComposition(m.id);
+  const provinceHouseholds = m.region === "Brussel" ? undefined : getProvinceHouseholdComposition(m.province);
+  const regionalHouseholds = getRegionalHouseholdComposition(m.region);
+  const belgiumHouseholds = getBelgiumHouseholdComposition();
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -301,6 +310,70 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
             {AGE_COMPOSITION_METADATA.aggregation} {AGE_COMPOSITION_METADATA.communityAvailability}
           </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {householdComposition && regionalHouseholds && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Huishoudens</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">{HOUSEHOLD_METADATA.referenceDate}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Private huishoudens</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 0 }, householdComposition.privateHouseholds)}</p>
+            </div>
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Collectieve huishoudens</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 0 }, householdComposition.collectiveHouseholds)}</p>
+            </div>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Totaal: {formatValue({ decimals: 0 }, householdComposition.totalHouseholds)} huishoudens. De percentages hieronder zijn berekend op het aantal private huishoudens.
+          </p>
+          <div className="mt-3">
+            <SectionLabel className="mb-1.5">Samenstelling private huishoudens</SectionLabel>
+            <dl className="space-y-1.5 text-xs">
+              {[
+                ["Alleenwonenden", householdComposition.singlePerson, householdComposition.singlePersonShare],
+                ["Gehuwde koppels zonder thuiswonende kinderen", householdComposition.marriedCouplesWithoutChildren, householdComposition.marriedCouplesWithoutChildrenShare],
+                ["Gehuwde koppels met thuiswonende kinderen", householdComposition.marriedCouplesWithChildren, householdComposition.marriedCouplesWithChildrenShare],
+                ["Niet-gehuwd samenwonende koppels zonder kinderen", householdComposition.unmarriedCouplesWithoutChildren, householdComposition.unmarriedCouplesWithoutChildrenShare],
+                ["Niet-gehuwd samenwonende koppels met kinderen", householdComposition.unmarriedCouplesWithChildren, householdComposition.unmarriedCouplesWithChildrenShare],
+                ["Eenoudergezinnen", householdComposition.singleParent, householdComposition.singleParentShare],
+                ["Andere private huishoudens", householdComposition.otherPrivate, householdComposition.otherPrivateShare],
+              ].map(([label, count, share]) => (
+                <div key={String(label)} className="flex items-start justify-between gap-3 border-b border-border/60 pb-1">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="shrink-0 text-right tabular-nums font-medium">{formatValue({ decimals: 0 }, Number(count))} <span className="text-muted-foreground">({formatValue({ decimals: 1 }, Number(share))}%)</span></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="mt-3">
+            <SectionLabel className="mb-1.5">Vergelijking met hogere niveaus</SectionLabel>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ...(provinceHouseholds ? [{ label: m.province, value: provinceHouseholds }] : []),
+                { label: m.region, value: regionalHouseholds },
+                { label: "België", value: belgiumHouseholds },
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-sm border border-border bg-card p-2.5">
+                  <p className="text-xs font-semibold">{label}</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">{formatValue({ decimals: 0 }, value.privateHouseholds)} private huishoudens</p>
+                  <p className="text-xs text-muted-foreground">Alleenwonenden: {formatValue({ decimals: 1 }, value.singlePersonShare)}%</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {HOUSEHOLD_METADATA.definition} {HOUSEHOLD_METADATA.denominator} {HOUSEHOLD_METADATA.communityAvailability}
+          </p>
+          <a href={HOUSEHOLD_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Statbel-bron <ArrowUpRight className="size-3" aria-hidden />
+          </a>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
       )}

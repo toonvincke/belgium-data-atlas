@@ -8,6 +8,7 @@ export * from "./municipalities";
 export * from "./boundaries";
 export * from "./census";
 export * from "./demography";
+export * from "./households";
 export * from "./indicators";
 export * from "./elections";
 export * from "./layers";

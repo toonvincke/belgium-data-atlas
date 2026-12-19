@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "12 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "13 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -69,12 +69,12 @@ const DATASETS: Dataset[] = [
     title: "Huishoudens per type en gemeente",
     source: "statbel",
     theme: "Demografie en huishoudens",
-    description: "Jaarlijkse registerstatistiek over private huishoudens per gemeente en huishoudtype. Statbel onderscheidt private en collectieve huishoudens. De actuele gemeentelijke bron is bevestigd; de gemeentelijke import en reconciliatie worden in deze implementatiefase nog gevalideerd.",
+    description: "Officiële jaarlijkse registerstatistiek over huishoudens per gemeente en huishoudtype. Private en collectieve huishoudens worden afzonderlijk geteld; de gemeentelijke, provinciale, gewestelijke en nationale totalen zijn gecontroleerd tegen de rechtstreeks gepubliceerde Statbel-aggregaten.",
     granularity: "565 huidige gemeenten",
     expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
     feeds: ["Gemeenteprofiel · Huishoudens"],
-    status: "proposed",
+    status: "validated",
     referencePeriod: "1 januari 2026",
     license: "Statbel Open Data; hergebruik met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/nl/themas/bevolking/structuur-van-de-bevolking/huishoudens",
