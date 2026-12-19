@@ -111,7 +111,7 @@ const DATASETS: Dataset[] = [
     title: "Fiscale inkomensstatistiek",
     source: "statbel",
     theme: "Inkomen",
-    description: "Statbel-fiscale inkomensstatistieken per gemeente. De welvaartsindex vergelijkt het gemiddelde fiscale inkomen per inwoner met het Belgische gemiddelde (België = 100).",
+    description: "Statbel-fiscale inkomensstatistieken voor inkomstenjaar 2024 (aanslagjaar 2025). De welvaartsindex vergelijkt het gemiddelde netto belastbare inkomen per inwoner met België (België = 100); officiële provinciale, gewestelijke, nationale en Duitstalige Gemeenschapsaggregaten zijn beschikbaar en worden met gemeentelijke totalen gecontroleerd.",
     granularity: "565 gemeenten",
     expectedFormat: "XLSX → JSON",
     expectedCadence: "Jaarlijks",
