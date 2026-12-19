@@ -21,9 +21,36 @@ function colourHash(value: string): number {
   return hash;
 }
 
-/** Stable colour for a party/list name across both election years. */
+/**
+ * Recognisable Belgian party brand colours. Major parties use a fixed colour
+ * across every election type and year; smaller/local lists retain a stable
+ * generated fallback so they remain distinguishable.
+ */
+const PARTY_COLOURS: Record<string, string> = {
+  "n-va": "#FFD500",
+  "vlaams-belang": "#171717",
+  "cd-v": "#F28C28",
+  "vooruit": "#E94B35",
+  "vooruit-brussels": "#E94B35",
+  "ps": "#E30613",
+  "mr": "#0756A5",
+  "open-vld": "#1687C9",
+  "groen": "#55A630",
+  "ecolo": "#78BE20",
+  "pvda": "#C8102E",
+  "ptb": "#C8102E",
+  "ptb-pvda": "#C8102E",
+  "les-engages": "#00A6A6",
+  "defi": "#D41480",
+  "sp": "#E94B35",
+};
+
 export function getElectionListColor(listId: string): string {
-  const hue = (colourHash(listId) * 137.508) % 360;
+  const normalized = listId.trim().toLocaleLowerCase("en");
+  const partyColour = PARTY_COLOURS[normalized];
+  if (partyColour) return partyColour;
+
+  const hue = (colourHash(normalized) * 137.508) % 360;
   return `hsl(${hue.toFixed(0)} 62% 54%)`;
 }
 
