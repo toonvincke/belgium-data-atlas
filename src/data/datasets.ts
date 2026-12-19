@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "13 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "12 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
