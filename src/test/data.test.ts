@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getCensusLabourMarket, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("only exposes intelligence analyses calculated from validated official data", () => {
     const insights = getInsights();
-    expect(insights).toHaveLength(3);
+    expect(insights).toHaveLength(1);
     expect(insights.map((item) => item.id)).not.toContain("rail-density");
     for (const insight of insights) {
       expect(insight.sourceLabel.length).toBeGreaterThan(0);
@@ -45,9 +45,6 @@ describe("Belgium Insight data modules", () => {
           expect(getPopulation(m.id)?.populationByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
           expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
-        } else if (ind.id === "employmentRate" || ind.id === "censusUnemploymentRate") {
-          expect(expectedYears).toEqual([2021]);
-          expect(actualYears).toEqual([2021]);
         } else if (ind.id === "medianAge") expect(expectedYears).toEqual([2026]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
@@ -100,14 +97,12 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-census-labour-2021", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
     expect(getLayerRows("income")).toHaveLength(565);
     expect(getLayerRows("density")).toHaveLength(565);
-    expect(getLayerRows("employmentRate")).toHaveLength(565);
-    expect(getLayerRows("censusUnemploymentRate")).toHaveLength(565);
     expect(getLayerRows("rail")).toHaveLength(565);
     expect(getLayerRows("transitStops")).toHaveLength(565);
     expect(getLayerRows("elections")).toHaveLength(565);
@@ -122,14 +117,6 @@ describe("Belgium Insight data modules", () => {
       const transitCounts = getTransitStopCounts(municipality.id);
       expect(getTransitStopCount(municipality.id)).toBe(transitCounts.total);
       expect(transitCounts.total).toBe(transitCounts.delijn + transitCounts.stibmivb + transitCounts.tec);
-      const census = getCensusLabourMarket(municipality.id);
-      expect(census).toBeDefined();
-      expect(census?.age20to64.employmentRate).toBeGreaterThanOrEqual(0);
-      expect(census?.age20to64.employmentRate).toBeLessThanOrEqual(100);
-      expect(census?.age15to64.unemploymentRate).toBeGreaterThanOrEqual(0);
-      expect(census?.age15to64.unemploymentRate).toBeLessThanOrEqual(100);
-      expect(getValue(municipality.id, "employmentRate")).toBe(census?.age20to64.employmentRate);
-      expect(getValue(municipality.id, "censusUnemploymentRate")).toBe(census?.age15to64.unemploymentRate);
       for (const year of [2019, 2024] as const) {
         const result = getElectionResult(municipality.id, year);
         expect(result).toBeDefined();
@@ -200,18 +187,18 @@ describe("Belgium Insight data modules", () => {
     const groups = getLayerGroups();
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
     expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge", "density"]);
-    expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["employmentRate", "censusUnemploymentRate", "unemployment"]);
+    expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["unemployment"]);
     expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
     const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirteen validated datasets", () => {
+  it("has unique dataset identifiers and exactly twelve validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(13);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(12);
   });
 
   it("covers all six sources in the catalogue", () => {
