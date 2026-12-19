@@ -58,7 +58,12 @@ def read_record(row: tuple[Any,...], col: dict[str,int], name: str, nis: str)->d
     return record
 
 def sum_fields(rows: list[dict[str,Any]])->dict[str,float]:
-    return {field:sum(float(row[field]) for row in rows) for field in ("zeroIncomeDeclarations","taxableDeclarations","residentPopulation","totalNetTaxableIncome")}
+    return {
+      "zeroIncomeDeclarations":sum(float(row["zeroIncomeDeclarations"]) for row in rows),
+      "taxableDeclarations":sum(float(row.get("taxableDeclarations",row.get("taxDeclarations",0))) for row in rows),
+      "residentPopulation":sum(float(row["residentPopulation"]) for row in rows),
+      "totalNetTaxableIncome":sum(float(row["totalNetTaxableIncome"]) for row in rows),
+    }
 
 def validate_aggregate(record: dict[str,Any], members: list[dict[str,Any]], belgium_average: float, label: str)->None:
     sums=sum_fields(members)
