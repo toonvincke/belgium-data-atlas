@@ -49,20 +49,6 @@ const LAYERS: MapLayer[] = [
     proposedSource: "rva",
   },
   {
-    id: "employmentRate",
-    label: "Werkgelegenheidsgraad",
-    kind: "fill",
-    description: "Statbel Census 2021: werkende bevolking als aandeel van alle 20-64-jarigen.",
-    proposedSource: "statbel",
-  },
-  {
-    id: "censusUnemploymentRate",
-    label: "Werkloosheidsgraad",
-    kind: "fill",
-    description: "Statbel Census 2021: werklozen als aandeel van de actieve bevolking van 15-64 jaar.",
-    proposedSource: "statbel",
-  },
-  {
     id: "rail",
     label: "Spoorwegnet & stations",
     kind: "overlay",
@@ -112,7 +98,7 @@ const STANDALONE: LayerId[] = ["municipalities", "population"];
 const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
   { id: "demography", label: "Demografie", layers: ["medianAge", "density"] },
   { id: "welfare", label: "Welvaart", layers: ["income"] },
-  { id: "work", label: "Werk", layers: ["employmentRate", "censusUnemploymentRate", "unemployment"] },
+  { id: "work", label: "Werk", layers: ["unemployment"] },
   { id: "mobility", label: "Mobiliteit", layers: ["rail", "transitStops"] },
   { id: "politics", label: "Politiek", layers: ["elections", "electionsEuropean", "electionsRegional"] },
 ];
@@ -162,10 +148,6 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Welvaartsindex";
     case "unemployment":
       return "RVA-werkzoekenden (jaargem.)";
-    case "employmentRate":
-      return "Werkgelegenheidsgraad (20-64)";
-    case "censusUnemploymentRate":
-      return "Werkloosheidsgraad (15-64)";
     case "rail":
       return "Operationele punten";
     case "transitStops":
@@ -191,8 +173,6 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       case "density":
       case "medianAge":
       case "income":
-      case "employmentRate":
-      case "censusUnemploymentRate":
       case "unemployment": {
         const indicator = getIndicator(id);
         const v = getValue(mId, id);
@@ -228,7 +208,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
 
 /** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
 export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
-  if (id !== "population" && id !== "density" && id !== "medianAge" && id !== "income" && id !== "employmentRate" && id !== "censusUnemploymentRate" && id !== "unemployment") return undefined;
+  if (id !== "population" && id !== "density" && id !== "medianAge" && id !== "income" && id !== "unemployment") return undefined;
   const rows = getLayerRows(id);
   const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
   return {
