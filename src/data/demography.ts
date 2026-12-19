@@ -84,6 +84,14 @@ export function getRegionalAgeComposition(region: Region): AgeComposition | unde
   return aggregateAgeCompositions(values as AgeComposition[]);
 }
 
+/** Return a complete provincial aggregate; incomplete municipal coverage is never silently summed. */
+export function getProvinceAgeComposition(province: string): AgeComposition | undefined {
+  const municipalities = getMunicipalities().filter((municipality) => municipality.province === province);
+  const values = municipalities.map((municipality) => BY_MUNICIPALITY.get(municipality.id));
+  if (municipalities.length === 0 || values.some((value) => value === undefined)) return undefined;
+  return aggregateAgeCompositions(values as AgeComposition[]);
+}
+
 /** Return a national aggregate only when all 565 current municipalities are represented. */
 export function getBelgiumAgeComposition(): AgeComposition | undefined {
   const municipalities = getMunicipalities();
