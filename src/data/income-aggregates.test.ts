@@ -87,6 +87,14 @@ describe("Statbel fiscal-income geographic aggregates", () => {
     }
   });
 
+  it("keeps Brussels as a region rather than a province in the profile context", () => {
+    const brusselsMunicipality = getMunicipalities().find((m) => m.region === "Brussel")!;
+    const context = getFiscalIncomeContext(brusselsMunicipality.id)!;
+    expect(context.province).toBeUndefined();
+    expect(context.region.name).toBe("Brussel");
+    expect(context.belgium.wealthIndex).toBeCloseTo(100, 2);
+  });
+
   it("uses the correct 2025 resident-population reference date and documents the fiscal-income limitation", () => {
     expect(FISCAL_INCOME_METADATA.residentPopulationReferenceDate).toBe("1 januari 2025");
     expect(FISCAL_INCOME_METADATA.limitation).toContain("Niet-belastbare inkomsten zijn niet inbegrepen");
