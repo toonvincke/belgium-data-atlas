@@ -30,6 +30,8 @@ import {
   getRegionalHouseholdComposition,
   getBelgiumHouseholdComposition,
   HOUSEHOLD_METADATA,
+  getFiscalIncomeContext,
+  FISCAL_INCOME_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -161,6 +163,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const provinceHouseholds = m.region === "Brussel" ? undefined : getProvinceHouseholdComposition(m.province);
   const regionalHouseholds = getRegionalHouseholdComposition(m.region);
   const belgiumHouseholds = getBelgiumHouseholdComposition();
+  const fiscalIncomeContext = getFiscalIncomeContext(m.id);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -217,6 +220,52 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
       </section>
+
+      {fiscalIncomeContext && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Fiscaal inkomen</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">Inkomstenjaar {FISCAL_INCOME_METADATA.incomeYear}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Gemiddeld netto belastbaar inkomen per inwoner</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">€{formatValue({ decimals: 0 }, fiscalIncomeContext.municipality.averageNetTaxableIncomePerResident)}</p>
+            </div>
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Welvaartsindex · België = 100</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, fiscalIncomeContext.municipality.wealthIndex)}</p>
+            </div>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Aanslagjaar {FISCAL_INCOME_METADATA.assessmentYear}; noemer: de officiële residentiële bevolking op {FISCAL_INCOME_METADATA.residentPopulationReferenceDate}.
+          </p>
+          <div className="mt-3">
+            <SectionLabel className="mb-1.5">Vergelijking met hogere niveaus</SectionLabel>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ...(fiscalIncomeContext.province ? [{ label: fiscalIncomeContext.province.name, value: fiscalIncomeContext.province }] : []),
+                { label: m.region, value: fiscalIncomeContext.region },
+                ...(fiscalIncomeContext.community ? [{ label: fiscalIncomeContext.community.name, value: fiscalIncomeContext.community }] : []),
+                { label: "België", value: fiscalIncomeContext.belgium },
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-sm border border-border bg-card p-2.5">
+                  <p className="text-xs font-semibold">{label}</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">€{formatValue({ decimals: 0 }, value.averageNetTaxableIncomePerResident)} per inwoner</p>
+                  <p className="text-xs text-muted-foreground">Welvaartsindex: {formatValue({ decimals: 1 }, value.wealthIndex)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {FISCAL_INCOME_METADATA.definition} {FISCAL_INCOME_METADATA.wealthIndex} {FISCAL_INCOME_METADATA.limitation}
+          </p>
+          <a href={FISCAL_INCOME_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Statbel-bron <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
 
       {ageComposition && (
         <section>

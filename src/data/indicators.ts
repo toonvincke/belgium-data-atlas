@@ -57,7 +57,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Welvaartsindex",
     unit: "index",
     decimals: 1,
-    description: "Gemiddeld fiscaal inkomen per inwoner vergeleken met het Belgische gemiddelde (België = 100). Statbel, inkomstenjaar 2024.",
+    description: "Welvaartsindex op basis van het gemiddeld netto belastbaar inkomen per inwoner; België = 100. Inkomstenjaar 2024, aanslagjaar 2025. Dit is geen beschikbaar inkomen of vermogen.",
     proposedSource: "statbel",
   },
   {
