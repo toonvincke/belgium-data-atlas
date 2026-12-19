@@ -21,6 +21,7 @@ import {
   getSeries,
   getRailStationCount,
   getTransitStopCounts,
+  getAgeComposition,
   getValue,
   type LayerId,
   type LayerRow,
@@ -143,6 +144,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const germanCommunity2024 = getElectionResultByType(m.id, "germanCommunity");
   const railPointCount = getRailStationCount(m.id);
   const transitStopCounts = getTransitStopCounts(m.id);
+  const ageComposition = getAgeComposition(m.id);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -199,6 +201,67 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
       </section>
+
+      {ageComposition && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Leeftijdsopbouw</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">1 januari 2026</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              {
+                label: "Jonger dan 18",
+                count: ageComposition.under18,
+                share: ageComposition.under18Share,
+                explanation: "Inwoners van 0 tot en met 17 jaar, als aandeel van de totale bevolking.",
+              },
+              {
+                label: "18–64 jaar",
+                count: ageComposition.age18to64,
+                share: ageComposition.age18to64Share,
+                explanation: "Inwoners van 18 tot en met 64 jaar, als aandeel van de totale bevolking.",
+              },
+              {
+                label: "65 jaar en ouder",
+                count: ageComposition.age65plus,
+                share: ageComposition.age65plusShare,
+                explanation: "Inwoners van 65 jaar en ouder, als aandeel van de totale bevolking.",
+              },
+              {
+                label: "80 jaar en ouder",
+                count: ageComposition.age80plus,
+                share: ageComposition.age80plusShare,
+                explanation: "Inwoners van 80 jaar en ouder, als aandeel van de totale bevolking.",
+              },
+            ].map((item) => (
+              <div key={item.label} className="rounded-sm border border-border bg-card p-3">
+                <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                <dd className="mt-1 text-lg font-extrabold tabular-nums">
+                  {formatValue({ decimals: 0 }, item.count)}
+                  <span className="ml-1 text-[0.625rem] font-normal text-subtle">inwoners</span>
+                </dd>
+                <p className="mt-0.5 text-xs font-medium tabular-nums">{formatValue({ decimals: 1 }, item.share)}%</p>
+                <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted-foreground">{item.explanation}</p>
+              </div>
+            ))}
+            <div className="col-span-2 rounded-sm border border-border bg-card p-3">
+              <dt className="text-xs text-muted-foreground">Grijze druk</dt>
+              <dd className="mt-1 text-lg font-extrabold tabular-nums">
+                {formatValue({ decimals: 1 }, ageComposition.greyPressure)}
+                <span className="ml-1 text-[0.625rem] font-normal text-subtle">per 100 inwoners</span>
+              </dd>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                Aantal inwoners van 65 jaar en ouder per 100 inwoners van 20 tot en met 64 jaar. De noemer is dus 20–64 jaar, niet 18–64 jaar.
+              </p>
+            </div>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Berekend uit Statbel-aantallen per leeftijdsjaar en geslacht op 1 januari 2026. De categorieën nationaliteit en burgerlijke staat zijn samengevoegd. Percentages gebruiken de totale gemeentelijke bevolking als noemer.
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
 
       <section>
         <SectionLabel className="mb-2">Spoorwegpunten</SectionLabel>
