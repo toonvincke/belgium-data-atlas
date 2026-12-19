@@ -119,7 +119,7 @@ export interface Dataset {
   status?: "proposed" | "validated";
   referencePeriod?: string;
   license?: string;
-  sourceUrl?: string;
+  sourceUrl: string;
 }
 
 /** One line of a layer's full list: a municipality and what the layer says about it. */
