@@ -225,7 +225,7 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2020–2024",
     license: "CC BY 4.0 (Statbel; bronvermelding, licentielink en vermelding van wijzigingen vereist)",
     sourceUrl: "https://statbel.fgov.be/nl/themas/datalab/administratief-beschikbaar-inkomen",
-
+  },
   {
     id: "elections-regional",
     title: "Regionale parlementsverkiezingen 2024",
