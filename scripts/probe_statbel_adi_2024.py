@@ -92,3 +92,32 @@ for label,url,sheet_name in [
   threshold=wb["Metadata - Drempel"]
   print("ADI 2024 POVERTY THRESHOLD", [list(row) for row in threshold.iter_rows(values_only=True) if row and row[0]==2024])
  wb.close()
+
+# The open-data workbook is the compact long-form source for the annual municipal series.
+open_url=URLS["OPEN_DATA"]
+req=urllib.request.Request(open_url,headers={"User-Agent":"BelgiumInsight-ADI-open-data/1.0"})
+with urllib.request.urlopen(req,timeout=120) as response: payload=response.read()
+wb=load_workbook(io.BytesIO(sanitize_xlsx(payload)),read_only=True,data_only=True)
+sheet=wb["TF_SOC_ADI_MUNTY"]
+headers=next(sheet.iter_rows(min_row=1,max_row=1,max_col=16,values_only=True))
+cols={str(value).strip():index for index,value in enumerate(headers) if value is not None}
+groups={}
+for row in sheet.iter_rows(min_row=2,max_col=16,values_only=True):
+    if row[0] is None: break
+    year=int(row[cols["CD_YEAR"]])
+    if year<2020 or year>2024: continue
+    nis=str(row[cols["CD_MUNTY_REFNIS"]]).strip().zfill(5)
+    groups.setdefault(year,[]).append({
+      "nis":nis,"name":str(row[cols["TX_MUNTY_DESCR_NL"]]),
+      "notEligible":float(row[cols["MS_PERC_NOT_ELIGIBLE"]] or 0),
+      "internationalEmployment":float(row[cols["MS_PERC_IOE_HH"]] or 0),
+    })
+for year,records in sorted(groups.items()):
+    codes={r["nis"] for r in records}
+    missing=sorted(set(current)-codes)
+    warning_missing=sum(10<=r["notEligible"]<=15 for r in records)
+    warning_international=sum(10<=r["internationalEmployment"]<=15 for r in records)
+    suppressed=sum(r["notEligible"]>15 or r["internationalEmployment"]>15 for r in records)
+    print(f"OPEN_DATA {year}: rows={len(records)} current_matches={len(codes & set(current))}/{len(current)} missing={missing} warning_missing={warning_missing} warning_international={warning_international} suppressed={suppressed}")
+    print("OPEN_DATA SPECIAL",[(r["nis"],r["name"]) for r in records if "tongeren" in r["name"].lower() or "herstappe" in r["name"].lower()])
+wb.close()
