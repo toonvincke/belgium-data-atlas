@@ -34,3 +34,39 @@ for label,url in URLS.items():
    while vals and vals[-1] is None: vals.pop()
    if any(v is not None for v in vals): print(repr(vals))
  wb.close()
+
+# Compare the 2024 municipality identifiers with the current 2025 municipality list.
+import json
+municipalities=json.loads((__import__("pathlib").Path(__file__).resolve().parents[1]/"src/data/generated/municipalities.json").read_text(encoding="utf-8"))
+current={str(m["id"]).zfill(5):m["name"] for m in municipalities}
+
+def summarize(sheet, first_data_row, label):
+    seen={}
+    for row in sheet.iter_rows(min_row=first_data_row,min_col=1,max_col=2,values_only=True):
+        value=row[0]
+        if value is None: continue
+        if isinstance(value,(int,float)) and float(value).is_integer(): nis=str(int(value)).zfill(5)
+        else:
+            raw=str(value).strip()
+            if raw.endswith(".0"): raw=raw[:-2]
+            nis=raw.zfill(5) if raw.isdigit() else raw
+        name=str(row[1]).strip() if row[1] is not None else ""
+        if nis and name: seen[nis]=name
+    missing=sorted(set(current)-set(seen))
+    extra=sorted(set(seen)-set(current))
+    print(f"COVERAGE {label}: rows={len(seen)} current_matches={len(set(seen)&set(current))}/{len(current)} missing={len(missing)} extra={len(extra)}")
+    print("MISSING CURRENT",[(x,current[x]) for x in missing])
+    print("EXTRA SOURCE",[(x,seen[x]) for x in extra])
+    print("SPECIAL",[(x,n) for x,n in seen.items() if "herstappe" in n.lower() or "tongeren" in n.lower() or "borgloon" in n.lower()])
+
+# T1: three title/header rows; T2: four rows before the first municipality.
+# Reload the small workbooks for the coverage comparison.
+for label,url,sheet_name,first_data_row in [
+ ("T1","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T1_STATBEL_NL.xlsx","2024",4),
+ ("T2","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T2_STATBEL_NL.xlsx","Mediaan",5),
+]:
+ req=urllib.request.Request(url,headers={"User-Agent":"BelgiumInsight-ADI-coverage/1.0"})
+ with urllib.request.urlopen(req,timeout=120) as response: data=response.read()
+ wb=load_workbook(io.BytesIO(sanitize_xlsx(data)),read_only=True,data_only=True)
+ summarize(wb[sheet_name],first_data_row,label)
+ wb.close()
