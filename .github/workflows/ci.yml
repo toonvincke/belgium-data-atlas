@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -33,25 +33,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Refresh branch before generating official income aggregates
-        if: github.event_name == 'push'
-        run: |
-          git fetch origin "$GITHUB_REF_NAME"
-          git reset --hard "origin/$GITHUB_REF_NAME"
-      - name: Generate and validate official Statbel income aggregates
-        run: |
-          python -m pip install --quiet openpyxl
-          python scripts/ingest_statbel_income_aggregates.py
-      - name: Commit generated income aggregate data
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/generated/statbel-fiscal-income-aggregates-2024.json
-          if ! git diff --cached --quiet; then
-            git commit -m "data: import Statbel fiscal-income aggregates for 2024"
-            git push
-          fi
       - name: Tests
         run: bun run test
       - name: Production build
