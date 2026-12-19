@@ -41,12 +41,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids- en leeftijdsgegevens, de welvaartsindex, Census-arbeidsmarktindicatoren en RVA-werkzoekenden.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids- en leeftijdsgegevens, de welvaartsindex en RVA-werkzoekenden.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids-, leeftijds- en inkomensgegevens, Census-arbeidsmarktindicatoren en RVA-werkloosheidsstatistieken.",
+        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids-, leeftijds- en inkomensgegevens en RVA-werkloosheidsstatistieken.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
