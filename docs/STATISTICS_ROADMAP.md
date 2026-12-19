@@ -59,6 +59,6 @@ Regional and community-level context is a required part of every category, not a
 
 ## Current status (19 December 2026)
 
-- Demographic age structure: implementation is in the open demographic PR; validation must pass before merge/release.
+- Demographic age structure: municipal age bands plus recalculated provincial/region/national aggregates are being implemented in the open demographic PR. Community-level age figures are not derivable from the current municipal-only Statbel table; Brussels is not assigned to a Community.
 - Household data: Statbel source registered; workbook schema inspection and municipal ingestion are still in progress. No unverified household figures should be displayed.
 - Regional/community aggregates: now a mandatory acceptance criterion for this and every subsequent category; implementation and source-by-source validation remain outstanding.
