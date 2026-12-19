@@ -2,7 +2,7 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Thirteen official datasets are imported and validated:
+> **Data status:** Twelve official datasets are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population density on 1 January, 1992–2026, including annual municipal surface area, harmonised to all 565 current municipalities.
 > - Statbel population age structure for 2026, with a calculated median age for all 565 municipalities and totals reconciled to the official population series.
@@ -27,7 +27,7 @@ The interface is in Dutch.
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, population density, median age, wealth-index, RVA benefit-recipient counts, RVA counts, Infrabel rail, De Lijn/MIVB/TEC stop locations and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
 | **Statistieken** (Statistics) | Compare up to four municipalities. Population and population-density trends (1992–2026), RVA-UVW-WZ counts (2017–2026) and the Statbel wealth index (2024) are real. Median age (2026) is calculated from Statbel's official age distribution. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. The analyses use only validated official data: income versus election vote concentration. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; thirteen datasets from NGI, Statbel, RVA, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; twelve datasets from NGI, Statbel, RVA, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
 
 ## What is deliberately not in it
 
