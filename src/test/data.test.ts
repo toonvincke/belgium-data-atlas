@@ -64,6 +64,7 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "unemployment") {
           expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
         } else if (ind.id === "medianAge") expect(expectedYears).toEqual([2026]);
+        else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
