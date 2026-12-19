@@ -69,7 +69,7 @@ def summarize(sheet, label):
 
 # T1: three title/header rows; T2: four rows before the first municipality.
 # Reload the small workbooks for the coverage comparison.
-for label,url,sheet_name,first_data_row in [
+for label,url,sheet_name in [
  ("T1","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T1_STATBEL_NL.xlsx","2024"),
  ("T2","https://statbel.fgov.be/sites/default/files/files/documents/DataLab/ADI/ADI_T2_STATBEL_NL.xlsx","Mediaan"),
 ]:
