@@ -10,8 +10,8 @@ def sanitize_xlsx(payload):
         for item in source.infolist():
             data=source.read(item.filename)
             if item.filename=="docProps/core.xml":
-                data=re.sub(rb"<dcterms:modified>.*?</dcterms:modified>",b"",data,flags=re.DOTALL)
-                data=re.sub(rb"<dcterms:created>.*?</dcterms:created>",b"",data,flags=re.DOTALL)
+                data=re.sub(rb"<dcterms:modified[^>]*>.*?</dcterms:modified>",b"",data,flags=re.DOTALL)
+                data=re.sub(rb"<dcterms:created[^>]*>.*?</dcterms:created>",b"",data,flags=re.DOTALL)
             target.writestr(item,data)
     source.close()
     return output.getvalue()
