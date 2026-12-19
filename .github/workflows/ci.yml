@@ -1,6 +1,14 @@
 name: Cloudflare Worker build and test
 
 on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.*"
+      - "tsconfig*.json"
+      - ".github/workflows/ci.yml"
   push:
     paths:
       - "src/**"
