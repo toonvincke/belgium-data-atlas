@@ -1,5 +1,6 @@
 // Fiscal-income indicators are distinct from Statbel's equivalent disposable-income (ADI) measures.
 import { getMunicipalities } from "./municipalities";
+import { getADISeries } from "./adi";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
@@ -62,6 +63,24 @@ const INDICATORS: Indicator[] = [
     proposedSource: "statbel",
   },
   {
+    id: "adiMedianIncome",
+    label: "Mediaan equivalent beschikbaar inkomen",
+    shortLabel: "Mediaan inkomen (ADI)",
+    unit: "€ per inwoner",
+    decimals: 0,
+    description: "Mediaan equivalent administratief beschikbaar inkomen, gecorrigeerd voor huishoudsamenstelling. Statbel ADI, 2020–2024; waarden met onvoldoende datakwaliteit zijn weggelaten. Herstappe is samengevoegd met Tongeren-Borgloon.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "adiPovertyRisk",
+    label: "Administratief armoederisico",
+    shortLabel: "Armoederisico (ADI)",
+    unit: "%",
+    decimals: 1,
+    description: "Percentage inwoners onder de administratieve armoededrempel (60% van de nationale mediaan). Dit is de gemeentelijke ADI-maatstaf en geen SILC-cijfer. Statbel, 2020–2024.",
+    proposedSource: "statbel",
+  },
+  {
     id: "medianAge",
     label: "Mediane leeftijd",
     shortLabel: "Mediane leeftijd",
@@ -116,6 +135,8 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
   }
+  if (id === "adiMedianIncome") return getADISeries(m.id, "medianIncome");
+  if (id === "adiPovertyRisk") return getADISeries(m.id, "administrativePovertyRisk");
   if (id === "medianAge") {
     const record = AGE_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2026, value: record.medianAge }] : [];
@@ -133,11 +154,12 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
   if (indicator === "medianAge") return [2026];
+  if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
