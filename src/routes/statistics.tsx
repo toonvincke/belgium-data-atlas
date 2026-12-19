@@ -20,6 +20,8 @@ import {
   getMunicipality,
   getSeries,
   getValue,
+  getFiscalIncomeContext,
+  FISCAL_INCOME_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -242,10 +244,54 @@ function StatisticsPage() {
                       ? "Eén jaar geselecteerd"
                       : `${delta >= 0 ? "+" : "−"}${fmt(Math.abs(delta))} sinds ${from}${pct !== undefined ? ` (${pct >= 0 ? "+" : "−"}${formatValue({ decimals: 1 }, Math.abs(pct))} %)` : ""}`}
                   </p>
+                  {indicator.id === "income" && getFiscalIncomeContext(m.id) && (
+                    <p className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">
+                      €{formatValue({ decimals: 0 }, getFiscalIncomeContext(m.id)!.municipality.averageNetTaxableIncomePerResident)} gemiddeld netto belastbaar inkomen per inwoner
+                    </p>
+                  )}
                 </div>
               );
             })}
           </div>
+
+          {indicator.id === "income" && (
+            <Panel title="Inkomenscontext per gemeente" aside={<SourceTag source="statbel" status="actual" />}>
+              <div className="grid gap-3 md:grid-cols-2">
+                {compared.map((m) => {
+                  const context = getFiscalIncomeContext(m.id);
+                  if (!context) return null;
+                  const levels = [
+                    { label: m.name, value: context.municipality },
+                    ...(context.province ? [{ label: context.province.name, value: context.province }] : []),
+                    { label: m.region, value: context.region },
+                    ...(context.community ? [{ label: context.community.name, value: context.community }] : []),
+                    { label: "België", value: context.belgium },
+                  ];
+                  return (
+                    <div key={m.id} className="rounded-sm border border-border bg-card p-3">
+                      <p className="mb-2 text-xs font-semibold">{m.name}</p>
+                      <dl className="space-y-1.5 text-xs">
+                        {levels.map(({ label, value }) => (
+                          <div key={label} className="flex items-start justify-between gap-2">
+                            <dt className="text-muted-foreground">{label}</dt>
+                            <dd className="shrink-0 text-right tabular-nums font-medium">
+                              €{formatValue({ decimals: 0 }, value.averageNetTaxableIncomePerResident)}
+                              <span className="block text-[0.625rem] font-normal text-muted-foreground">
+                                Index {formatValue({ decimals: 1 }, value.wealthIndex)}
+                              </span>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Inkomstenjaar {FISCAL_INCOME_METADATA.incomeYear}; aanslagjaar {FISCAL_INCOME_METADATA.assessmentYear}; residentiële bevolking op {FISCAL_INCOME_METADATA.residentPopulationReferenceDate}. {FISCAL_INCOME_METADATA.limitation}
+              </p>
+            </Panel>
+          )}
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Panel title={indicator.id === "income" ? `${indicator.label} · 2024` : indicator.id === "medianAge" ? `${indicator.label} · 2026` : `${indicator.label} doorheen de tijd`} aside={dataBadge}>
