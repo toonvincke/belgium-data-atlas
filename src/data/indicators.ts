@@ -64,7 +64,7 @@ const INDICATORS: Indicator[] = [
   },
   {
     id: "adiMedianIncome",
-    label: "Mediaan equivalent beschikbaar inkomen",
+    label: "Mediaan equivalent administratief beschikbaar inkomen",
     shortLabel: "Mediaan inkomen (ADI)",
     unit: "€ per inwoner",
     decimals: 0,
