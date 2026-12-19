@@ -70,6 +70,7 @@ Reproducible import scripts:
 - `scripts/ingest_statbel_population.py`
 - `scripts/ingest_statbel_density.py`
 - `scripts/ingest_statbel_income.py`
+- `scripts/ingest_statbel_households.py`
 - `scripts/ingest_rva_unemployment.py`
 - `scripts/ingest_infrabel.py`
 - `scripts/ingest_elections.py`
