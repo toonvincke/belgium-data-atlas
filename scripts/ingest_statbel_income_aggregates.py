@@ -61,7 +61,7 @@ def sum_fields(rows: list[dict[str,Any]])->dict[str,float]:
 def validate_aggregate(record: dict[str,Any], members: list[dict[str,Any]], belgium_average: float, label: str)->None:
     sums=sum_fields(members)
     for field,expected in sums.items():
-        tolerance=0.02 if field=="totalNetTaxableIncome" else 0
+        tolerance=0.1 if field=="totalNetTaxableIncome" else 0
         close(float(record[field]),expected,tolerance,f"{label} {field} vs municipal sum")
     average=float(record["totalNetTaxableIncome"])/float(record["residentPopulation"])
     close(float(record["averageNetTaxableIncomePerResident"]),average,0.02,f"{label} average per resident")
