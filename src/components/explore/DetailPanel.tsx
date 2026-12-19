@@ -22,6 +22,7 @@ import {
   getRailStationCount,
   getTransitStopCounts,
   getAgeComposition,
+  AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
   type LayerRow,
@@ -206,7 +207,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         <section>
           <div className="mb-2 flex items-center justify-between gap-2">
             <SectionLabel>Leeftijdsopbouw</SectionLabel>
-            <span className="text-[0.625rem] tabular-nums text-subtle">1 januari 2026</span>
+            <span className="text-[0.625rem] tabular-nums text-subtle">{AGE_COMPOSITION_METADATA.referenceDate}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {[
@@ -257,7 +258,10 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </div>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Berekend uit Statbel-aantallen per leeftijdsjaar en geslacht op 1 januari 2026. De categorieën nationaliteit en burgerlijke staat zijn samengevoegd. Percentages gebruiken de totale gemeentelijke bevolking als noemer.
+            {AGE_COMPOSITION_METADATA.definition} Percentages gebruiken de totale gemeentelijke bevolking als noemer. De groep 80+ is een deelverzameling van 65+ en mag dus niet bij die groep worden opgeteld.
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {AGE_COMPOSITION_METADATA.geography} · <a href={AGE_COMPOSITION_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-2">Statbel-bron</a>
           </p>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
