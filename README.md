@@ -8,7 +8,7 @@ A **frontend-only Belgian public-data exploration app**.
 > - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level age figures are not derived where the source has no valid Community classification.
 > - Statbel household counts and household types on 1 January 2026, covering all 565 municipalities with directly published province, region and national aggregates reconciled against municipal sums.
 > - Statbel fiscal-income statistics, income year 2024 (assessment year 2025), including the official wealth index and reconciled province, region, Belgium and German-speaking Community aggregates.
-> - Statbel administrative disposable income (ADI), 2020–2024: municipal median equivalent available income and administrative poverty risk for 564 municipal records per year, with quality suppression and benchmark-only higher-level values. Herstappe is combined with Tongeren-Borgloon.
+> - Statbel administrative disposable income (ADI), 2020–2024: municipal median equivalent administrative disposable income and administrative poverty risk for 564 municipal records per year, with quality suppression and benchmark-only higher-level values. Herstappe is combined with Tongeren-Borgloon.
 > - RVA job-seeking fully unemployed benefit recipients (UVW-WZ), annual averages 2017–2026; 2026 updated through October.
 > - Infrabel main tracks in operation.
 > - Infrabel operational stations and stops (750 points).
@@ -59,7 +59,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `generated/statbel-households-2026.json`: private and collective household counts and household types for all 565 municipalities, plus official province, region and Belgium aggregates (1 January 2026).
 - `generated/statbel-population-1992-2026.json`: population by municipality and year, harmonised to current 2025 NIS codes.
 - `generated/statbel-population-density-1992-2026.json`: official density per km² and municipal surface area by year for all 565 current municipalities.
-- `generated/statbel-adi-2020-2024.json`: Statbel DataLab municipal median equivalent disposable income and administrative poverty risk for 2020–2024, quality flags and higher-level benchmark values.
+- `generated/statbel-adi-2020-2024.json`: Statbel DataLab municipal median equivalent administrative disposable income and administrative poverty risk for 2020–2024, quality flags and higher-level benchmark values.
 - `generated/statbel-fiscal-income-aggregates-2024.json`: directly published Statbel province, region, Belgium and German-speaking Community fiscal-income aggregates, reconciled against municipal totals (income year 2024).
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
 - `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
