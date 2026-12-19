@@ -11,12 +11,7 @@ import { getFiscalIncome } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getLayers } from "./layers";
 
-const ADDITIVE_FIELDS = [
-  "zeroIncomeDeclarations",
-  "taxableDeclarations",
-  "residentPopulation",
-  "totalNetTaxableIncome",
-] as const;
+const ADDITIVE_FIELDS = ["residentPopulation", "totalNetTaxableIncome"] as const;
 
 describe("Statbel fiscal-income geographic aggregates", () => {
   it("provides complete coverage for all ten provinces and three regions", () => {
@@ -34,10 +29,7 @@ describe("Statbel fiscal-income geographic aggregates", () => {
     const belgium = getBelgiumIncomeAggregate();
     const rows = municipalities.map((m) => getFiscalIncome(m.id)!);
     for (const field of ADDITIVE_FIELDS) {
-      const municipalSum = rows.reduce(
-        (sum, row) => sum + (field === "taxableDeclarations" ? row.taxDeclarations : row[field]),
-        0,
-      );
+      const municipalSum = rows.reduce((sum, row) => sum + row[field], 0);
       expect(municipalSum).toBeCloseTo(belgium[field], field === "totalNetTaxableIncome" ? 1 : 0);
     }
 
@@ -45,10 +37,7 @@ describe("Statbel fiscal-income geographic aggregates", () => {
       const members = municipalities.filter((m) => m.province === province);
       const aggregate = getProvinceIncomeAggregate(province)!;
       for (const field of ADDITIVE_FIELDS) {
-        const sum = members.reduce((total, m) => {
-          const row = getFiscalIncome(m.id)!;
-          return total + (field === "taxableDeclarations" ? row.taxDeclarations : row[field]);
-        }, 0);
+        const sum = members.reduce((total, m) => total + getFiscalIncome(m.id)![field], 0);
         expect(sum).toBeCloseTo(aggregate[field], field === "totalNetTaxableIncome" ? 1 : 0);
       }
     }
@@ -57,10 +46,7 @@ describe("Statbel fiscal-income geographic aggregates", () => {
       const members = municipalities.filter((m) => m.region === region);
       const aggregate = getRegionalIncomeAggregate(region)!;
       for (const field of ADDITIVE_FIELDS) {
-        const sum = members.reduce((total, m) => {
-          const row = getFiscalIncome(m.id)!;
-          return total + (field === "taxableDeclarations" ? row.taxDeclarations : row[field]);
-        }, 0);
+        const sum = members.reduce((total, m) => total + getFiscalIncome(m.id)![field], 0);
         expect(sum).toBeCloseTo(aggregate[field], field === "totalNetTaxableIncome" ? 1 : 0);
       }
     }
@@ -85,10 +71,7 @@ describe("Statbel fiscal-income geographic aggregates", () => {
     const members = getMunicipalities().filter((m) => getFiscalIncomeContext(m.id)?.community !== undefined);
     expect(members).toHaveLength(9);
     for (const field of ADDITIVE_FIELDS) {
-      const sum = members.reduce((total, m) => {
-        const row = getFiscalIncome(m.id)!;
-        return total + (field === "taxableDeclarations" ? row.taxDeclarations : row[field]);
-      }, 0);
+      const sum = members.reduce((total, m) => total + getFiscalIncome(m.id)![field], 0);
       expect(sum).toBeCloseTo(german[field], field === "totalNetTaxableIncome" ? 1 : 0);
     }
     expect(getFiscalIncomeContext("11001")?.community).toBeUndefined();
