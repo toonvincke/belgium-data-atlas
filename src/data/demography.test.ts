@@ -29,12 +29,18 @@ describe("Statbel age composition", () => {
   });
 
   it("provides complete age aggregates for all ten provinces", () => {
-    const provinces = [...new Set(getMunicipalities().map((municipality) => municipality.province))];
+    const provinces = [...new Set(getMunicipalities()
+      .filter((municipality) => municipality.region !== "Brussel")
+      .map((municipality) => municipality.province))];
     expect(provinces).toHaveLength(10);
+    expect(getRegionalAgeComposition("Brussel")?.totalPopulation).toBeGreaterThan(0);
     for (const province of provinces) {
       expect(getProvinceAgeComposition(province)?.totalPopulation).toBeGreaterThan(0);
     }
-    expect(provinces.reduce((sum, province) => sum + (getProvinceAgeComposition(province)?.totalPopulation ?? 0), 0))
+    const provincialTotal = provinces.reduce(
+      (sum, province) => sum + (getProvinceAgeComposition(province)?.totalPopulation ?? 0), 0,
+    );
+    expect(provincialTotal + (getRegionalAgeComposition("Brussel")?.totalPopulation ?? 0))
       .toBe(getBelgiumAgeComposition()?.totalPopulation);
   });
 
