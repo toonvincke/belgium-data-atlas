@@ -9,6 +9,7 @@ export * from "./boundaries";
 export * from "./census";
 export * from "./demography";
 export * from "./households";
+export * from "./income-aggregates";
 export * from "./indicators";
 export * from "./elections";
 export * from "./layers";
