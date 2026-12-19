@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateAgeComposition } from "./demography";
+import { calculateAgeComposition, getAgeComposition } from "./demography";
+import { getValue } from "./indicators";
+import { getMunicipalities } from "./municipalities";
 import { getLayers } from "./layers";
 
 describe("Statbel age composition", () => {
@@ -22,6 +24,17 @@ describe("Statbel age composition", () => {
     expect(result.age80plusShare).toBe(20);
     expect(result.age20to64).toBe(2);
     expect(result.greyPressure).toBe(200);
+  });
+
+  it("reconciles every municipal age total to the official 2026 population series", () => {
+    const municipalities = getMunicipalities();
+    expect(municipalities).toHaveLength(565);
+
+    for (const municipality of municipalities) {
+      expect(getAgeComposition(municipality.id)?.totalPopulation).toBe(
+        getValue(municipality.id, "population", 2026),
+      );
+    }
   });
 
   it("rejects incomplete Statbel age arrays", () => {
