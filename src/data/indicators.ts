@@ -66,7 +66,7 @@ const INDICATORS: Indicator[] = [
     id: "adiMedianIncome",
     label: "Mediaan equivalent administratief beschikbaar inkomen",
     shortLabel: "Mediaan inkomen (ADI)",
-    unit: "€ per inwoner",
+    unit: "€ per persoon (equivalent)",
     decimals: 0,
     description: "Mediaan equivalent administratief beschikbaar inkomen, gecorrigeerd voor huishoudsamenstelling. Statbel ADI, 2020–2024; waarden met onvoldoende datakwaliteit zijn weggelaten. Herstappe is samengevoegd met Tongeren-Borgloon.",
     proposedSource: "statbel",
