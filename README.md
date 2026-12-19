@@ -48,7 +48,7 @@ All data access goes through `src/data` (imported as `@/data`):
 
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: official list of the 565 current municipalities.
-- `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income values, RVA-UVW-WZ counts.
+- `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income and ADI values, RVA-UVW-WZ counts.
 - `income-aggregates.ts`: validated fiscal-income context for province, region, German-speaking Community and Belgium.
 - `adi.ts`: validated municipal ADI series and benchmark context; quality-suppressed values are never returned.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
