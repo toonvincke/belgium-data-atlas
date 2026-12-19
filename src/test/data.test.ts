@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
+  it("uses recognisable fixed colours for major Belgian political parties", () => {
+    expect(getElectionListColor("n-va")).toBe("#FFD500");
+    expect(getElectionListColor("vlaams-belang")).toBe("#171717");
+    expect(getElectionListColor("cd-v")).toBe("#F28C28");
+    expect(getElectionListColor("vooruit")).toBe("#E94B35");
+    expect(getElectionListColor("ps")).toBe("#E30613");
+    expect(getElectionListColor("mr")).toBe("#0756A5");
+    expect(getElectionListColor("open-vld")).toBe("#1687C9");
+    expect(getElectionListColor("groen")).toBe("#55A630");
+    expect(getElectionListColor("ecolo")).toBe("#78BE20");
+    expect(getElectionListColor("ptb")).toBe("#C8102E");
+    expect(getElectionListColor("pvda")).toBe("#C8102E");
+    expect(getElectionListColor("les-engages")).toBe("#00A6A6");
+    expect(getElectionListColor("defi")).toBe("#D41480");
+    expect(getElectionListColor("vooruit")).toBe(getElectionListColor("vooruit-brussels"));
+    expect(getElectionListColor("ptb")).toBe(getElectionListColor("ptb-pvda"));
+  });
+
   it("only exposes intelligence analyses calculated from validated official data", () => {
     const insights = getInsights();
     expect(insights).toHaveLength(1);
