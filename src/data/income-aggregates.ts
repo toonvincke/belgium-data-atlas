@@ -47,11 +47,12 @@ export function getGermanCommunityIncomeAggregate(): FiscalIncomeAggregate {
 export function getFiscalIncomeContext(municipalityId: string) {
   const municipality = getMunicipality(municipalityId);
   const fiscalIncome = getFiscalIncome(municipalityId);
-  if (!municipality || !fiscalIncome) return undefined;
+  const region = municipality ? getRegionalIncomeAggregate(municipality.region) : undefined;
+  if (!municipality || !fiscalIncome || !region) return undefined;
   return {
     municipality: fiscalIncome,
     province: municipality.region === "Brussel" ? undefined : getProvinceIncomeAggregate(municipality.province),
-    region: getRegionalIncomeAggregate(municipality.region),
+    region,
     community: GERMAN_COMMUNITY_IDS.has(municipalityId) ? GERMAN_COMMUNITY : undefined,
     belgium: BELGIUM,
   };
