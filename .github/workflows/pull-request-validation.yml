@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "scripts/**"
       - "public/data/**"
       - "package.json"
       - "bun.lock"
