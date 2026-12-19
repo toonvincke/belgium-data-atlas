@@ -98,7 +98,8 @@ def main()->None:
     names=("Administratieve Eenheid","NIS code","Aantal aangiften met nul netto belastbaar inkomen","Totaal","Aantal inwoners","Totaal netto belastbaar inkomen","Gemiddeld inkomen per aangifte","Mediaan inkomen per aangifte","Gemiddeld inkomen per inwoner","Welvaartsindex")
     col={name:headers.index(name) for name in names}
     rows_by_name={}
-    for row in sheet.iter_rows(min_row=header_index+1,values_only=True):
+    last_column=max(col.values())+1
+    for row in sheet.iter_rows(min_row=header_index+1,max_col=last_column,values_only=True):
         nis=code(row[col["NIS code"]] if len(row)>col["NIS code"] else None)
         name=str(row[col["Administratieve Eenheid"]]).strip() if len(row)>col["Administratieve Eenheid"] and row[col["Administratieve Eenheid"]] is not None else ""
         if nis and name:
