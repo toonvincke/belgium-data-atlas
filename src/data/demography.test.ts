@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateAgeComposition, getAgeComposition, getBelgiumAgeComposition, getRegionalAgeComposition } from "./demography";
+import { calculateAgeComposition, getAgeComposition, getBelgiumAgeComposition, getProvinceAgeComposition, getRegionalAgeComposition } from "./demography";
 import { getValue } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import { getLayers } from "./layers";
@@ -26,6 +26,16 @@ describe("Statbel age composition", () => {
     for (const municipality of municipalities) {
       expect(getAgeComposition(municipality.id)?.totalPopulation).toBe(getValue(municipality.id, "population", 2026));
     }
+  });
+
+  it("provides complete age aggregates for all ten provinces", () => {
+    const provinces = [...new Set(getMunicipalities().map((municipality) => municipality.province))];
+    expect(provinces).toHaveLength(10);
+    for (const province of provinces) {
+      expect(getProvinceAgeComposition(province)?.totalPopulation).toBeGreaterThan(0);
+    }
+    expect(provinces.reduce((sum, province) => sum + (getProvinceAgeComposition(province)?.totalPopulation ?? 0), 0))
+      .toBe(getBelgiumAgeComposition()?.totalPopulation);
   });
 
   it("provides complete age aggregates for all three regions and reconciles them to Belgium", () => {
