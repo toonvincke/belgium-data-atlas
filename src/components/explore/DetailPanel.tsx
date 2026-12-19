@@ -53,7 +53,7 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
   const isElectionLayer = fillLayer === "elections" || fillLayer === "electionsEuropean" || fillLayer === "electionsRegional";
-  const theme = fillLayer === "density" ? "density" : fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "employmentRate" ? "employmentRate" : fillLayer === "censusUnemploymentRate" ? "censusUnemploymentRate" : "population";
+  const theme = fillLayer === "density" ? "density" : fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : "population";
   const label = fillLayer === "electionsEuropean"
     ? "Europese verkiezingen 2024"
     : fillLayer === "electionsRegional"
@@ -101,7 +101,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       {!isElectionLayer && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <SectionLabel>{`${label} · ${theme === "income" ? "2024" : theme === "employmentRate" || theme === "censusUnemploymentRate" ? "2021" : "2026"}`}</SectionLabel>
+            <SectionLabel>{`${label} · ${theme === "income" ? "2024" : "2026"}`}</SectionLabel>
             <SourceTag source={theme === "unemployment" ? "rva" : "statbel"} status="actual" />
           </div>
           <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
@@ -115,10 +115,6 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
               <><span className="font-medium text-primary">Statbel 2026.</span> De mediane leeftijd is berekend uit de verdeling per leeftijdsjaar, nadat nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd.</>
             ) : theme === "income" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De welvaartsindex vergelijkt het gemiddeld fiscaal inkomen per inwoner met het Belgische gemiddelde (België = 100), inkomstenjaar 2024.</>
-            ) : theme === "employmentRate" ? (
-              <><span className="font-medium text-primary">Statbel Census 2021.</span> De werkgelegenheidsgraad is het aantal werkenden gedeeld door de totale bevolking van 20 tot en met 64 jaar.</>
-            ) : theme === "censusUnemploymentRate" ? (
-              <><span className="font-medium text-primary">Statbel Census 2021.</span> De werkloosheidsgraad is het aantal werklozen gedeeld door de actieve bevolking van 15 tot en met 64 jaar. Dit is een andere maatstaf dan de RVA-telling.</>
             ) : (
               <><span className="font-medium text-primary">Officiële RVA-cijfers.</span> De rangschikking toont het jaargemiddelde van werkzoekende uitkeringsgerechtigde volledig werklozen in 2026 (t/m oktober). Dit is een administratieve telling, geen werkloosheidsgraad.</>
             )}
@@ -199,6 +195,9 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           );
           })}
         </dl>
+        <p className="mt-3 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+          <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
+        </p>
       </section>
 
       <section>
