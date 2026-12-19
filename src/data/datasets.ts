@@ -91,7 +91,6 @@ const DATASETS: Dataset[] = [
     sourceUrl: "https://www.rva.be/statistieken/maandelijkse-cijfers/cijfers-volgens-statuut-gemeente-arrondissement-en-provincie",
   },
   {
-  {
     id: "statbel-fiscal-income",
     title: "Fiscale inkomensstatistiek",
     source: "statbel",
