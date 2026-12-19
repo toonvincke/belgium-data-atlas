@@ -1,4 +1,3 @@
-// Temporary marker to trigger the Statbel income aggregate inspection workflow.
 import { getMunicipalities } from "./municipalities";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
