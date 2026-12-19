@@ -22,6 +22,8 @@ import {
   getRailStationCount,
   getTransitStopCounts,
   getAgeComposition,
+  getRegionalAgeComposition,
+  getBelgiumAgeComposition,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -146,6 +148,8 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const railPointCount = getRailStationCount(m.id);
   const transitStopCounts = getTransitStopCounts(m.id);
   const ageComposition = getAgeComposition(m.id);
+  const regionalAgeComposition = getRegionalAgeComposition(m.region);
+  const belgiumAgeComposition = getBelgiumAgeComposition();
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -262,6 +266,37 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {AGE_COMPOSITION_METADATA.geography} · <a href={AGE_COMPOSITION_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-2">Statbel-bron</a>
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {regionalAgeComposition && belgiumAgeComposition && (
+        <section>
+          <SectionLabel className="mb-1.5">Regionale en nationale context</SectionLabel>
+          <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
+            Geaggregeerde Statbel-cijfers op 1 januari 2026. Aantallen zijn opgeteld; percentages en grijze druk zijn opnieuw berekend met de juiste totale noemers.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: m.region, value: regionalAgeComposition },
+              { label: "België", value: belgiumAgeComposition },
+            ].map(({ label, value }) => (
+              <div key={label} className="rounded-sm border border-border bg-card p-3">
+                <p className="text-xs font-semibold">{label}</p>
+                <p className="mt-1 text-sm font-bold tabular-nums">{formatValue({ decimals: 0 }, value.totalPopulation)} inwoners</p>
+                <dl className="mt-2 space-y-1 text-xs">
+                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Jonger dan 18</dt><dd className="tabular-nums">{formatValue({ decimals: 1 }, value.under18Share)}%</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">18–64 jaar</dt><dd className="tabular-nums">{formatValue({ decimals: 1 }, value.age18to64Share)}%</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">65+</dt><dd className="tabular-nums">{formatValue({ decimals: 1 }, value.age65plusShare)}%</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted-foreground">80+</dt><dd className="tabular-nums">{formatValue({ decimals: 1 }, value.age80plusShare)}%</dd></div>
+                  <div className="flex justify-between gap-2 border-t border-border pt-1"><dt className="text-muted-foreground">Grijze druk</dt><dd className="font-semibold tabular-nums">{formatValue({ decimals: 1 }, value.greyPressure)}</dd></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {AGE_COMPOSITION_METADATA.aggregation} {AGE_COMPOSITION_METADATA.communityAvailability}
           </p>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
