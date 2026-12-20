@@ -118,6 +118,8 @@ def main() -> None:
             "unemploymentAge": "15–64 jaar",
             "activityAge": "15–64 jaar",
             "methodologyBreakYear": 2021,
+            "license": "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking.",
+            "licenseUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
             "geographyNote": "Statbel publiceert in deze tabellen België en de drie gewesten. Er zijn geen gemeentelijke, provinciale of gemeenschapswaarden; er wordt niet naar lagere niveaus omgerekend.",
             "surveyNote": "De Enquête naar de Arbeidskrachten (EAK/LFS) is een steekproefenquête. Schattingen hebben steekproef- en niet-steekproeffouten. De vergelijkbare reeks is beperkt tot 2021–2025 omdat de vragenlijst en IAO-definities in 2021 wijzigden.",
             "employmentSourceUrl": "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=1a757232-67e0-46e0-b6d0-6c9a7e0b8ef1",
