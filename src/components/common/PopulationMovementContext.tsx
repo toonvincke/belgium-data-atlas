@@ -6,6 +6,7 @@ import {
   getPopulationMovementLatest,
   getPopulationMovementSeries,
   POPULATION_MOVEMENT_METADATA,
+  type PopulationMovementGeography,
   type PopulationMovementMetric,
   type Municipality,
 } from "@/data";
@@ -30,7 +31,7 @@ function MetricGroup({
   metrics,
 }: {
   title: string;
-  geography: ReturnType<typeof getPopulationMovementContext>["municipality"];
+  geography: PopulationMovementGeography | undefined;
   metrics: { label: string; metric: PopulationMovementMetric }[];
 }) {
   return (
