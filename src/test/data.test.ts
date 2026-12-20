@@ -49,7 +49,7 @@ describe("Belgium Insight data modules", () => {
         if (ind.id === "density") {
           expect(expectedYears).toEqual(POPULATION_YEARS);
           expect(actualYears).toEqual(POPULATION_YEARS);
-          expect(getPopulationDensity(m.id)?.densityByYear).toHaveLength(36);
+          expect(getPopulationDensity(m.id)?.densityByYear).toHaveLength(35);
         } else if (ind.id === "unemployment") {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
@@ -232,7 +232,7 @@ describe("Belgium Insight data modules", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(35);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(36);
   });
 
   it("covers all nine sources in the catalogue", () => {
