@@ -7,6 +7,7 @@ import io
 import json
 import urllib.request
 import zipfile
+from pathlib import Path
 from collections import Counter, defaultdict
 
 URL = "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS.zip"
@@ -21,6 +22,7 @@ def main():
     request = urllib.request.Request(URL, headers={"User-Agent": "BelgiumDataAtlas/1.0"})
     with urllib.request.urlopen(request, timeout=120) as response:
         payload = response.read()
+    Path("statbel-survival-source.zip").write_bytes(payload)
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         name = next(item for item in archive.namelist() if item.lower().endswith(".txt"))
         text = archive.read(name).decode("utf-8-sig")
