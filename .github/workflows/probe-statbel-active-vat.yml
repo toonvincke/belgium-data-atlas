@@ -1,0 +1,32 @@
+name: Probe Statbel annual VAT enterprise archives
+
+on:
+  push:
+    branches:
+      - feature/statbel-active-vat-units
+    paths:
+      - "scripts/probe_statbel_active_vat.py"
+      - ".github/workflows/probe-statbel-active-vat.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe official Statbel archive URLs
+        run: python scripts/probe_statbel_active_vat.py
+      - name: Commit probe results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add statbel-active-vat-probe.json
+          git commit -m "chore: record Statbel annual VAT archive probe"
+          git push
