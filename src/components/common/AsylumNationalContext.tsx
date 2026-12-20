@@ -79,7 +79,7 @@ export function AsylumNationalContext() {
               <p><span className="text-muted-foreground">Opgevangen personen</span><br/><strong className="tabular-nums">{number(FEDASIL_RECEPTION_LATEST.occupiedPersons)}</strong></p>
               <p><span className="text-muted-foreground">Bezettingsgraad</span><br/><strong className="tabular-nums">{FEDASIL_RECEPTION_LATEST.occupancyRate}%</strong></p>
             </div>
-            <p className="mt-2 text-[0.5625rem] text-subtle">{FEDASIL_RECEPTION_LATEST.collectiveCentres} collectieve centra</p>
+            <p className="mt-2 text-[0.5625rem] text-subtle">{FEDASIL_RECEPTION_LATEST.receptionCentres} opvangcentra</p>
           </div>
           <div className="rounded-sm border border-border bg-background p-3">
             <div className="flex items-start justify-between gap-2">
