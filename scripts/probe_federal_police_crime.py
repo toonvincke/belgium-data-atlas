@@ -10,9 +10,9 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 URLS = [
-    "https://www.police.be/statistieken/nl/criminaliteit/criminele-feiten/grafiek",
-    "https://www.police.be/statistieken/nl/criminaliteit/criminele-feiten/tabel",
-    "https://www.police.be/statistieken/nl/criminaliteit/criminele-feiten/grafiek?nis=23094_4&view=location",
+    "https://www.politie.be/statistieken/nl/criminaliteit/criminele-feiten/grafiek",
+    "https://www.politie.be/statistieken/nl/criminaliteit/criminele-feiten/tabel",
+    "https://www.politie.be/statistieken/nl/criminaliteit/criminele-feiten/grafiek?nis=23094_4&view=location",
 ]
 
 
@@ -66,6 +66,12 @@ def main() -> None:
                 selects = page.locator("select").evaluate_all(
                     "(els) => els.map(s => ({name:s.name,id:s.id,aria:s.getAttribute('aria-label'),options:Array.from(s.options).map(o=>({text:o.text,value:o.value})).slice(0,100)}))"
                 )
+                inputs = page.locator("input").evaluate_all(
+                    "(els) => els.map(i => ({type:i.type,name:i.name,id:i.id,placeholder:i.placeholder,value:i.value,aria:i.getAttribute('aria-label'),role:i.getAttribute('role')}))"
+                )
+                roleControls = page.locator('[role="combobox"], [role="listbox"], [role="option"], [role="button"]').evaluate_all(
+                    "(els) => els.slice(0,250).map(e => ({role:e.getAttribute('role'),text:(e.innerText||e.textContent||'').trim().slice(0,120),aria:e.getAttribute('aria-label'),title:e.title}))"
+                )
                 frames = page.locator("iframe").evaluate_all(
                     "(els) => els.map(f => ({src:f.src,title:f.title}))"
                 )
@@ -87,6 +93,8 @@ def main() -> None:
                     "links": relevant_links[:150],
                     "buttons": buttons[:150],
                     "selects": selects,
+                    "inputs": inputs,
+                    "roleControls": roleControls,
                     "frames": frames,
                     "requests": relevant_requests[:300],
                     "responses": [
