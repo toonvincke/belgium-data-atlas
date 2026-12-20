@@ -119,7 +119,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "statbel-education-attainment", "statbel-neet-15-29", "statbel-lifelong-learning-12-months", "statbel-average-gross-monthly-wage", "statbel-silc-poverty-inequality", "eurostat-education-attainment", "eurostat-early-leavers", "eurostat-lifelong-learning", "eurostat-student-enrolments", "eurostat-study-orientation", "eurostat-education-participation", "eurostat-tertiary-student-concentration", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "statbel-education-attainment", "statbel-neet-15-29", "statbel-lifelong-learning-12-months", "statbel-road-safety-100km", "statbel-average-gross-monthly-wage", "statbel-silc-poverty-inequality", "eurostat-education-attainment", "eurostat-early-leavers", "eurostat-lifelong-learning", "eurostat-student-enrolments", "eurostat-study-orientation", "eurostat-education-participation", "eurostat-tertiary-student-concentration", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
@@ -216,11 +216,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly twenty-nine validated datasets", () => {
+  it("has unique dataset identifiers and exactly thirty validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(29);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(30);
   });
 
   it("covers all seven sources in the catalogue", () => {
