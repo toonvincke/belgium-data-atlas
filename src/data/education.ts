@@ -90,10 +90,12 @@ export function getEducationAttainmentContext(municipalityId: string | number) {
   const id = String(municipalityId).padStart(5, "0");
   const municipality = municipalityById.get(id);
   if (!municipality?.region) return undefined;
+  const region = regionByName.get(municipality.region);
+  if (!region) return undefined;
   return {
     municipality,
     province: municipality.province ? provinceByName.get(municipality.province) : undefined,
-    region: regionByName.get(municipality.region),
+    region,
   };
 }
 
