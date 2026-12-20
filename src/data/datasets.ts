@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "34 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "35 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -531,6 +531,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1992–2026",
     license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.1%20Structuur%20van%20de%20bevolking/popstranger-1992-nl.xlsx",
+  },
+  {
+    id: "statbel-population-origin",
+    title: "Bevolking naar herkomst en geboorteland per gemeente",
+    source: "statbel",
+    theme: "Migratie en asiel",
+    description: "Bevolking op 1 januari naar Belgische achtergrond, Belgische buitenlandse achtergrond en niet-Belgische nationaliteit, telkens uitgesplitst naar geboren in België of buiten België. De historische gemeentecijfers zijn geharmoniseerd naar de huidige 565 gemeenten; herkomst is een administratieve indeling op basis van nationaliteitsgegevens van de persoon en diens ouders.",
+    granularity: "565 gemeenten, 10 huidige provincies, 3 gewesten, Duitstalige Gemeenschap en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks; update na Statbel-publicatie",
+    feeds: ["Statistieken · Migratie en asiel", "Gemeenteprofiel · Migratie"],
+    status: "validated",
+    referencePeriod: "2000–2026",
+    license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.13%20Herkomst/Origin%20per%20municipality.xlsx",
   },
 ];
 
