@@ -30,6 +30,7 @@ REPORT_PATH = OUT / "statbel-origin-workbook-report.json"
 DATA_PATH = OUT / "statbel-origin-harmonised-2000-2026.json"
 MUNICIPALITIES_PATH = ROOT / "src/data/generated/municipalities.json"
 POPULATION_PATH = ROOT / "src/data/generated/statbel-population-1992-2026.json"
+NATIONALITY_PATH = ROOT / "src/data/generated/statbel-nationality-population-1992-2026.json"
 YEARS = list(range(2000, 2027))
 
 
@@ -129,6 +130,15 @@ def main() -> None:
     }
     if set(population_by_id) != current_ids:
         raise RuntimeError("Existing population series does not match the current municipality catalogue.")
+
+    nationality_data = json.loads(NATIONALITY_PATH.read_text(encoding="utf-8"))
+    nationality_years = nationality_data["years"]
+    nationality_by_id = {
+        str(item["id"]).zfill(5): item["nonBelgianPopulationByYear"]
+        for item in nationality_data["municipalities"]
+    }
+    if set(nationality_by_id) != current_ids:
+        raise RuntimeError("Nationality population series does not match the current municipality catalogue.")
 
     workbook = load_workbook(WORKBOOK_PATH, read_only=True, data_only=True)
     expected_sheets = {str(year) for year in YEARS}
@@ -234,6 +244,12 @@ def main() -> None:
                 raise RuntimeError(
                     f"{year}/{code}: total population {values[20]} does not match "
                     f"the existing validated population series {population_by_id[code][pop_index]}."
+                )
+            nationality_index = nationality_years.index(year)
+            if values[17] != nationality_by_id[code][nationality_index]:
+                raise RuntimeError(
+                    f"{year}/{code}: non-Belgian origin count {values[17]} does not match "
+                    f"the validated nationality stock series {nationality_by_id[code][nationality_index]}."
                 )
 
             target = harmonised[code]
