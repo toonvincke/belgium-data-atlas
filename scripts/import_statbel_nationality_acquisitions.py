@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Import Statbel's annual acquisitions of Belgian nationality per municipality.
 
-The source is an official Statbel XLSX. This importer preserves the current
-565-municipality NIS nomenclature and validates all published municipal,
-provincial, regional and Belgium totals before writing generated JSON.
+The source is an official Statbel XLSX. Install the optional import dependency
+with "python -m pip install -r requirements-data-import.txt". This importer
+preserves the current 565-municipality NIS nomenclature and validates all
+published municipal, provincial, regional and Belgium totals before writing JSON.
 """
 from __future__ import annotations
 
