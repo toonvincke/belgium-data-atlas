@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from collections import Counter, defaultdict
 
-URL = "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS.zip"
+URL = "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS_2025.zip"
 DCAT_URL = "https://doc.statbel.be/publications/DCAT/DCAT_opendata_datasets.ttl"
 DIMENSIONS = [
     "CD_YEAR", "CD_LGL_CO_TYP", "TX_LGL_CO_TYP_NL", "CD_RGN_REFNIS",
