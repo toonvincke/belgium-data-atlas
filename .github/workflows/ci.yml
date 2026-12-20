@@ -75,5 +75,5 @@ jobs:
             echo "Generated dataset is already up to date."
           else
             git commit -m "Generate validated Statbel population movement dataset"
-            git push origin "HEAD:\${BRANCH_NAME}"
+            git push origin "HEAD:${BRANCH_NAME}"
           fi
