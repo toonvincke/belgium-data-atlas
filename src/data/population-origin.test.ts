@@ -10,7 +10,6 @@ import {
   getPopulationOriginSeries,
   getValue,
   isRealIndicator,
-  NATIONALITY_POPULATION_MUNICIPALITIES,
   POPULATION_ORIGIN_BELGIUM,
   POPULATION_ORIGIN_COMMUNITY,
   POPULATION_ORIGIN_MUNICIPALITIES,
@@ -164,6 +163,6 @@ describe("Statbel municipal population by origin and country of birth", () => {
     const brussels = getPopulationOriginContext("21004", "Brussel", "Brussel");
     expect(brussels.province).toBeUndefined();
     expect(brussels.community).toBeUndefined();
-    expect(getPopulationOriginLatest(brussels.region, "nonBelgianShare")?.value).toBeUndefined();
+    expect(getPopulationOriginLatest(brussels.region, "belgianBackgroundShare")?.value).toBeCloseTo(21.51, 1);
   });
 });
