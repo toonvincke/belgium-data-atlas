@@ -39,6 +39,13 @@ import {
   getPovertyLatest,
   POVERTY_INDICATORS,
   POVERTY_METADATA,
+  getEducationContext,
+  getEducationLatest,
+  getEducationSeriesWithRegionFallback,
+  EDUCATION_AGE_BANDS,
+  EDUCATION_LEVELS,
+  EDUCATION_METADATA,
+  EDUCATION_ORIENTATION_LABELS,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -108,6 +115,15 @@ function StatisticsPage() {
     const context = getPovertyContext(municipality.province, municipality.region);
     const geography = context.province ?? context.region;
     return [geography.id, { geography, region: context.region, belgium: context.belgium }] as const;
+  })).values()];
+  const educationGeographies = [...new Map(compared.map((municipality) => {
+    const context = getEducationContext(municipality.province, municipality.region);
+    const geography = context.province ?? context.region;
+    return [geography.id, { geography, region: context.region }] as const;
+  })).values()];
+  const educationRegions = [...new Map(compared.map((municipality) => {
+    const context = getEducationContext(municipality.province, municipality.region);
+    return [context.region.id, context.region] as const;
   })).values()];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
@@ -569,6 +585,125 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {POVERTY_METADATA.surveyNote} {POVERTY_METADATA.methodologyNote} {POVERTY_METADATA.aggregationNote} {POVERTY_METADATA.geographyNote}
+            </p>
+          </Panel>
+
+          <Panel title="Onderwijs" aside={<SourceTag source="eurostat" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Onderwijsniveau, schoolverlaten en levenslang leren zijn woonplaatsgerichte EU-LFS-schattingen. Inschrijvingen en studierichtingen volgen de locatie van de onderwijsinstelling.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {educationGeographies.map(({ geography, region }) => {
+                const early = getEducationSeriesWithRegionFallback(geography.earlyLeavers, region.earlyLeavers);
+                const learning = getEducationSeriesWithRegionFallback(geography.lifelongLearning, region.lifelongLearning);
+                const high = getEducationLatest(geography.attainment.high);
+                const regionHigh = getEducationLatest(region.attainment.high);
+                const earlyLatest = getEducationLatest(early.series);
+                const regionEarly = getEducationLatest(region.earlyLeavers);
+                const learningLatest = getEducationLatest(learning.series);
+                const regionLearning = getEducationLatest(region.lifelongLearning);
+                const enrolment = getEducationLatest(geography.enrolmentByLevel.prePrimaryToTertiary);
+                const regionEnrolment = getEducationLatest(region.enrolmentByLevel.prePrimaryToTertiary);
+                const general = getEducationLatest(geography.orientation.upperSecondaryGeneral);
+                const vocational = getEducationLatest(geography.orientation.upperSecondaryVocational);
+                const concentration = getEducationLatest(geography.tertiaryStudentConcentration);
+                return (
+                  <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
+                    <p className="mb-2 text-xs font-semibold">{geography.name}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Hoog onderwijsniveau · 25–64</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{high ? `${formatValue({ decimals: 1 }, high.value)}%` : "n.b."}</p>
+                        {geography.level === "province" && regionHigh && <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, regionHigh.value)}%</p>}
+                      </div>
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Vroegtijdig schoolverlaten · 18–24</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{earlyLatest ? `${formatValue({ decimals: 1 }, earlyLatest.value)}%` : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{earlyLatest?.year} · {early.geography === "province" ? geography.name : region.name}</p>
+                      </div>
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Levenslang leren · 25–64</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{learningLatest ? `${formatValue({ decimals: 1 }, learningLatest.value)}%` : "n.b."}</p>
+                        {geography.level === "province" && regionLearning && <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, regionLearning.value)}%</p>}
+                      </div>
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Inschrijvingen · preprimair–tertiair</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{enrolment ? formatValue({ decimals: 0 }, enrolment.value) : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{enrolment?.year} · instelling in regio</p>
+                        {geography.level === "province" && regionEnrolment && <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 0 }, regionEnrolment.value)}</p>}
+                      </div>
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">{EDUCATION_ORIENTATION_LABELS.upperSecondaryGeneral}</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{general ? `${formatValue({ decimals: 1 }, general.value)}%` : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{general?.year}</p>
+                      </div>
+                      <div className="rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">{EDUCATION_ORIENTATION_LABELS.upperSecondaryVocational}</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{vocational ? `${formatValue({ decimals: 1 }, vocational.value)}%` : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{vocational?.year}</p>
+                      </div>
+                      <div className="col-span-2 rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Concentratie tertiaire studenten (index)</p>
+                        <p className="mt-1 text-base font-bold tabular-nums">{concentration ? formatValue({ decimals: 2 }, concentration.value) : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{concentration?.year} · verhouding studenten- en bevolkingsaandeel</p>
+                      </div>
+                    </div>
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-[0.6875rem] font-semibold text-primary">Inschrijvingen naar niveau en leeftijd</summary>
+                      <div className="mt-2 grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="mb-1 text-[0.625rem] font-semibold">Onderwijsniveau · {getEducationLatest(geography.enrolmentByLevel.primary)?.year}</p>
+                          {EDUCATION_LEVELS.map(({ id, label }) => {
+                            const latest = getEducationLatest(geography.enrolmentByLevel[id]);
+                            return (
+                              <div key={id} className="flex items-center justify-between gap-1 border-b border-border py-1">
+                                <span className="text-[0.5625rem] text-muted-foreground">{label}</span>
+                                <span className="text-[0.625rem] font-semibold tabular-nums">{latest ? formatValue({ decimals: 0 }, latest.value) : "n.b."}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div>
+                          <p className="mb-1 text-[0.625rem] font-semibold">Leeftijd · {getEducationLatest(geography.enrolmentByAge.age6to11)?.year}</p>
+                          {EDUCATION_AGE_BANDS.map(({ id, label }) => {
+                            const latest = getEducationLatest(geography.enrolmentByAge[id]);
+                            return (
+                              <div key={id} className="flex items-center justify-between gap-1 border-b border-border py-1">
+                                <span className="text-[0.5625rem] text-muted-foreground">{label}</span>
+                                <span className="text-[0.625rem] font-semibold tabular-nums">{latest ? formatValue({ decimals: 0 }, latest.value) : "n.b."}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 rounded-sm border border-border bg-card p-3">
+              <p className="mb-2 text-xs font-semibold">Onderwijsparticipatie · gewestniveau</p>
+              <div className="grid gap-3 md:grid-cols-3">
+                {educationRegions.map((region) => (
+                  <div key={region.id}>
+                    <p className="mb-1 text-xs font-semibold">{region.name}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([
+                        { id: "age4", label: "4 jaar" },
+                        { id: "age15to24", label: "15–24 jaar" },
+                        { id: "age17", label: "17 jaar" },
+                        { id: "age20to24", label: "20–24 jaar" },
+                      ] as const).map(({ id, label }) => {
+                        const latest = getEducationLatest(region.participationByAge[id]);
+                        return <div key={id}><p className="text-[0.5625rem] text-muted-foreground">{label}</p><p className="text-xs font-semibold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p></div>;
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote} {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.capacityNote}
             </p>
           </Panel>
         </>
