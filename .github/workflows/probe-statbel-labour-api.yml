@@ -1,0 +1,26 @@
+name: Probe Statbel LFS labour API
+
+on:
+  push:
+    branches:
+      - feature/statbel-labour-market
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official Statbel API schema
+        run: python scripts/probe_statbel_hvd_labour.py
+      - name: Upload API schema report
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-labour-api-probe
+          path: statbel-labour-api-probe.json
+          if-no-files-found: error
