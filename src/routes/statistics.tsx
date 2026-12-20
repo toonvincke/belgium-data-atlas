@@ -31,6 +31,11 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getActiveVatContext,
+  getActiveVatLatest,
+  getActiveVatRateSeries,
+  ACTIVE_VAT_METADATA,
+  ACTIVE_VAT_LATEST_YEAR,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -94,6 +99,12 @@ function StatisticsPage() {
     const context = getBusinessSurvivalContext(municipality.province, municipality.region);
     const geography = context.province ?? context.region;
     return [geography.id, { geography, region: context.region }] as const;
+  })).values()];
+  const activeVatGeographies = [...new Map(compared.flatMap((municipality) => {
+    const context = getActiveVatContext(municipality.id);
+    if (!context) return [];
+    const geography = context.province ?? context.region;
+    return [[geography.id, { geography, region: context.region }] as const];
   })).values()];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
@@ -455,6 +466,47 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {LABOUR_MARKET_METADATA.geographyNote} {LABOUR_MARKET_METADATA.surveyNote} ILO-werkloosheid is niet vergelijkbaar met RVA-werkzoekendentellingen.
+            </p>
+          </Panel>
+
+          <Panel title="Actieve ondernemingen per provincie" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Actieve btw-plichtige eenheden op 31 december. De geselecteerde gemeenten worden gegroepeerd naar provincie; Brussel wordt op gewestniveau getoond. De verhouding per 1.000 inwoners maakt gebieden beter vergelijkbaar, maar meet geen tewerkstelling.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {activeVatGeographies.map(({ geography, region }) => {
+                const latest = getActiveVatLatest(geography);
+                const regionLatest = getActiveVatLatest(region);
+                return (
+                  <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
+                    <p className="mb-2 text-xs font-semibold">{geography.name}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Actieve eenheden · {ACTIVE_VAT_LATEST_YEAR}</p>
+                        <p className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 0 }, latest?.activeUnits)}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Per 1.000 inwoners</p>
+                        <p className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.per1000Residents)}</p>
+                      </div>
+                    </div>
+                    <div className="mt-2">
+                      <Sparkline series={getActiveVatRateSeries(geography)} />
+                      <p className="mt-1 text-right text-[0.5625rem] tabular-nums text-subtle">
+                        {ACTIVE_VAT_METADATA.years[0]}–{ACTIVE_VAT_LATEST_YEAR}
+                      </p>
+                    </div>
+                    {geography.level === "province" && regionLatest && (
+                      <p className="mt-2 text-[0.6875rem] text-muted-foreground">
+                        Gewest {region.name}: {formatValue({ decimals: 1 }, regionLatest.per1000Residents)} per 1.000 inwoners
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {ACTIVE_VAT_METADATA.locationNote} Provincie- en gewesttotalen zijn sommen van gemeentelijke waarden; buitenlandse en onbekende locaties zijn niet aan een gemeente toegewezen.
             </p>
           </Panel>
 
