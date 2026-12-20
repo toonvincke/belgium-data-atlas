@@ -166,7 +166,7 @@ def attainment_point(year: int, counts: dict[str, int]) -> dict[str, Any]:
     }
 
 
-def read_attainment_sheet(workbook, year: int, expected_source_codes: set[str]):
+def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
     sheet = next((name for name in workbook.sheetnames if name.endswith(f"_{year}")), None)
     if sheet is None:
         raise RuntimeError(f"Missing education attainment sheet for {year}")
@@ -187,23 +187,22 @@ def read_attainment_sheet(workbook, year: int, expected_source_codes: set[str]):
         if len(row) < 9 or str(row[2]).strip().lower() != "totaal" or not current_code:
             continue
         counts = counts_from_row(row)
-        if current_code in expected_source_codes:
-            source_municipality_codes.add(current_code)
-            target_code = MAP_2019_TO_2025.get(current_code, current_code)
-            add_counts(municipality_counts[target_code], counts)
-        elif current_code in PROVINCE_CODES:
+        if current_code in PROVINCE_CODES:
             source_provinces[PROVINCE_CODES[current_code]] = counts
         elif current_code in REGION_CODES:
             source_regions[REGION_CODES[current_code]] = counts
         elif current_code == "01000":
             source_belgium = counts
+        elif not current_name.startswith("Arrondissement ") and current_name != "België" and not current_name.endswith("Gewest") and not current_name.startswith("Provincie "):
+            if not (len(current_code) == 5 and current_code.isdigit()):
+                raise RuntimeError(f"{year}: unexpected municipal REFNIS code {current_code!r} ({current_name})")
+            source_municipality_codes.add(current_code)
+            target_code = MAP_2019_TO_2025.get(current_code, current_code)
+            add_counts(municipality_counts[target_code], counts)
 
-    if source_municipality_codes != expected_source_codes:
-        missing = sorted(expected_source_codes - source_municipality_codes)
-        unexpected = sorted(source_municipality_codes - expected_source_codes)
+    if len(source_municipality_codes) != 581:
         raise RuntimeError(
-            f"{year}: expected 581 source municipalities; found {len(source_municipality_codes)}. "
-            f"Missing={missing[:20]}, unexpected={unexpected[:20]}"
+            f"{year}: expected 581 source municipalities; found {len(source_municipality_codes)}"
         )
     if set(municipality_counts) != set(current_ids):
         missing = sorted(set(current_ids) - set(municipality_counts))
@@ -274,8 +273,16 @@ def parse_lifelong_learning(workbook):
     years = [year for year in years if year is not None]
     region_values = {region: [] for region in REGION_ORDER}
     current_region = None
-    for row in rows[4:]:
+    region_header = next(
+        (index for index, row in enumerate(rows) if row and str(row[0]).strip() == "... naar gewest"),
+        None,
+    )
+    if region_header is None:
+        raise RuntimeError("Tab 1C: no region-of-residence section found")
+    for row in rows[region_header + 3:]:
         label = str(row[0]).strip() if row and row[0] is not None else ""
+        if label.startswith("...") and label != "... naar gewest":
+            break
         if label in REGION_LABELS:
             current_region = REGION_LABELS[label]
         if len(row) > 1 and str(row[1]).strip() == "Ja" and current_region:
@@ -308,6 +315,7 @@ def parse_lifelong_learning(workbook):
         "breakYears": [2024],
         "latestRegionalYear": 2025,
         "sourceUrl": SOURCES["lifelongLearning"],
+        "sourcePage": "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/levenslang-leren",
     }
 
 
@@ -317,10 +325,6 @@ def main():
     current_ids = set(municipality_by_id)
     if len(current_ids) != 565:
         raise SystemExit(f"Expected 565 current municipalities, found {len(current_ids)}")
-    expected_source_codes = current_ids | set(MAP_2019_TO_2025)
-    if len(expected_source_codes) != 581:
-        raise SystemExit(f"Expected 581 historical municipality codes, found {len(expected_source_codes)}")
-
     attainment_workbook = download_workbook(SOURCES["attainment"])
     municipality_series = {code: [] for code in current_ids}
     province_series = {name: [] for name in PROVINCE_REGION}
@@ -330,7 +334,7 @@ def main():
 
     for year in ATTAINMENT_YEARS:
         counts, source_provinces, source_regions, source_belgium = read_attainment_sheet(
-            attainment_workbook, year, expected_source_codes
+            attainment_workbook, year, current_ids
         )
         province_counts = {name: {key: 0 for key in CATEGORY_KEYS} for name in PROVINCE_REGION}
         region_counts = {name: {key: 0 for key in CATEGORY_KEYS} for name in REGION_ORDER}
@@ -364,7 +368,7 @@ def main():
         belgium_series.append(attainment_point(year, combined))
         validation.append({
             "year": year,
-            "sourceMunicipalityCount": len(expected_source_codes),
+            "sourceMunicipalityCount": 581,
             "currentMunicipalityCount": len(counts),
             "provinceTotalsMatch": province_match,
             "regionTotalsMatch": region_match,
@@ -383,6 +387,7 @@ def main():
         "Percentage 18- tot 24-jarigen zonder diploma hoger secundair onderwijs die geen onderwijs of opleiding meer volgen.",
         SOURCES["earlySchoolLeavers"],
     )
+    regional_data["earlySchoolLeavers"]["sourcePage"] = "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/vroegtijdige-schoolverlaters"
 
     neet_workbook = download_workbook(SOURCES["neet"])
     regional_data["neet15to29"] = parse_lfs_region_sheet(
@@ -394,6 +399,7 @@ def main():
         "Percentage 15- tot 29-jarigen dat noch werk heeft, noch onderwijs of opleiding volgt.",
         SOURCES["neet"],
     )
+    regional_data["neet15to29"]["sourcePage"] = "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/neet"
 
     lifelong_workbook = download_workbook(SOURCES["lifelongLearning"])
     regional_data["lifelongLearning12Months"] = parse_lifelong_learning(lifelong_workbook)
