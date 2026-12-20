@@ -264,13 +264,6 @@ def main() -> None:
                     f"{year}: expected {expected_raw_count} raw municipalities, "
                     f"found {len(source_municipality_codes)}"
                 )
-            raw_municipality_counts[str(year)] = len(source_municipality_codes)
-            expected_raw_count = 589 if year <= 2018 else 581 if year <= 2024 else 565
-            if len(source_municipality_codes) != expected_raw_count:
-                raise SystemExit(
-                    f"{year}: expected {expected_raw_count} raw municipalities, "
-                    f"found {len(source_municipality_codes)}"
-                )
 
             if "01000" not in source_aggregates:
                 raise SystemExit(f"Belgium aggregate missing in {year}")
