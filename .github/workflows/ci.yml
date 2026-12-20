@@ -40,7 +40,7 @@ jobs:
         run: bun run build
 
   generate-statbel-movement-data:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/municipal-population-movement'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/municipal-population-movement') || (github.event_name == 'push' && github.ref == 'refs/heads/feat/municipal-population-movement')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -66,7 +66,7 @@ jobs:
         run: python scripts/import_statbel_population_movement.py
       - name: Commit generated dataset to feature branch
         env:
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+          BRANCH_NAME: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
