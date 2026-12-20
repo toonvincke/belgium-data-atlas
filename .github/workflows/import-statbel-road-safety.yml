@@ -1,0 +1,40 @@
+name: Import Statbel road-safety data
+
+on:
+  push:
+    branches:
+      - feature/crime-road-safety
+    paths:
+      - "scripts/ingest_statbel_road_safety.py"
+      - ".github/workflows/import-statbel-road-safety.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: pip install openpyxl
+      - name: Import official Statbel road-safety sources
+        run: python scripts/ingest_statbel_road_safety.py
+      - name: Commit generated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-road-safety.json
+          if git diff --cached --quiet; then
+            echo "Generated Statbel road-safety data is unchanged."
+          else
+            git commit -m "data: import Statbel road-safety series"
+            git push
+          fi
