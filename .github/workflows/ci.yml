@@ -27,8 +27,9 @@ permissions:
 jobs:
 
   statbel-nationality-probe:
-    if: github.event_name == 'pull_request' && github.head_ref == 'probe/statbel-nationality'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/probe/statbel-nationality') || (github.event_name == 'pull_request' && github.head_ref == 'probe/statbel-nationality')
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
