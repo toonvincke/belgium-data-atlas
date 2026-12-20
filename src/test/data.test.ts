@@ -119,7 +119,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "statbel-active-vat-units", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
