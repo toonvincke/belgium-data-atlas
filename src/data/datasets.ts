@@ -120,7 +120,7 @@ const DATASETS: Dataset[] = [
     expectedCadence: "Jaarlijks",
     feeds: ["Gemeenteprofiel · Actieve ondernemingen", "Statistieken · Actieve ondernemingen"],
     status: "validated",
-    referencePeriod: "31 december 2008–2024",
+    referencePeriod: "31 december 2008–2025",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
   },
