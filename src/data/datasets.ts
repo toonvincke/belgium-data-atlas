@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "35 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "36 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -546,6 +546,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2000–2026",
     license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.13%20Herkomst/Origin%20per%20municipality.xlsx",
+  },
+  {
+    id: "fedasil-reception-national",
+    title: "Opvangcapaciteit en bezetting van het Fedasil-opvangnetwerk",
+    source: "asylum",
+    theme: "Migratie en asiel",
+    description: "Nationale opvangcapaciteit en bezettingsgraad op 1 januari 2022–2026, aangevuld met de meest recente momentopname van 1 december 2026. De bron bevat geen gemeentelijke of regionale verdeling; deze waarden worden uitsluitend als Belgische context getoond.",
+    granularity: "België (nationaal)",
+    expectedFormat: "PDF → curated JSON",
+    expectedCadence: "Maandelijkse momentopname; jaarlijkse historische evolutie",
+    feeds: ["Gemeenteprofiel · Migratie", "Statistieken · Migratie en asiel"],
+    status: "validated",
+    referencePeriod: "2022–2026",
+    license: "Publiek gepubliceerde Fedasil-statistieken; bronvermelding vereist.",
+    sourceUrl: "https://www.fedasil.be/sites/default/files/content/download/files/opvangnetwerk%20Fedasil%2020261201.pdf",
   },
 ];
 
