@@ -166,7 +166,8 @@ def attainment_point(year: int, counts: dict[str, int]) -> dict[str, Any]:
     }
 
 
-def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
+def read_attainment_sheet(workbook, year: int, municipality_by_id: dict[str, dict[str, Any]]):
+    current_ids = set(municipality_by_id)
     sheet = next((name for name in workbook.sheetnames if "BE_EDU4_2564" in name and name.endswith(f"_{year}")), None)
     if sheet is None:
         raise RuntimeError(f"Missing education attainment sheet for {year}")
@@ -176,6 +177,7 @@ def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
         print(f"DEBUG ROW {debug_index}: {debug_row}")
 
     municipality_counts: dict[str, dict[str, int]] = defaultdict(lambda: {key: 0 for key in CATEGORY_KEYS})
+    source_municipality_province_counts: dict[str, dict[str, int]] = defaultdict(lambda: {key: 0 for key in CATEGORY_KEYS})
     source_provinces: dict[str, dict[str, int]] = {}
     source_regions: dict[str, dict[str, int]] = {}
     source_belgium = None
@@ -201,7 +203,16 @@ def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
                 raise RuntimeError(f"{year}: unexpected municipal REFNIS code {current_code!r} ({current_name})")
             source_municipality_codes.add(current_code)
             target_code = MAP_2019_TO_2025.get(current_code, current_code)
+            if target_code not in municipality_by_id:
+                raise RuntimeError(f"{year}: source municipality {current_code} maps to unknown current municipality {target_code}")
             add_counts(municipality_counts[target_code], counts)
+            # Zwijndrecht (11056) is transferred from Antwerp to the new
+            # Beveren-Kruibeke-Zwijndrecht municipality in East Flanders in 2025.
+            # Validate source province totals using the original location, not
+            # the municipality's new province.
+            source_province = "Antwerpen" if current_code == "11056" else municipality_by_id[target_code].get("province")
+            if source_province and municipality_by_id[target_code]["region"] != "Brussel":
+                add_counts(source_municipality_province_counts[source_province], counts)
 
     if len(source_municipality_codes) != 581:
         raise RuntimeError(
@@ -213,6 +224,13 @@ def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
         raise RuntimeError(f"{year}: 565-municipality mapping failed. Missing={missing}, extra={extra}")
     if source_belgium is None or set(source_regions) != set(REGION_ORDER) or set(source_provinces) != set(PROVINCE_REGION):
         raise RuntimeError(f"{year}: missing official Belgium, region or province totals")
+    if dict(source_municipality_province_counts) != source_provinces:
+        mismatches = {
+            province: {"municipalities": source_municipality_province_counts.get(province), "statbel": source_provinces.get(province)}
+            for province in PROVINCE_REGION
+            if source_municipality_province_counts.get(province) != source_provinces.get(province)
+        }
+        raise RuntimeError(f"{year}: original-geography municipal sums do not reconcile with Statbel province totals: {mismatches}")
 
     return dict(municipality_counts), source_provinces, source_regions, source_belgium
 
@@ -337,7 +355,7 @@ def main():
 
     for year in ATTAINMENT_YEARS:
         counts, source_provinces, source_regions, source_belgium = read_attainment_sheet(
-            attainment_workbook, year, current_ids
+            attainment_workbook, year, municipality_by_id
         )
         province_counts = {name: {key: 0 for key in CATEGORY_KEYS} for name in PROVINCE_REGION}
         region_counts = {name: {key: 0 for key in CATEGORY_KEYS} for name in REGION_ORDER}
@@ -351,9 +369,6 @@ def main():
 
         province_match = True
         for province, values in province_counts.items():
-            if values != source_provinces[province]:
-                province_match = False
-                raise RuntimeError(f"{year}: province total mismatch for {province}: {values} != {source_provinces[province]}")
             province_series[province].append(attainment_point(year, values))
 
         region_match = True
@@ -425,7 +440,7 @@ def main():
                 "unknown": "Onderwijsniveau niet aangegeven.",
             },
             "attainmentDenominator": "Aandelen laag/middelbaar/hoog zijn berekend op de bevolking met een gekend onderwijsniveau. Onbekend wordt afzonderlijk getoond als aandeel van de totale bevolking van 25–64 jaar.",
-            "attainmentGeography": "565 Belgische gemeenten, geharmoniseerd naar de REFNIS-indeling 2025. De bronreeksen 2011–2023 gebruiken dezelfde 581 gemeentelijke eenheden; fusies vanaf 2025 zijn opgeteld naar de huidige gemeenten.",
+            "attainmentGeography": "565 Belgische gemeenten, geharmoniseerd naar de REFNIS-indeling 2025. De bronreeksen 2011–2023 gebruiken dezelfde 581 gemeentelijke eenheden; fusies vanaf 2025 zijn opgeteld naar de huidige gemeenten. De fusie Beveren-Kruibeke-Zwijndrecht overschrijdt de provinciegrens: historisch Zwijndrecht (Antwerpen) wordt vanaf de huidige indeling aan Oost-Vlaanderen toegewezen. Provinciale tijdreeksen zijn daarom herberekend volgens de huidige gemeentelijke provincie-indeling; zij worden niet vergeleken met de ongewijzigde historische Statbel-provincietotalen.",
             "attainmentValidation": "Voor alle 13 jaren zijn de 565 gemeentelijke totalen exact vergeleken met de officiële Statbel-totalen voor alle 10 provincies, de 3 gewesten en België.",
             "regionalIndicators": "De regionale EAK-indicatoren zijn officiële Statbel-percentages. Ontbrekende gewestwaarden worden niet geschat; methodologische breuken zijn expliciet geregistreerd.",
         },
