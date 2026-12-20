@@ -13,7 +13,7 @@ const SOURCES: DataSource[] = [
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
 ];
 
-export const DATASET_STATUS = "27 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "29 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -169,6 +169,36 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2011–2023",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/onderwijsniveau",
+  },
+  {
+    id: "statbel-neet-15-29",
+    title: "Jongeren die niet werken en geen onderwijs of opleiding volgen (NEET)",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Jaarlijkse EAK-indicator voor 15–29-jarigen die noch werk hebben, noch onderwijs of opleiding volgen. De productreeks gebruikt 2021–2025 om de methodologische breuk in 2021 niet te mengen met eerdere jaren.",
+    granularity: "3 gewesten",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Gewestelijke NEET-context"],
+    status: "validated",
+    referencePeriod: "2021–2025",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/neet",
+  },
+  {
+    id: "statbel-lifelong-learning-12-months",
+    title: "Deelname aan levenslang leren in de afgelopen 12 maanden",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Aandeel 25–64-jarigen dat in de afgelopen 12 maanden formeel of niet-formeel onderwijs of een opleiding volgde. De gepresenteerde reeks is beperkt tot 2024–2025 wegens een methodologische breuk in 2024; dit is niet dezelfde referentieperiode als de Eurostat-indicator over de afgelopen vier weken.",
+    granularity: "3 gewesten",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Gewestelijke context levenslang leren"],
+    status: "validated",
+    referencePeriod: "2024–2025",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/levenslang-leren",
   },
   {
     id: "eurostat-education-attainment",
