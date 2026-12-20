@@ -2,6 +2,7 @@
 """Validate historical Statbel VAT municipality codes against the current 565 municipalities."""
 from __future__ import annotations
 import csv, io, json, subprocess, tempfile, urllib.request, zipfile
+from collections import Counter
 from collections import defaultdict
 from pathlib import Path
 
@@ -56,8 +57,10 @@ with tempfile.TemporaryDirectory() as tmp:
   data_table=next(n for n in tables if n.lower().startswith("tf_vat_nace_"))
   data=export_rows(db,data_table)
   dimension=export_rows(db,"TD_MUNTY_REFNIS")
-  dim_codes={row["CD_REFNIS"].strip().zfill(5) for row in dimension if row.get("CD_REFNIS","").strip()}
+  dim_by_code={row["CD_REFNIS"].strip().zfill(5):row for row in dimension if row.get("CD_REFNIS","").strip()}
+  dim_codes=set(dim_by_code)
   totals=defaultdict(int)
+  special_totals=defaultdict(int)
   source_codes=set()
   for row in data:
    code=row["CD_REFNIS"].strip().zfill(5)
@@ -65,19 +68,29 @@ with tempfile.TemporaryDirectory() as tmp:
    if code in dim_codes:
     value=float(row["MS_NUM_VAT"] or 0)
     if value<0 or not value.is_integer(): raise RuntimeError(f"Invalid active count: {row}")
-    totals[mapped(code,year)]+=int(value)
+    target=mapped(code,year)
+    if target in current: totals[target]+=int(value)
+    else: special_totals[code]+=int(value)
   mapped_ids=set(totals)
   missing=sorted(current-mapped_ids)
   unexpected=sorted(mapped_ids-current)
   report["years"][str(year)]={
    "url":url,"archiveBytes":len(payload),"mdbFile":name,"table":data_table,
-   "dataRows":len(data),"dimensionMunicipalityCount":len(dim_codes),
+   "dataRows":len(data),"dimensionRowCount":len(dimension),
+   "dimensionLevelCounts":dict(Counter(str(row.get("CD_LVL_BASE","")) for row in dimension)),
+   "sourceMunicipalityCodeCount":len(dim_codes-{"-----","XXXXX"}),
    "sourceCodeCount":len(source_codes),"sourceCodesWithoutMunicipalityDimension":sorted(source_codes-dim_codes),
    "mappedCurrentMunicipalityCount":len(mapped_ids),"missingCurrentMunicipalityCodes":missing,
    "unexpectedMappedCodes":unexpected,
-   "duplicateTargetCodesFromHistoricalMergers":len([x for x in totals.values() if x<0]),
+   "specialCodeRows":{code:dim_by_code.get(code) for code in ("-----","XXXXX") if code in dim_by_code},
+   "specialCodeActiveUnitCounts":dict(special_totals),
+   "duplicateTargetCodesFromHistoricalMergers":{
+    target:[code for code in dim_codes if mapped(code,year)==target]
+    for target in current if sum(1 for code in dim_codes if mapped(code,year)==target)>1
+   },
    "sumActiveUnitsMappedMunicipalities":sum(totals.values()),
    "sampleCurrentTotals":dict(list(sorted(totals.items()))[:5]),
+   "mappedTotalMatches565":len(totals)==565 and not missing and not unexpected,
   }
   print(year, "source municipalities",len(dim_codes),"mapped",len(mapped_ids),"missing",len(missing),"unexpected",len(unexpected))
 (ROOT/"statbel-active-vat-mdb-probe.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
