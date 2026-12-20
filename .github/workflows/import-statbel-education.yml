@@ -1,0 +1,41 @@
+name: Import Statbel education indicators
+
+on:
+  push:
+    branches:
+      - feature/education-statbel-eurostat
+    paths:
+      - "scripts/ingest_statbel_education.py"
+      - ".github/workflows/import-statbel-education.yml"
+      - "src/data/generated/municipalities.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: pip install openpyxl
+      - name: Import and validate Statbel education data
+        run: python scripts/ingest_statbel_education.py
+      - name: Commit generated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-education-2011-2025.json
+          if git diff --cached --quiet; then
+            echo "Statbel education data is unchanged."
+          else
+            git commit -m "data: import Statbel education indicators 2011-2025"
+            git push
+          fi
