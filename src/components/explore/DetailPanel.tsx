@@ -60,6 +60,7 @@ import {
   getStatbelNeetSeries,
   getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
+  STATBEL_EDUCATION_REGIONAL_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -610,6 +611,9 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </div>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
               {STATBEL_EDUCATION_METADATA.attainmentDenominator} {STATBEL_EDUCATION_METADATA.attainmentGeography}
+            </p>
+            <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
+              {STATBEL_EDUCATION_REGIONAL_METADATA.neet15to29.definition} Levenslang leren gebruikt de deelname in de afgelopen 12 maanden; door een methodologische breuk in 2024 wordt alleen 2024–2025 getoond.
             </p>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
               {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote}
