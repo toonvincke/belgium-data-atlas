@@ -12,6 +12,7 @@ SOURCES={
  "statistical_sector_txt_zip":"https://statbel.fgov.be/sites/default/files/files/opendata/TF_CENSUS_2021/TF_CENSUS_2021_S11.zip",
  "lifelong_learning_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/9.3.6%20Levenslang%20leren/LLL_nl.xlsx",
  "early_school_leavers_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/9.3.3%20Vroegtijdige%20schoolverlaters/LFS_Early_leavers_Statbel_NL.xlsx",
+ "neet_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/NEET/LFS_NEET_Statbel_NL.xlsx",
  "early_school_leavers_page":"https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/vroegtijdige-schoolverlaters",
  "neet_page":"https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/neet",
 }
