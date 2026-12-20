@@ -1,0 +1,596 @@
+{
+  "metadata": {
+    "source": "Federale Politie — Veiligheidsmonitor 2024",
+    "sourceUrl": "https://www.politie.be/statistieken/nl/veiligheidsmonitor/veiligheidsmonitor-2024",
+    "methodologyUrl": "https://www.police.be/statistiques/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/01_Federaal/02_Tendensen/Methodologische_nota_Veiligheidsmonitor_2024.pdf",
+    "sourcePdfUrls": {
+      "Vlaanderen": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTVLAAMS_NL_7.5.pdf",
+      "Wallonië": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTWAALS_NL_7.5.pdf",
+      "Brussel": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTBRUSSEL_NL_7.5.pdf"
+    },
+    "referenceWaves": [
+      2018,
+      2021,
+      2024
+    ],
+    "provinceReferenceYear": 2024,
+    "regionCount": 3,
+    "provinceCount": 10,
+    "geographyNote": "Only published province and region aggregates are included. No municipality values are inferred. Local municipal tables cover a subset of participating municipalities and are not used here.",
+    "methodologyNote": "Weighted row percentages from repeated cross-sectional survey waves. sampleN is the item-specific number of valid responses, not a population count. Regional trends are available for 2018, 2021 and 2024; province breakdowns are available for 2024 only. These measures describe perceived insecurity and avoidance behaviour, not police-recorded offences.",
+    "licenseNote": "Publicly available Federal Police report; no separate open-data licence was identified. Cite the Federal Police and the relevant Safety Monitor 2024 regional report.",
+    "manualCuration": true,
+    "indicators": {
+      "feelingUnsafe": {
+        "label": "Voelt zich vaak of altijd onveilig",
+        "definition": "Share of respondents answering 'always' or 'often' to the general feeling-of-insecurity question.",
+        "tableIds": {
+          "region": "onv A.2.6",
+          "province": "onv A.2.10"
+        }
+      },
+      "avoidPlaces": {
+        "label": "Mijdt vaak of altijd bepaalde plekken in de gemeente",
+        "definition": "Share of respondents answering 'always' or 'often' to avoiding certain places in their municipality.",
+        "tableIds": {
+          "region": "onv C.2.1.6",
+          "province": "onv C.2.1.10"
+        }
+      }
+    }
+  },
+  "regions": [
+    {
+      "name": "Vlaanderen",
+      "values": [
+        {
+          "year": 2018,
+          "feelingUnsafe": {
+            "year": 2018,
+            "always": 0.74,
+            "often": 2.97,
+            "sometimes": 17.98,
+            "rarely": 46.02,
+            "never": 32.29,
+            "oftenOrAlways": 3.71,
+            "sampleN": 45279,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2018,
+            "always": 2.07,
+            "often": 5.29,
+            "sometimes": 18.42,
+            "rarely": 28.74,
+            "never": 45.48,
+            "oftenOrAlways": 7.36,
+            "sampleN": 44493,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2021,
+          "feelingUnsafe": {
+            "year": 2021,
+            "always": 0.86,
+            "often": 5.3,
+            "sometimes": 26.88,
+            "rarely": 48.63,
+            "never": 18.34,
+            "oftenOrAlways": 6.16,
+            "sampleN": 31803,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2021,
+            "always": 2.89,
+            "often": 7.78,
+            "sometimes": 22.03,
+            "rarely": 28.4,
+            "never": 38.9,
+            "oftenOrAlways": 10.67,
+            "sampleN": 32349,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 1.07,
+            "often": 5.56,
+            "sometimes": 23.71,
+            "rarely": 39.89,
+            "never": 29.77,
+            "oftenOrAlways": 6.63,
+            "sampleN": 51549,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 3.0,
+            "often": 7.23,
+            "sometimes": 20.27,
+            "rarely": 27.18,
+            "never": 42.32,
+            "oftenOrAlways": 10.23,
+            "sampleN": 50710,
+            "tableId": "onv C.2.1.6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallonië",
+      "values": [
+        {
+          "year": 2018,
+          "feelingUnsafe": {
+            "year": 2018,
+            "always": 2.28,
+            "often": 5.5,
+            "sometimes": 21.96,
+            "rarely": 37.41,
+            "never": 32.85,
+            "oftenOrAlways": 7.78,
+            "sampleN": 24695,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2018,
+            "always": 4.6,
+            "often": 8.4,
+            "sometimes": 21.93,
+            "rarely": 24.4,
+            "never": 40.67,
+            "oftenOrAlways": 13.0,
+            "sampleN": 24415,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2021,
+          "feelingUnsafe": {
+            "year": 2021,
+            "always": 2.73,
+            "often": 9.52,
+            "sometimes": 31.19,
+            "rarely": 39.64,
+            "never": 16.93,
+            "oftenOrAlways": 12.25,
+            "sampleN": 17140,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2021,
+            "always": 5.0,
+            "often": 10.05,
+            "sometimes": 23.49,
+            "rarely": 24.86,
+            "never": 36.6,
+            "oftenOrAlways": 15.05,
+            "sampleN": 18077,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 2.99,
+            "often": 9.78,
+            "sometimes": 27.58,
+            "rarely": 33.11,
+            "never": 26.53,
+            "oftenOrAlways": 12.77,
+            "sampleN": 27761,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 4.76,
+            "often": 9.7,
+            "sometimes": 21.24,
+            "rarely": 24.46,
+            "never": 39.85,
+            "oftenOrAlways": 14.46,
+            "sampleN": 27625,
+            "tableId": "onv C.2.1.6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brussel",
+      "values": [
+        {
+          "year": 2018,
+          "feelingUnsafe": {
+            "year": 2018,
+            "always": 3.16,
+            "often": 7.85,
+            "sometimes": 25.52,
+            "rarely": 39.59,
+            "never": 23.87,
+            "oftenOrAlways": 11.01,
+            "sampleN": 7884,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2018,
+            "always": 7.75,
+            "often": 12.12,
+            "sometimes": 26.42,
+            "rarely": 23.59,
+            "never": 30.12,
+            "oftenOrAlways": 19.87,
+            "sampleN": 7850,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2021,
+          "feelingUnsafe": {
+            "year": 2021,
+            "always": 4.7,
+            "often": 11.63,
+            "sometimes": 34.7,
+            "rarely": 36.4,
+            "never": 12.58,
+            "oftenOrAlways": 16.33,
+            "sampleN": 5739,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2021,
+            "always": 9.11,
+            "often": 14.13,
+            "sometimes": 28.38,
+            "rarely": 23.55,
+            "never": 24.83,
+            "oftenOrAlways": 23.24,
+            "sampleN": 5962,
+            "tableId": "onv C.2.1.6"
+          }
+        },
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 5.14,
+            "often": 14.01,
+            "sometimes": 32.24,
+            "rarely": 29.92,
+            "never": 18.68,
+            "oftenOrAlways": 19.15,
+            "sampleN": 9207,
+            "tableId": "onv A.2.6"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 10.15,
+            "often": 15.53,
+            "sometimes": 26.13,
+            "rarely": 22.96,
+            "never": 25.22,
+            "oftenOrAlways": 25.68,
+            "sampleN": 9167,
+            "tableId": "onv C.2.1.6"
+          }
+        }
+      ]
+    }
+  ],
+  "provinces": [
+    {
+      "name": "Antwerpen",
+      "region": "Vlaanderen",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 1.42,
+            "often": 6.05,
+            "sometimes": 24.71,
+            "rarely": 39.03,
+            "never": 28.79,
+            "oftenOrAlways": 7.47,
+            "sampleN": 14417,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 3.68,
+            "often": 8.08,
+            "sometimes": 21.25,
+            "rarely": 26.48,
+            "never": 40.51,
+            "oftenOrAlways": 11.76,
+            "sampleN": 14211,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "West-Vlaanderen",
+      "region": "Vlaanderen",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 0.9,
+            "often": 5.32,
+            "sometimes": 21.83,
+            "rarely": 41.39,
+            "never": 30.56,
+            "oftenOrAlways": 6.22,
+            "sampleN": 9353,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 2.81,
+            "often": 7.2,
+            "sometimes": 19.56,
+            "rarely": 27.37,
+            "never": 43.07,
+            "oftenOrAlways": 10.01,
+            "sampleN": 9168,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oost-Vlaanderen",
+      "region": "Vlaanderen",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 0.98,
+            "often": 6.16,
+            "sometimes": 24.56,
+            "rarely": 40.46,
+            "never": 27.84,
+            "oftenOrAlways": 7.14,
+            "sampleN": 11917,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 3.18,
+            "often": 8.03,
+            "sometimes": 21.63,
+            "rarely": 27.47,
+            "never": 39.69,
+            "oftenOrAlways": 11.21,
+            "sampleN": 11696,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limburg",
+      "region": "Vlaanderen",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 0.89,
+            "often": 4.82,
+            "sometimes": 23.21,
+            "rarely": 39.35,
+            "never": 31.73,
+            "oftenOrAlways": 5.71,
+            "sampleN": 6887,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 2.69,
+            "often": 7.07,
+            "sometimes": 21.28,
+            "rarely": 27.28,
+            "never": 41.68,
+            "oftenOrAlways": 9.76,
+            "sampleN": 6773,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vlaams-Brabant",
+      "region": "Vlaanderen",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 0.95,
+            "often": 4.79,
+            "sometimes": 23.33,
+            "rarely": 39.36,
+            "never": 31.57,
+            "oftenOrAlways": 5.74,
+            "sampleN": 8975,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 2.13,
+            "often": 4.95,
+            "sometimes": 16.86,
+            "rarely": 27.65,
+            "never": 48.41,
+            "oftenOrAlways": 7.08,
+            "sampleN": 8861,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Henegouwen",
+      "region": "Wallonië",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 3.78,
+            "often": 11.72,
+            "sometimes": 31.36,
+            "rarely": 31.89,
+            "never": 21.25,
+            "oftenOrAlways": 15.5,
+            "sampleN": 10261,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 5.6,
+            "often": 11.43,
+            "sometimes": 24.41,
+            "rarely": 25.26,
+            "never": 33.31,
+            "oftenOrAlways": 17.03,
+            "sampleN": 10170,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Luik",
+      "region": "Wallonië",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 3.2,
+            "often": 10.24,
+            "sometimes": 26.72,
+            "rarely": 31.88,
+            "never": 27.97,
+            "oftenOrAlways": 13.44,
+            "sampleN": 8378,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 5.21,
+            "often": 10.27,
+            "sometimes": 20.51,
+            "rarely": 23.51,
+            "never": 40.52,
+            "oftenOrAlways": 15.48,
+            "sampleN": 8367,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Luxemburg",
+      "region": "Wallonië",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 2.04,
+            "often": 6.01,
+            "sometimes": 23.77,
+            "rarely": 34.43,
+            "never": 33.75,
+            "oftenOrAlways": 8.05,
+            "sampleN": 2167,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 3.43,
+            "often": 7.29,
+            "sometimes": 18.62,
+            "rarely": 23.72,
+            "never": 46.94,
+            "oftenOrAlways": 10.72,
+            "sampleN": 2164,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Namen",
+      "region": "Wallonië",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 2.04,
+            "often": 8.39,
+            "sometimes": 24.9,
+            "rarely": 34.99,
+            "never": 29.69,
+            "oftenOrAlways": 10.43,
+            "sampleN": 3817,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 3.94,
+            "often": 8.57,
+            "sometimes": 19.33,
+            "rarely": 23.61,
+            "never": 44.56,
+            "oftenOrAlways": 12.51,
+            "sampleN": 3800,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Waals-Brabant",
+      "region": "Wallonië",
+      "values": [
+        {
+          "year": 2024,
+          "feelingUnsafe": {
+            "year": 2024,
+            "always": 1.68,
+            "often": 6.54,
+            "sometimes": 23.44,
+            "rarely": 37.23,
+            "never": 31.11,
+            "oftenOrAlways": 8.22,
+            "sampleN": 3137,
+            "tableId": "onv A.2.10"
+          },
+          "avoidPlaces": {
+            "year": 2024,
+            "always": 2.71,
+            "often": 5.61,
+            "sometimes": 17.04,
+            "rarely": 25.93,
+            "never": 48.72,
+            "oftenOrAlways": 8.32,
+            "sampleN": 3124,
+            "tableId": "onv C.2.1.10"
+          }
+        }
+      ]
+    }
+  ]
+}
