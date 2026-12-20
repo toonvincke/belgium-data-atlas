@@ -72,7 +72,7 @@ def main() -> None:
     parser.feed(html)
     candidates = [
         item for item in parser.links
-        if TARGET_LABEL in item["text"].lower()
+        if item["text"].strip().lower() == TARGET_LABEL
     ]
     if len(candidates) != 1:
         relevant = [
