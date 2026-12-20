@@ -25,7 +25,7 @@ for key,url in SOURCES.items():
     "name":ws.title,"rows":len(rows),"columns":max((len(r) for r in rows),default=0),
     "preview":[list(r) for r in rows[:15]],
    }
-   if ws.title.endswith(("_2021","_2023")):
+   if ws.title.startswith("CENSUS_T01_"):
     current_code=None
     current_name=None
     total_rows=[]
@@ -39,15 +39,17 @@ for key,url in SOURCES.items():
        "low":row[3],"lowerSecondary":row[4],"upperSecondary":row[5],
        "higher":row[6],"unknown":row[7],"total":row[8],
       })
+    municipality_rows=[
+     r for r in total_rows
+     if not (r["name"]=="België" or r["name"].endswith("Gewest")
+             or r["name"].startswith("Provincie ")
+             or r["name"].startswith("Arrondissement "))
+    ]
     sheet_info["totalGeographyRows"]=len(total_rows)
     sheet_info["geographyCodeCount"]=len({r["code"] for r in total_rows})
-    sheet_info["totalRowsSample"]=total_rows[:20]
-    sheet_info["municipalityCodeRows"]=[
-     r for r in total_rows
-     if len(r["code"])==5 and r["code"].isdigit()
-     and (r["code"] not in {"01000","02000","03000","04000"})
-     and r["code"] not in {"10000","20001","20002","30000","40000","50000","60000","70000","80000","90000"}
-    ][:10]
+    sheet_info["municipalityCount"]=len(municipality_rows)
+    sheet_info["municipalityCodeRows"]=municipality_rows[:10]
+    sheet_info["municipalityLastRows"]=municipality_rows[-5:]
     sheet_info["allCodes"]=sorted({r["code"] for r in total_rows})
    item["sheets"].append(sheet_info)
  else:
