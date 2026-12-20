@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin, MousePointerClick, TrainFront, X } from "lucide-react";
 
 import { AsylumNationalContext } from "@/components/common/AsylumNationalContext";
+import { NationalityAcquisitionContext } from "@/components/common/NationalityAcquisitionContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
@@ -1115,6 +1116,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <SourceTag source="elections" status="actual" className="mt-2 block" />
         </section>
       )}
+      <NationalityAcquisitionContext municipalities={[m]} />
       <AsylumNationalContext />
       <Link
         to="/statistics"
