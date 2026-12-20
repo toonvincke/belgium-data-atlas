@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ACTIVE_VAT_LATEST_YEAR,
+  ACTIVE_VAT_BELGIUM,
   ACTIVE_VAT_PROVINCES,
   ACTIVE_VAT_REGIONS,
   ACTIVE_VAT_YEARS,
@@ -55,9 +56,11 @@ describe("Statbel active VAT-registered units", () => {
         (sum, region) => sum + getActiveVatSeries(region)[index].activeUnits,
         0,
       );
-      const belgium = ACTIVE_VAT_METADATA.years[index];
+      const belgium = ACTIVE_VAT_BELGIUM[index];
       expect(regionalTotal).toBe(expected.Vlaanderen + expected.Wallonië + expected.Brussel);
-      expect(belgium).toBe(year);
+      expect(belgium.year).toBe(year);
+      expect(belgium.activeUnits).toBe(expected.Belgium);
+      expect(regionalTotal + belgium.foreign + belgium.unknown).toBe(expected.Belgium);
     }
   });
 
@@ -95,7 +98,7 @@ describe("Statbel active VAT-registered units", () => {
     expect(getActiveVatLatest(brussels!.region)?.activeUnits).toBeGreaterThan(0);
   });
 
-  it("registers the dataset as validated without adding a map layer", async () => {
+  it("registers the dataset as validated without adding a map layer", () => {
     const dataset = getDatasets().find((item) => item.id === "statbel-active-vat-units");
     expect(dataset?.status).toBe("validated");
     expect(dataset?.referencePeriod).toBe("31 december 2008–2024");
