@@ -54,7 +54,16 @@ matches=[]
 for i,line in enumerate(lines):
  if any(term in line.lower() for term in ("9994043","annual evolution of vat-registered enterprises","tf_vat_nace")):
   matches.append({"line":i+1,"context":lines[max(0,i-8):min(len(lines),i+25)]})
+special_file_url=BASE+"TF_VAT_NACE_2019.zip"
+special_req=urllib.request.Request(special_file_url,headers={"User-Agent":"BelgiumDataAtlas/1.0"})
+with urllib.request.urlopen(special_req,timeout=90) as response:
+ special_payload=response.read()
+import io, zipfile
+with zipfile.ZipFile(io.BytesIO(special_payload)) as archive:
+ special_files=[{"name":n,"bytes":archive.getinfo(n).file_size} for n in archive.namelist()]
+
 report={
+ "2019Archive":{"url":special_file_url,"bytes":len(special_payload),"files":special_files},
  "archiveChecks":results,
  "availableArchives":[x for x in results if x.get("status")==200],
  "dcatUrl":dcat_url,
