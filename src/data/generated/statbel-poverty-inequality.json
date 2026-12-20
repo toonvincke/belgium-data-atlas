@@ -1,0 +1,1576 @@
+{
+  "metadata": {
+    "referenceYears": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "latestYear": 2025,
+    "methodologyBreakYear": 2019,
+    "disposableIncomeDefinitionChangeYear": 2021,
+    "surveySampleHouseholds": 6000,
+    "surveySamplePersons": 11000,
+    "surveyResponseRatePercent": 60,
+    "surveyNote": "EU-SILC is an annual sample survey of private households (about 6,000 households and 11,000 people; response rate around 60%). Regional and provincial estimates are subject to sampling uncertainty; year-to-year differences are not automatically statistically significant.",
+    "methodologyNote": "The SILC methodology was thoroughly revised in 2019. From SILC 2021, real property withholding tax is included in disposable income. The implemented series starts in 2021 to avoid mixing earlier methodologies.",
+    "geographyNote": "Directly published values are available for the 3 regions. Province values are published for AROPE, AROP, LWI and SMSD; Gini and S80/S20 are available at region level only. No municipality or Community-level values are published.",
+    "aggregationNote": "Statbel explicitly warns that these indicator values cannot be aggregated. Only the directly published region, province and Belgium values are used; no rates are summed, averaged or inferred.",
+    "sourceUrl": "https://statbel.fgov.be/en/open-data/sdg-indicators-living-conditions",
+    "methodologyUrl": "https://statbel.fgov.be/en/themes/households/poverty-and-living-conditions/risk-poverty-or-social-exclusion",
+    "dataUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/TF_SOC_SILC_SDG/TF_SOC_SILC_SDG.zip",
+    "license": "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "indicators": {
+    "arope": {
+      "sourcePrefix": "AROPE EU2030",
+      "label": "Risico op armoede of sociale uitsluiting (AROPE)",
+      "unit": "%",
+      "definition": "Aandeel van de bevolking met minstens één van deze situaties: risico op monetaire armoede, lage werkintensiteit of ernstige materiële en sociale deprivatie.",
+      "provinceAvailable": true
+    },
+    "arop": {
+      "sourcePrefix": "AROP -",
+      "label": "Risico op monetaire armoede (AROP)",
+      "unit": "%",
+      "definition": "Aandeel van de bevolking met een equivalent beschikbaar inkomen onder de armoededrempel (60% van het nationale mediane equivalent beschikbare inkomen).",
+      "provinceAvailable": true
+    },
+    "lwi": {
+      "sourcePrefix": "LWI EU2030",
+      "label": "Lage werkintensiteit (LWI)",
+      "unit": "%",
+      "definition": "Aandeel van de bevolking dat leeft in een huishouden waar volwassenen op arbeidsleeftijd minder dan 20% van hun potentiële werktijd hebben gewerkt.",
+      "provinceAvailable": true
+    },
+    "smsd": {
+      "sourcePrefix": "SMSD -",
+      "label": "Ernstige materiële en sociale deprivatie (SMSD)",
+      "unit": "%",
+      "definition": "Aandeel van de bevolking dat minstens 7 van de 13 als noodzakelijk beschouwde goederen of activiteiten niet kan veroorloven.",
+      "provinceAvailable": true
+    },
+    "gini": {
+      "sourcePrefix": "Gini-coëfficiënt",
+      "label": "Gini-coëfficiënt",
+      "unit": "punten (0–100)",
+      "definition": "Maatstaf voor inkomensongelijkheid: 0 staat voor volledige gelijkheid en 100 voor maximale ongelijkheid.",
+      "provinceAvailable": false
+    },
+    "s80s20": {
+      "sourcePrefix": "S80/S20-ratio",
+      "label": "Inkomenskwintielratio (S80/S20)",
+      "unit": "×",
+      "definition": "Verhouding tussen het totale equivalente beschikbare inkomen van de rijkste 20% en dat van de armste 20%.",
+      "provinceAvailable": false
+    }
+  },
+  "belgium": {
+    "name": "België",
+    "level": "country",
+    "values": {
+      "arope": [
+        {
+          "year": 2021,
+          "value": 19.0
+        },
+        {
+          "year": 2022,
+          "value": 18.6
+        },
+        {
+          "year": 2023,
+          "value": 18.8
+        },
+        {
+          "year": 2024,
+          "value": 18.3
+        },
+        {
+          "year": 2025,
+          "value": 16.5
+        }
+      ],
+      "arop": [
+        {
+          "year": 2021,
+          "value": 12.8
+        },
+        {
+          "year": 2022,
+          "value": 13.1
+        },
+        {
+          "year": 2023,
+          "value": 12.4
+        },
+        {
+          "year": 2024,
+          "value": 11.4
+        },
+        {
+          "year": 2025,
+          "value": 10.9
+        }
+      ],
+      "lwi": [
+        {
+          "year": 2021,
+          "value": 12.2
+        },
+        {
+          "year": 2022,
+          "value": 11.7
+        },
+        {
+          "year": 2023,
+          "value": 10.6
+        },
+        {
+          "year": 2024,
+          "value": 11.4
+        },
+        {
+          "year": 2025,
+          "value": 11.0
+        }
+      ],
+      "smsd": [
+        {
+          "year": 2021,
+          "value": 6.2
+        },
+        {
+          "year": 2022,
+          "value": 5.7
+        },
+        {
+          "year": 2023,
+          "value": 6.1
+        },
+        {
+          "year": 2024,
+          "value": 6.2
+        },
+        {
+          "year": 2025,
+          "value": 4.9
+        }
+      ],
+      "gini": [
+        {
+          "year": 2021,
+          "value": 24.1
+        },
+        {
+          "year": 2022,
+          "value": 24.7
+        },
+        {
+          "year": 2023,
+          "value": 24.3
+        },
+        {
+          "year": 2024,
+          "value": 24.6
+        },
+        {
+          "year": 2025,
+          "value": 23.4
+        }
+      ],
+      "s80s20": [
+        {
+          "year": 2021,
+          "value": 3.4
+        },
+        {
+          "year": 2022,
+          "value": 3.5
+        },
+        {
+          "year": 2023,
+          "value": 3.4
+        },
+        {
+          "year": 2024,
+          "value": 3.5
+        },
+        {
+          "year": 2025,
+          "value": 3.3
+        }
+      ]
+    }
+  },
+  "regions": {
+    "02000": {
+      "name": "Vlaanderen",
+      "level": "region",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 12.7
+          },
+          {
+            "year": 2022,
+            "value": 11.2
+          },
+          {
+            "year": 2023,
+            "value": 12.4
+          },
+          {
+            "year": 2024,
+            "value": 12.9
+          },
+          {
+            "year": 2025,
+            "value": 11.4
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 8.1
+          },
+          {
+            "year": 2022,
+            "value": 7.7
+          },
+          {
+            "year": 2023,
+            "value": 7.9
+          },
+          {
+            "year": 2024,
+            "value": 7.7
+          },
+          {
+            "year": 2025,
+            "value": 7.2
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 7.0
+          },
+          {
+            "year": 2022,
+            "value": 6.3
+          },
+          {
+            "year": 2023,
+            "value": 5.7
+          },
+          {
+            "year": 2024,
+            "value": 7.1
+          },
+          {
+            "year": 2025,
+            "value": 6.7
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 4.4
+          },
+          {
+            "year": 2022,
+            "value": 3.2
+          },
+          {
+            "year": 2023,
+            "value": 3.4
+          },
+          {
+            "year": 2024,
+            "value": 3.4
+          },
+          {
+            "year": 2025,
+            "value": 3.0
+          }
+        ],
+        "gini": [
+          {
+            "year": 2021,
+            "value": 22.6
+          },
+          {
+            "year": 2022,
+            "value": 22.5
+          },
+          {
+            "year": 2023,
+            "value": 21.9
+          },
+          {
+            "year": 2024,
+            "value": 23.4
+          },
+          {
+            "year": 2025,
+            "value": 22.2
+          }
+        ],
+        "s80s20": [
+          {
+            "year": 2021,
+            "value": 3.2
+          },
+          {
+            "year": 2022,
+            "value": 3.2
+          },
+          {
+            "year": 2023,
+            "value": 3.1
+          },
+          {
+            "year": 2024,
+            "value": 3.3
+          },
+          {
+            "year": 2025,
+            "value": 3.1
+          }
+        ]
+      }
+    },
+    "03000": {
+      "name": "Wallonië",
+      "level": "region",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 24.9
+          },
+          {
+            "year": 2022,
+            "value": 25.8
+          },
+          {
+            "year": 2023,
+            "value": 23.9
+          },
+          {
+            "year": 2024,
+            "value": 21.8
+          },
+          {
+            "year": 2025,
+            "value": 20.0
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 17.4
+          },
+          {
+            "year": 2022,
+            "value": 17.7
+          },
+          {
+            "year": 2023,
+            "value": 15.2
+          },
+          {
+            "year": 2024,
+            "value": 13.4
+          },
+          {
+            "year": 2025,
+            "value": 13.4
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 17.4
+          },
+          {
+            "year": 2022,
+            "value": 18.4
+          },
+          {
+            "year": 2023,
+            "value": 16.4
+          },
+          {
+            "year": 2024,
+            "value": 15.9
+          },
+          {
+            "year": 2025,
+            "value": 14.7
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 7.9
+          },
+          {
+            "year": 2022,
+            "value": 8.5
+          },
+          {
+            "year": 2023,
+            "value": 8.5
+          },
+          {
+            "year": 2024,
+            "value": 8.7
+          },
+          {
+            "year": 2025,
+            "value": 6.6
+          }
+        ],
+        "gini": [
+          {
+            "year": 2021,
+            "value": 23.6
+          },
+          {
+            "year": 2022,
+            "value": 24.0
+          },
+          {
+            "year": 2023,
+            "value": 24.6
+          },
+          {
+            "year": 2024,
+            "value": 23.4
+          },
+          {
+            "year": 2025,
+            "value": 22.7
+          }
+        ],
+        "s80s20": [
+          {
+            "year": 2021,
+            "value": 3.3
+          },
+          {
+            "year": 2022,
+            "value": 3.4
+          },
+          {
+            "year": 2023,
+            "value": 3.4
+          },
+          {
+            "year": 2024,
+            "value": 3.2
+          },
+          {
+            "year": 2025,
+            "value": 3.1
+          }
+        ]
+      }
+    },
+    "04000": {
+      "name": "Brussel",
+      "level": "region",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 35.5
+          },
+          {
+            "year": 2022,
+            "value": 38.0
+          },
+          {
+            "year": 2023,
+            "value": 38.9
+          },
+          {
+            "year": 2024,
+            "value": 37.3
+          },
+          {
+            "year": 2025,
+            "value": 33.6
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 25.4
+          },
+          {
+            "year": 2022,
+            "value": 28.5
+          },
+          {
+            "year": 2023,
+            "value": 28.8
+          },
+          {
+            "year": 2024,
+            "value": 26.3
+          },
+          {
+            "year": 2025,
+            "value": 23.3
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 23.3
+          },
+          {
+            "year": 2022,
+            "value": 20.2
+          },
+          {
+            "year": 2023,
+            "value": 18.8
+          },
+          {
+            "year": 2024,
+            "value": 20.2
+          },
+          {
+            "year": 2025,
+            "value": 22.1
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 11.5
+          },
+          {
+            "year": 2022,
+            "value": 11.2
+          },
+          {
+            "year": 2023,
+            "value": 14.0
+          },
+          {
+            "year": 2024,
+            "value": 13.9
+          },
+          {
+            "year": 2025,
+            "value": 9.9
+          }
+        ],
+        "gini": [
+          {
+            "year": 2021,
+            "value": 30.1
+          },
+          {
+            "year": 2022,
+            "value": 34.0
+          },
+          {
+            "year": 2023,
+            "value": 32.4
+          },
+          {
+            "year": 2024,
+            "value": 31.6
+          },
+          {
+            "year": 2025,
+            "value": 28.6
+          }
+        ],
+        "s80s20": [
+          {
+            "year": 2021,
+            "value": 4.5
+          },
+          {
+            "year": 2022,
+            "value": 5.4
+          },
+          {
+            "year": 2023,
+            "value": 4.7
+          },
+          {
+            "year": 2024,
+            "value": 5.0
+          },
+          {
+            "year": 2025,
+            "value": 4.2
+          }
+        ]
+      }
+    }
+  },
+  "provinces": {
+    "10000": {
+      "name": "Antwerpen",
+      "level": "province",
+      "regionCode": "02000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 16.4
+          },
+          {
+            "year": 2022,
+            "value": 14.1
+          },
+          {
+            "year": 2023,
+            "value": 15.2
+          },
+          {
+            "year": 2024,
+            "value": 15.9
+          },
+          {
+            "year": 2025,
+            "value": 14.2
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 11.2
+          },
+          {
+            "year": 2022,
+            "value": 10.8
+          },
+          {
+            "year": 2023,
+            "value": 10.6
+          },
+          {
+            "year": 2024,
+            "value": 10.9
+          },
+          {
+            "year": 2025,
+            "value": 10.3
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 9.0
+          },
+          {
+            "year": 2022,
+            "value": 7.7
+          },
+          {
+            "year": 2023,
+            "value": 6.5
+          },
+          {
+            "year": 2024,
+            "value": 6.6
+          },
+          {
+            "year": 2025,
+            "value": 6.0
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 6.7
+          },
+          {
+            "year": 2022,
+            "value": 4.5
+          },
+          {
+            "year": 2023,
+            "value": 4.7
+          },
+          {
+            "year": 2024,
+            "value": 4.3
+          },
+          {
+            "year": 2025,
+            "value": 4.4
+          }
+        ]
+      }
+    },
+    "20001": {
+      "name": "Vlaams-Brabant",
+      "level": "province",
+      "regionCode": "02000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 10.5
+          },
+          {
+            "year": 2022,
+            "value": 9.4
+          },
+          {
+            "year": 2023,
+            "value": 11.0
+          },
+          {
+            "year": 2024,
+            "value": 10.2
+          },
+          {
+            "year": 2025,
+            "value": 8.8
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 6.5
+          },
+          {
+            "year": 2022,
+            "value": 7.0
+          },
+          {
+            "year": 2023,
+            "value": 8.0
+          },
+          {
+            "year": 2024,
+            "value": 6.1
+          },
+          {
+            "year": 2025,
+            "value": 5.8
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 5.1
+          },
+          {
+            "year": 2022,
+            "value": 3.8
+          },
+          {
+            "year": 2023,
+            "value": 3.9
+          },
+          {
+            "year": 2024,
+            "value": 5.6
+          },
+          {
+            "year": 2025,
+            "value": 5.4
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 3.6
+          },
+          {
+            "year": 2022,
+            "value": 2.5
+          },
+          {
+            "year": 2023,
+            "value": 2.5
+          },
+          {
+            "year": 2024,
+            "value": 2.2
+          },
+          {
+            "year": 2025,
+            "value": 1.8
+          }
+        ]
+      }
+    },
+    "30000": {
+      "name": "West-Vlaanderen",
+      "level": "province",
+      "regionCode": "02000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 10.1
+          },
+          {
+            "year": 2022,
+            "value": 9.5
+          },
+          {
+            "year": 2023,
+            "value": 10.8
+          },
+          {
+            "year": 2024,
+            "value": 11.2
+          },
+          {
+            "year": 2025,
+            "value": 9.8
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 6.8
+          },
+          {
+            "year": 2022,
+            "value": 6.9
+          },
+          {
+            "year": 2023,
+            "value": 7.0
+          },
+          {
+            "year": 2024,
+            "value": 6.6
+          },
+          {
+            "year": 2025,
+            "value": 5.6
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 6.5
+          },
+          {
+            "year": 2022,
+            "value": 5.6
+          },
+          {
+            "year": 2023,
+            "value": 5.1
+          },
+          {
+            "year": 2024,
+            "value": 6.4
+          },
+          {
+            "year": 2025,
+            "value": 7.0
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 0.9
+          },
+          {
+            "year": 2022,
+            "value": 1.0
+          },
+          {
+            "year": 2023,
+            "value": 1.3
+          },
+          {
+            "year": 2024,
+            "value": 2.1
+          },
+          {
+            "year": 2025,
+            "value": 1.6
+          }
+        ]
+      }
+    },
+    "40000": {
+      "name": "Oost-Vlaanderen",
+      "level": "province",
+      "regionCode": "02000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 11.4
+          },
+          {
+            "year": 2022,
+            "value": 9.9
+          },
+          {
+            "year": 2023,
+            "value": 11.5
+          },
+          {
+            "year": 2024,
+            "value": 13.1
+          },
+          {
+            "year": 2025,
+            "value": 12.1
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 6.2
+          },
+          {
+            "year": 2022,
+            "value": 5.3
+          },
+          {
+            "year": 2023,
+            "value": 5.3
+          },
+          {
+            "year": 2024,
+            "value": 5.7
+          },
+          {
+            "year": 2025,
+            "value": 6.1
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 5.7
+          },
+          {
+            "year": 2022,
+            "value": 5.9
+          },
+          {
+            "year": 2023,
+            "value": 6.6
+          },
+          {
+            "year": 2024,
+            "value": 9.3
+          },
+          {
+            "year": 2025,
+            "value": 8.6
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 4.8
+          },
+          {
+            "year": 2022,
+            "value": 3.9
+          },
+          {
+            "year": 2023,
+            "value": 4.2
+          },
+          {
+            "year": 2024,
+            "value": 4.7
+          },
+          {
+            "year": 2025,
+            "value": 3.9
+          }
+        ]
+      }
+    },
+    "70000": {
+      "name": "Limburg",
+      "level": "province",
+      "regionCode": "02000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 13.8
+          },
+          {
+            "year": 2022,
+            "value": 11.6
+          },
+          {
+            "year": 2023,
+            "value": 11.7
+          },
+          {
+            "year": 2024,
+            "value": 11.7
+          },
+          {
+            "year": 2025,
+            "value": 10.2
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 8.6
+          },
+          {
+            "year": 2022,
+            "value": 7.6
+          },
+          {
+            "year": 2023,
+            "value": 7.9
+          },
+          {
+            "year": 2024,
+            "value": 7.9
+          },
+          {
+            "year": 2025,
+            "value": 6.7
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 8.5
+          },
+          {
+            "year": 2022,
+            "value": 8.4
+          },
+          {
+            "year": 2023,
+            "value": 5.9
+          },
+          {
+            "year": 2024,
+            "value": 7.3
+          },
+          {
+            "year": 2025,
+            "value": 6.2
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 4.5
+          },
+          {
+            "year": 2022,
+            "value": 3.3
+          },
+          {
+            "year": 2023,
+            "value": 3.4
+          },
+          {
+            "year": 2024,
+            "value": 2.2
+          },
+          {
+            "year": 2025,
+            "value": 1.7
+          }
+        ]
+      }
+    },
+    "20002": {
+      "name": "Waals-Brabant",
+      "level": "province",
+      "regionCode": "03000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 21.1
+          },
+          {
+            "year": 2022,
+            "value": 23.0
+          },
+          {
+            "year": 2023,
+            "value": 21.3
+          },
+          {
+            "year": 2024,
+            "value": 16.9
+          },
+          {
+            "year": 2025,
+            "value": 13.9
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 9.6
+          },
+          {
+            "year": 2022,
+            "value": 10.2
+          },
+          {
+            "year": 2023,
+            "value": 9.7
+          },
+          {
+            "year": 2024,
+            "value": 9.6
+          },
+          {
+            "year": 2025,
+            "value": 9.9
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 12.0
+          },
+          {
+            "year": 2022,
+            "value": 12.5
+          },
+          {
+            "year": 2023,
+            "value": 11.6
+          },
+          {
+            "year": 2024,
+            "value": 10.7
+          },
+          {
+            "year": 2025,
+            "value": 10.2
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 11.1
+          },
+          {
+            "year": 2022,
+            "value": 12.3
+          },
+          {
+            "year": 2023,
+            "value": 11.8
+          },
+          {
+            "year": 2024,
+            "value": 8.1
+          },
+          {
+            "year": 2025,
+            "value": 4.4
+          }
+        ]
+      }
+    },
+    "50000": {
+      "name": "Henegouwen",
+      "level": "province",
+      "regionCode": "03000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 28.9
+          },
+          {
+            "year": 2022,
+            "value": 30.0
+          },
+          {
+            "year": 2023,
+            "value": 27.7
+          },
+          {
+            "year": 2024,
+            "value": 26.7
+          },
+          {
+            "year": 2025,
+            "value": 24.9
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 19.2
+          },
+          {
+            "year": 2022,
+            "value": 20.1
+          },
+          {
+            "year": 2023,
+            "value": 16.2
+          },
+          {
+            "year": 2024,
+            "value": 15.1
+          },
+          {
+            "year": 2025,
+            "value": 14.5
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 22.4
+          },
+          {
+            "year": 2022,
+            "value": 23.7
+          },
+          {
+            "year": 2023,
+            "value": 21.3
+          },
+          {
+            "year": 2024,
+            "value": 20.6
+          },
+          {
+            "year": 2025,
+            "value": 18.7
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 10.9
+          },
+          {
+            "year": 2022,
+            "value": 11.3
+          },
+          {
+            "year": 2023,
+            "value": 12.0
+          },
+          {
+            "year": 2024,
+            "value": 13.4
+          },
+          {
+            "year": 2025,
+            "value": 11.0
+          }
+        ]
+      }
+    },
+    "60000": {
+      "name": "Luik",
+      "level": "province",
+      "regionCode": "03000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 23.6
+          },
+          {
+            "year": 2022,
+            "value": 24.4
+          },
+          {
+            "year": 2023,
+            "value": 22.8
+          },
+          {
+            "year": 2024,
+            "value": 20.5
+          },
+          {
+            "year": 2025,
+            "value": 19.6
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 18.2
+          },
+          {
+            "year": 2022,
+            "value": 18.4
+          },
+          {
+            "year": 2023,
+            "value": 16.3
+          },
+          {
+            "year": 2024,
+            "value": 13.7
+          },
+          {
+            "year": 2025,
+            "value": 14.6
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 16.4
+          },
+          {
+            "year": 2022,
+            "value": 17.2
+          },
+          {
+            "year": 2023,
+            "value": 15.8
+          },
+          {
+            "year": 2024,
+            "value": 15.5
+          },
+          {
+            "year": 2025,
+            "value": 14.7
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 4.7
+          },
+          {
+            "year": 2022,
+            "value": 5.3
+          },
+          {
+            "year": 2023,
+            "value": 4.5
+          },
+          {
+            "year": 2024,
+            "value": 4.5
+          },
+          {
+            "year": 2025,
+            "value": 3.6
+          }
+        ]
+      }
+    },
+    "80000": {
+      "name": "Luxemburg",
+      "level": "province",
+      "regionCode": "03000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 23.2
+          },
+          {
+            "year": 2022,
+            "value": 22.8
+          },
+          {
+            "year": 2023,
+            "value": 20.6
+          },
+          {
+            "year": 2024,
+            "value": 17.7
+          },
+          {
+            "year": 2025,
+            "value": 15.4
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 17.5
+          },
+          {
+            "year": 2022,
+            "value": 16.0
+          },
+          {
+            "year": 2023,
+            "value": 14.1
+          },
+          {
+            "year": 2024,
+            "value": 12.1
+          },
+          {
+            "year": 2025,
+            "value": 11.9
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 11.8
+          },
+          {
+            "year": 2022,
+            "value": 13.2
+          },
+          {
+            "year": 2023,
+            "value": 10.1
+          },
+          {
+            "year": 2024,
+            "value": 8.7
+          },
+          {
+            "year": 2025,
+            "value": 7.6
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 5.4
+          },
+          {
+            "year": 2022,
+            "value": 6.4
+          },
+          {
+            "year": 2023,
+            "value": 6.7
+          },
+          {
+            "year": 2024,
+            "value": 6.7
+          },
+          {
+            "year": 2025,
+            "value": 3.5
+          }
+        ]
+      }
+    },
+    "90000": {
+      "name": "Namen",
+      "level": "province",
+      "regionCode": "03000",
+      "values": {
+        "arope": [
+          {
+            "year": 2021,
+            "value": 21.5
+          },
+          {
+            "year": 2022,
+            "value": 21.9
+          },
+          {
+            "year": 2023,
+            "value": 20.0
+          },
+          {
+            "year": 2024,
+            "value": 17.8
+          },
+          {
+            "year": 2025,
+            "value": 15.7
+          }
+        ],
+        "arop": [
+          {
+            "year": 2021,
+            "value": 16.8
+          },
+          {
+            "year": 2022,
+            "value": 16.9
+          },
+          {
+            "year": 2023,
+            "value": 14.7
+          },
+          {
+            "year": 2024,
+            "value": 11.7
+          },
+          {
+            "year": 2025,
+            "value": 11.5
+          }
+        ],
+        "lwi": [
+          {
+            "year": 2021,
+            "value": 13.8
+          },
+          {
+            "year": 2022,
+            "value": 14.8
+          },
+          {
+            "year": 2023,
+            "value": 12.4
+          },
+          {
+            "year": 2024,
+            "value": 12.5
+          },
+          {
+            "year": 2025,
+            "value": 11.6
+          }
+        ],
+        "smsd": [
+          {
+            "year": 2021,
+            "value": 5.4
+          },
+          {
+            "year": 2022,
+            "value": 6.2
+          },
+          {
+            "year": 2023,
+            "value": 6.5
+          },
+          {
+            "year": 2024,
+            "value": 7.0
+          },
+          {
+            "year": 2025,
+            "value": 5.0
+          }
+        ]
+      }
+    }
+  }
+}

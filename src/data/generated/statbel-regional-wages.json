@@ -1,0 +1,347 @@
+{
+  "metadata": {
+    "referenceYears": [
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "latestYear": 2022,
+    "unit": "euro per month (nominal)",
+    "definition": "Gemiddeld bruto maandloon voor voltijds tewerkgestelde werknemers; referentiemaand oktober.",
+    "populationNote": "De survey omvat voltijdse werknemers in ondernemingen met minstens 10 werknemers. Landbouw, visserij, openbaar bestuur, onderwijs, gezondheidszorg en andere persoonlijke diensten zijn in de algemene loonanalyse uitgesloten.",
+    "wageNote": "Regelmatige premies (zoals nacht- en weekendpremies) zijn inbegrepen. Vakantiegeld, een dertiende maand en andere uitzonderlijke of niet-periodieke premies zijn uitgesloten.",
+    "geographyNote": "Plaats van tewerkstelling: gewest waar de werknemer werkt. Geen gemeente-, provincie- of gemeenschapswaarden.",
+    "nominalNote": "Bedragen zijn nominale eurobedragen en zijn niet gecorrigeerd voor inflatie.",
+    "surveyNote": "Jaarlijkse loonstructuurenquête; in 2022 gebaseerd op meer dan 184.000 werknemers. Resultaten worden ongeveer 18 maanden na de referentieperiode gepubliceerd.",
+    "sourceUrl": "https://statbel.fgov.be/en/themes/work-training/wages-and-labourcost/overview-belgian-wages-and-salaries",
+    "apiUrl": "https://bestat.statbel.fgov.be/bestat/api/views/a7a748a8-15aa-439e-8664-f024950728d7/result/JSON",
+    "license": "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "regions": {
+    "02000": {
+      "name": "Vlaanderen",
+      "series": [
+        {
+          "year": 1999,
+          "value": 2193.0
+        },
+        {
+          "year": 2000,
+          "value": 2259.0
+        },
+        {
+          "year": 2001,
+          "value": 2358.0
+        },
+        {
+          "year": 2002,
+          "value": 2398.0
+        },
+        {
+          "year": 2003,
+          "value": 2494.0
+        },
+        {
+          "year": 2004,
+          "value": 2603.0
+        },
+        {
+          "year": 2005,
+          "value": 2629.0
+        },
+        {
+          "year": 2006,
+          "value": 2715.0
+        },
+        {
+          "year": 2007,
+          "value": 2796.0
+        },
+        {
+          "year": 2008,
+          "value": 2879.0
+        },
+        {
+          "year": 2009,
+          "value": 2977.0
+        },
+        {
+          "year": 2010,
+          "value": 3054.0
+        },
+        {
+          "year": 2011,
+          "value": 3129.0
+        },
+        {
+          "year": 2012,
+          "value": 3196.0
+        },
+        {
+          "year": 2013,
+          "value": 3243.0
+        },
+        {
+          "year": 2014,
+          "value": 3367.0
+        },
+        {
+          "year": 2015,
+          "value": 3414.0
+        },
+        {
+          "year": 2016,
+          "value": 3432.0
+        },
+        {
+          "year": 2017,
+          "value": 3499.0
+        },
+        {
+          "year": 2018,
+          "value": 3589.0
+        },
+        {
+          "year": 2019,
+          "value": 3714.0
+        },
+        {
+          "year": 2020,
+          "value": 3768.0
+        },
+        {
+          "year": 2021,
+          "value": 3830.0
+        },
+        {
+          "year": 2022,
+          "value": 4028.0
+        }
+      ]
+    },
+    "03000": {
+      "name": "Wallonië",
+      "series": [
+        {
+          "year": 1999,
+          "value": 2126.0
+        },
+        {
+          "year": 2000,
+          "value": 2188.0
+        },
+        {
+          "year": 2001,
+          "value": 2274.0
+        },
+        {
+          "year": 2002,
+          "value": 2318.0
+        },
+        {
+          "year": 2003,
+          "value": 2377.0
+        },
+        {
+          "year": 2004,
+          "value": 2480.0
+        },
+        {
+          "year": 2005,
+          "value": 2553.0
+        },
+        {
+          "year": 2006,
+          "value": 2574.0
+        },
+        {
+          "year": 2007,
+          "value": 2624.0
+        },
+        {
+          "year": 2008,
+          "value": 2738.0
+        },
+        {
+          "year": 2009,
+          "value": 2802.0
+        },
+        {
+          "year": 2010,
+          "value": 2906.0
+        },
+        {
+          "year": 2011,
+          "value": 2989.0
+        },
+        {
+          "year": 2012,
+          "value": 3058.0
+        },
+        {
+          "year": 2013,
+          "value": 3103.0
+        },
+        {
+          "year": 2014,
+          "value": 3177.0
+        },
+        {
+          "year": 2015,
+          "value": 3188.0
+        },
+        {
+          "year": 2016,
+          "value": 3250.0
+        },
+        {
+          "year": 2017,
+          "value": 3308.0
+        },
+        {
+          "year": 2018,
+          "value": 3383.0
+        },
+        {
+          "year": 2019,
+          "value": 3482.0
+        },
+        {
+          "year": 2020,
+          "value": 3557.0
+        },
+        {
+          "year": 2021,
+          "value": 3598.0
+        },
+        {
+          "year": 2022,
+          "value": 3794.0
+        }
+      ]
+    },
+    "04000": {
+      "name": "Brussel",
+      "series": [
+        {
+          "year": 1999,
+          "value": 2510.0
+        },
+        {
+          "year": 2000,
+          "value": 2533.0
+        },
+        {
+          "year": 2001,
+          "value": 2703.0
+        },
+        {
+          "year": 2002,
+          "value": 2754.0
+        },
+        {
+          "year": 2003,
+          "value": 2839.0
+        },
+        {
+          "year": 2004,
+          "value": 3080.0
+        },
+        {
+          "year": 2005,
+          "value": 3135.0
+        },
+        {
+          "year": 2006,
+          "value": 3201.0
+        },
+        {
+          "year": 2007,
+          "value": 3263.0
+        },
+        {
+          "year": 2008,
+          "value": 3381.0
+        },
+        {
+          "year": 2009,
+          "value": 3493.0
+        },
+        {
+          "year": 2010,
+          "value": 3571.0
+        },
+        {
+          "year": 2011,
+          "value": 3694.0
+        },
+        {
+          "year": 2012,
+          "value": 3780.0
+        },
+        {
+          "year": 2013,
+          "value": 3813.0
+        },
+        {
+          "year": 2014,
+          "value": 3908.0
+        },
+        {
+          "year": 2015,
+          "value": 3972.0
+        },
+        {
+          "year": 2016,
+          "value": 4092.0
+        },
+        {
+          "year": 2017,
+          "value": 4174.0
+        },
+        {
+          "year": 2018,
+          "value": 4156.0
+        },
+        {
+          "year": 2019,
+          "value": 4381.0
+        },
+        {
+          "year": 2020,
+          "value": 4539.0
+        },
+        {
+          "year": 2021,
+          "value": 4604.0
+        },
+        {
+          "year": 2022,
+          "value": 4748.0
+        }
+      ]
+    }
+  }
+}
