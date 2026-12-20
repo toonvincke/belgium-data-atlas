@@ -12,10 +12,6 @@ from openpyxl import load_workbook
 
 PAGE_URL = "https://statbel.fgov.be/en/themes/population/population-movement/changes-nationality"
 TARGET_TEXT = "non-belgians who became belgian 1992-2025 per municipality"
-MUNICIPALITIES_URL = (
-    "https://raw.githubusercontent.com/toonvincke/belgium-data-atlas/main/"
-    "src/data/generated/municipalities.json"
-)
 OUTPUT = Path("artifacts/statbel-nationality-change-probe.json")
 RAW_OUTPUT = Path("artifacts/pop-naturalisation_NL.xlsx")
 USER_AGENT = "Mozilla/5.0 (compatible; BelgiumInsightDataAudit/1.0)"
@@ -101,7 +97,7 @@ def main() -> None:
             "values": [int(value) if value is not None else None for value in row[2:]],
         }
 
-    municipality_payload = json.loads(request_bytes(MUNICIPALITIES_URL).decode("utf-8"))
+    municipality_payload = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
     current_municipalities = {
         str(item["id"]).zfill(5): item for item in municipality_payload
     }
