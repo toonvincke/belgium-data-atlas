@@ -75,12 +75,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, verkeersveiligheids-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, verkeersveiligheids-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
