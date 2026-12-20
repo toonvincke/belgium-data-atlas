@@ -9,12 +9,23 @@ export type PopulationOriginMetric =
   | "bornAbroad"
   | "bornAbroadShare";
 
-export type PopulationOriginGeography =
+type OriginSeriesFields = Pick<
+  (typeof generated.municipalities)[number],
+  | "belgianBackgroundPopulationByYear"
+  | "belgianBackgroundShareByYear"
+  | "belgianForeignBackgroundPopulationByYear"
+  | "belgianForeignBackgroundShareByYear"
+  | "bornAbroadPopulationByYear"
+  | "bornAbroadShareByYear"
+>;
+
+export type PopulationOriginGeography = OriginSeriesFields & (
   | (typeof generated.municipalities)[number]
   | (typeof generated.provinces)[number]
   | (typeof generated.regions)[number]
   | typeof generated.community
-  | typeof generated.belgium;
+  | typeof generated.belgium
+);
 
 export const POPULATION_ORIGIN_METADATA = generated.metadata;
 export const POPULATION_ORIGIN_YEARS = generated.years;
@@ -33,7 +44,7 @@ const MUNICIPALITIES_BY_ID = new Map(
   POPULATION_ORIGIN_MUNICIPALITIES.map((record) => [record.id, record] as const),
 );
 
-const METRIC_FIELDS: Record<PopulationOriginMetric, keyof typeof generated.municipalities[number]> = {
+const METRIC_FIELDS: Record<PopulationOriginMetric, keyof OriginSeriesFields> = {
   belgianBackground: "belgianBackgroundPopulationByYear",
   belgianBackgroundShare: "belgianBackgroundShareByYear",
   belgianForeignBackground: "belgianForeignBackgroundPopulationByYear",
