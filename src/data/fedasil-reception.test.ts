@@ -24,7 +24,7 @@ describe("Fedasil national reception capacity and occupancy", () => {
       capacity: 32692,
       occupiedPersons: 30089,
       occupancyRate: 92,
-      collectiveCentres: 101,
+      receptionCentres: 101,
     });
     expect(FEDASIL_RECEPTION_LATEST.occupiedPersons / FEDASIL_RECEPTION_LATEST.capacity * 100)
       .toBeCloseTo(92, 0);
