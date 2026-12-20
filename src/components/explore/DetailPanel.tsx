@@ -61,6 +61,10 @@ import {
   getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
   STATBEL_EDUCATION_REGIONAL_METADATA,
+  getRoadSafetyContext,
+  getRoadSafetySeries,
+  getRoadSafetyLatest,
+  ROAD_SAFETY_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -207,6 +211,15 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const statbelHighShareSeries = statbelAttainment.map((point) => ({ year: point.year, value: point.highShare }));
   const statbelRegionAttainmentLatest = statbelEducationContext.region.values.at(-1);
   const neetSeries = getStatbelNeetSeries(m.region);
+  const roadSafetyContext = getRoadSafetyContext(m.id, m.province, m.region);
+  const roadSafetyMunicipality = roadSafetyContext.municipality;
+  const roadSafetyLatestPoint = roadSafetyMunicipality?.values.at(-1);
+  const roadSafetyAccidents = getRoadSafetySeries(roadSafetyMunicipality, "accidentsPer100Km");
+  const roadSafetyCasualties = getRoadSafetySeries(roadSafetyMunicipality, "seriousCasualtiesPer100Km");
+  const roadSafetyAccidentsLatest = getRoadSafetyLatest(roadSafetyMunicipality, "accidentsPer100Km");
+  const roadSafetyCasualtiesLatest = getRoadSafetyLatest(roadSafetyMunicipality, "seriousCasualtiesPer100Km");
+  const roadSafetyRegionAccidents = getRoadSafetyLatest(roadSafetyContext.region, "accidentsPer100Km");
+  const roadSafetyRegionCasualties = getRoadSafetyLatest(roadSafetyContext.region, "seriousCasualtiesPer100Km");
   const earlyLeavers = getEducationSeriesWithRegionFallback(
     educationContext.province?.earlyLeavers ?? [],
     educationContext.region.earlyLeavers,
@@ -635,6 +648,41 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         </a>
         <SourceTag source="eurostat" status="actual" className="mt-2 block" />
       </section>
+
+      {roadSafetyMunicipality && roadSafetyLatestPoint && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Verkeersveiligheid</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">Statbel · {roadSafetyLatestPoint.year}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Ongevallen met letsels per 100 km weg</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, roadSafetyAccidentsLatest?.value)}</p>
+              <p className="mt-0.5 text-[0.625rem] text-muted-foreground">{roadSafetyLatestPoint.accidents.toLocaleString("nl-BE")} ongevallen</p>
+              <p className="mt-1 text-[0.625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, roadSafetyRegionAccidents?.value)}</p>
+              <div className="mt-2"><Sparkline series={roadSafetyAccidents} /></div>
+            </div>
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Doden en zwaargewonden per 100 km weg</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, roadSafetyCasualtiesLatest?.value)}</p>
+              <p className="mt-0.5 text-[0.625rem] text-muted-foreground">{roadSafetyLatestPoint.seriousCasualties.toLocaleString("nl-BE")} slachtoffers</p>
+              <p className="mt-1 text-[0.625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, roadSafetyRegionCasualties?.value)}</p>
+              <div className="mt-2"><Sparkline series={roadSafetyCasualties} /></div>
+            </div>
+          </div>
+          <p className="mt-2 text-[0.625rem] leading-relaxed text-muted-foreground">
+            {ROAD_SAFETY_METADATA.accidentDefinition} {ROAD_SAFETY_METADATA.seriousCasualtyDefinition}
+          </p>
+          <p className="mt-1 text-[0.625rem] leading-relaxed text-muted-foreground">
+            {ROAD_SAFETY_METADATA.denominatorDefinition} {ROAD_SAFETY_METADATA.methodologyNote}
+          </p>
+          <a href={ROAD_SAFETY_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Statbel · verkeersongevallen <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
 
       {fiscalIncomeContext && (
         <section>
