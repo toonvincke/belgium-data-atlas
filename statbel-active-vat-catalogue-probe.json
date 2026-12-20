@@ -1,4 +1,14 @@
 {
+  "2019Archive": {
+    "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2019.zip",
+    "bytes": 1639136,
+    "files": [
+      {
+        "name": "TF_VAT_NACE_2019.MDB",
+        "bytes": 21340160
+      }
+    ]
+  },
   "archiveChecks": [
     {
       "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_2008.zip",
