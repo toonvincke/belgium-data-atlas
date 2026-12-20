@@ -41,6 +41,14 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getEducationAttainmentContext,
+  getEducationAttainmentSeries,
+  getEducationAttainmentLatest,
+  EDUCATION_ATTAINMENT_LATEST_YEAR,
+  EDUCATION_ATTAINMENT_METADATA,
+  getRegionalEducationIndicatorSeries,
+  getRegionalEducationIndicatorLatest,
+  REGIONAL_EDUCATION_INDICATORS,
   getRegionalWageSeries,
   getRegionalWageLatest,
   REGIONAL_WAGE_METADATA,
@@ -187,6 +195,17 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const regionalWageSeries = getRegionalWageSeries(m.region);
   const regionalWageLatest = getRegionalWageLatest(m.region);
   const povertyContext = getPovertyContext(m.province, m.region);
+  const educationContext = getEducationAttainmentContext(m.id);
+  const educationMunicipalityLatest = educationContext ? getEducationAttainmentLatest(educationContext.municipality) : undefined;
+  const educationProvinceLatest = educationContext?.province ? getEducationAttainmentLatest(educationContext.province) : undefined;
+  const educationRegionLatest = educationContext ? getEducationAttainmentLatest(educationContext.region) : undefined;
+  const educationMunicipalitySeries = educationContext ? getEducationAttainmentSeries(educationContext.municipality) : [];
+  const earlySchoolLeaversSeries = getRegionalEducationIndicatorSeries("earlySchoolLeavers", m.region);
+  const earlySchoolLeaversLatest = getRegionalEducationIndicatorLatest("earlySchoolLeavers", m.region);
+  const neetSeries = getRegionalEducationIndicatorSeries("neet15to29", m.region);
+  const neetLatest = getRegionalEducationIndicatorLatest("neet15to29", m.region);
+  const lifelongLearningSeries = getRegionalEducationIndicatorSeries("lifelongLearning12Months", m.region);
+  const lifelongLearningLatest = getRegionalEducationIndicatorLatest("lifelongLearning12Months", m.region);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -294,6 +313,99 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
       )}
+
+      {educationContext && educationMunicipalityLatest && educationRegionLatest && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Opleidingsniveau · 25–64 jaar</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">Statbel · {EDUCATION_ATTAINMENT_LATEST_YEAR}</span>
+          </div>
+          <div className="rounded-sm border border-border bg-card p-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">Hoger onderwijs</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, educationMunicipalityLatest.highShare)}%</p>
+                <p className="text-[0.625rem] text-subtle">Aandeel gekende diploma's</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Laag onderwijs</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, educationMunicipalityLatest.lowShare)}%</p>
+                <p className="text-[0.625rem] text-subtle">Geen / lager secundair</p>
+              </div>
+            </div>
+            <div className="mt-3">
+              <Sparkline series={educationMunicipalitySeries} />
+              <p className="mt-1 text-right text-[0.5625rem] tabular-nums text-subtle">
+                {EDUCATION_ATTAINMENT_METADATA.attainmentYears[0]}–{EDUCATION_ATTAINMENT_LATEST_YEAR} · aandeel hoger onderwijs
+              </p>
+            </div>
+            <div className="mt-3 space-y-1 border-t border-border pt-2 text-xs">
+              <p className="text-muted-foreground">
+                Middelbaar onderwijs: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 1 }, educationMunicipalityLatest.mediumShare)}%</span>
+              </p>
+              <p className="text-muted-foreground">
+                Onbekend opleidingsniveau: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 1 }, educationMunicipalityLatest.unknownShare)}%</span> van alle 25–64-jarigen
+              </p>
+              {educationProvinceLatest && educationContext.province && (
+                <p className="text-muted-foreground">
+                  Provincie {educationContext.province.name}: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 1 }, educationProvinceLatest.highShare)}%</span> hoger onderwijs
+                </p>
+              )}
+              <p className="text-muted-foreground">
+                Gewest {educationContext.region.name}: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 1 }, educationRegionLatest.highShare)}%</span> hoger onderwijs
+              </p>
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {EDUCATION_ATTAINMENT_METADATA.attainmentDenominator} {EDUCATION_ATTAINMENT_METADATA.attainmentGeography}
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <a href={EDUCATION_ATTAINMENT_METADATA.attainmentSourcePage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · opleidingsniveau <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      <section>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <SectionLabel>Regionale onderwijsindicatoren</SectionLabel>
+          <span className="text-[0.625rem] text-subtle">Gewest {m.region}</span>
+        </div>
+        <div className="space-y-2">
+          {([
+            { id: "earlySchoolLeavers", latest: earlySchoolLeaversLatest, series: earlySchoolLeaversSeries },
+            { id: "neet15to29", latest: neetLatest, series: neetSeries },
+            { id: "lifelongLearning12Months", latest: lifelongLearningLatest, series: lifelongLearningSeries },
+          ] as const).map(({ id, latest, series }) => {
+            const meta = REGIONAL_EDUCATION_INDICATORS[id];
+            if (!latest) return null;
+            return (
+              <div key={id} className="rounded-sm border border-border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs text-muted-foreground">{meta.label} · {meta.ageRange}</p>
+                    <p className="mt-0.5 text-lg font-bold tabular-nums">{formatValue({ decimals: 1 }, latest.value)}%</p>
+                  </div>
+                  <span className="text-[0.625rem] tabular-nums text-subtle">{latest.year}</span>
+                </div>
+                <div className="mt-2">
+                  <Sparkline series={series} />
+                </div>
+                <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">{meta.definition}</p>
+                <p className="mt-1 text-[0.625rem] leading-relaxed text-muted-foreground">
+                  Methodologische breuken: {meta.breakYears.join(", ")}. Trend over deze jaren is niet volledig vergelijkbaar.
+                </p>
+                <a href={meta.sourcePage} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+                  Statbel · bron <ArrowUpRight className="size-3" aria-hidden />
+                </a>
+              </div>
+            );
+          })}
+        </div>
+        <SourceTag source="statbel" status="actual" className="mt-2 block" />
+      </section>
 
       {businessSurvivalContext && (
         <section>
