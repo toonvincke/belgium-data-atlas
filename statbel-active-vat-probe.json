@@ -1,0 +1,92 @@
+{
+  "results": [
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2024.zip",
+      "status": 200,
+      "bytes": 34321089,
+      "contentType": "application/zip",
+      "files": [
+        {
+          "name": "TF_VAT_NACE_2024.txt",
+          "bytes": 354446216
+        }
+      ]
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2025_NACEBEL2008.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2025_NACEBEL2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2025_NACE_2008.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2025_NACE_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_EMPL_2024.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_EMPL_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2024.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2025_NACEBEL2008.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2025_NACEBEL2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2025_NACE_2008.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_2025_NACE_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_EMPL_2024.zip",
+      "status": 200,
+      "bytes": 6473616,
+      "contentType": "application/zip",
+      "files": [
+        {
+          "name": "TF_VAT_NACE_EMPL_2024.txt",
+          "bytes": 59455189
+        }
+      ]
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_EMPL_2025.zip",
+      "status": 404
+    },
+    {
+      "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/werknemersklasse/TF_VAT_NACE_MDB_2025.zip",
+      "status": 404
+    }
+  ]
+}
