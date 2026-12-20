@@ -23,6 +23,10 @@ DATASETS = {
     "participation_age_region": "educ_uoe_enra14?geo=BE2&lang=en",
     "participation_level_region": "educ_uoe_enra15?geo=BE2&lang=en",
     "tertiary_enrolment_province": "educ_uoe_enrt06?geo=BE21&sex=T&lang=en",
+    "tertiary_student_population_ratio_province": "educ_uoe_enrt05?geo=BE21&lang=en",
+    "tertiary_student_population_ratio_region": "educ_uoe_enrt05?geo=BE2&lang=en",
+    "student_teacher_ratio_province": "educ_uoe_perp04?geo=BE21&lang=en",
+    "student_teacher_ratio_region": "educ_uoe_perp04?geo=BE2&lang=en",
 } 
 
 
