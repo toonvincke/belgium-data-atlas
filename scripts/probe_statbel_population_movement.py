@@ -10,6 +10,10 @@ from pathlib import Path
 OUT = Path("artifacts/statbel-population-movement")
 PAGE_URL = "https://statbel.fgov.be/en/themes/population/population-movement"
 TARGET = "population movement per municipality since 1992"
+FALLBACK_URLS = [
+    "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.2%20Loop%20van%20de%20bevolking/pop1992-mov_nl.xlsx",
+    "https://statbel.fgov.be/sites/default/files/documents/bevolking/5.2%20Loop%20van%20de%20bevolking/pop1992-mov_nl.xlsx",
+]
 
 
 class Parser(HTMLParser):
@@ -67,16 +71,33 @@ def main():
     if not url.startswith("https://statbel.fgov.be/"):
         raise RuntimeError(f"Unexpected download host: {url}")
 
-    status, file_type, payload = fetch(url)
+    download_errors = []
+    downloaded_url = url
+    try:
+        status, file_type, payload = fetch(downloaded_url)
+    except Exception as error:
+        download_errors.append(f"{downloaded_url}: {error}")
+        payload = b""
+        status = 0
+        file_type = None
+    if not payload:
+        for fallback in FALLBACK_URLS:
+            try:
+                downloaded_url = fallback
+                status, file_type, payload = fetch(downloaded_url)
+                if payload:
+                    break
+            except Exception as error:
+                download_errors.append(f"{fallback}: {error}")
     if status != 200 or len(payload) < 1000:
-        raise RuntimeError(f"Unexpected download response: HTTP {status}, {len(payload)} bytes")
+        raise RuntimeError(f"All official Statbel download URLs failed: {download_errors}")
     suffix = ".pdf" if payload.startswith(b"%PDF") else ".xlsx" if payload.startswith(b"PK") else ".bin"
     downloaded = OUT / f"population-movement-92-26{suffix}"
     downloaded.write_bytes(payload)
 
     report = {
         "sourcePage": PAGE_URL,
-        "downloadUrl": url,
+        "downloadUrl": downloaded_url,
         "httpStatus": status,
         "contentType": file_type,
         "downloadBytes": len(payload),
