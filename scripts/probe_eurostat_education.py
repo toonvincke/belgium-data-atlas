@@ -10,16 +10,20 @@ BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 DATASETS = {
     "attainment_province": "edat_lfse_04?geo=BE21&age=Y25-64&sex=T&unit=PC&lang=en",
     "attainment_region": "edat_lfse_04?geo=BE2&age=Y25-64&sex=T&unit=PC&lang=en",
-    "attainment_multi": "edat_lfse_04?geo=BE1,BE2,BE3,BE10,BE21,BE22,BE23,BE24,BE25,BE31,BE32,BE33,BE34,BE35&age=Y25-64&sex=T&unit=PC&lang=en",
     "early_leavers_province": "edat_lfse_16?geo=BE21&age=Y18-24&sex=T&unit=PC&lang=en",
     "early_leavers_region": "edat_lfse_16?geo=BE2&age=Y18-24&sex=T&unit=PC&lang=en",
     "lifelong_learning_province": "trng_lfse_04?geo=BE21&age=Y25-64&sex=T&unit=PC&lang=en",
     "lifelong_learning_region": "trng_lfse_04?geo=BE2&age=Y25-64&sex=T&unit=PC&lang=en",
-    "enrolment_province": "educ_uoe_enra11?geo=BE21&sex=T&lang=en",
-    "enrolment_region": "educ_uoe_enra11?geo=BE2&sex=T&lang=en",
-    "enrolment_multi": "educ_uoe_enra11?geo=BE1,BE2,BE3,BE10,BE21,BE22,BE23,BE24,BE25,BE31,BE32,BE33,BE34,BE35&sex=T&lang=en",
-    "tertiary_enrolment": "educ_uoe_enrt06?geo=BE21&sex=T&lang=en",
-}
+    "enrolment_level_province": "educ_uoe_enra11?geo=BE21&sex=T&lang=en",
+    "enrolment_level_region": "educ_uoe_enra11?geo=BE2&sex=T&lang=en",
+    "enrolment_age_province": "educ_uoe_enra12?geo=BE21&sex=T&lang=en",
+    "enrolment_age_region": "educ_uoe_enra12?geo=BE2&sex=T&lang=en",
+    "orientation_province": "educ_uoe_enra13?geo=BE21&sex=T&lang=en",
+    "orientation_region": "educ_uoe_enra13?geo=BE2&sex=T&lang=en",
+    "participation_age_region": "educ_uoe_enra14?geo=BE2&lang=en",
+    "participation_level_region": "educ_uoe_enra15?geo=BE2&lang=en",
+    "tertiary_enrolment_province": "educ_uoe_enrt06?geo=BE21&sex=T&lang=en",
+} 
 
 
 def fetch(name: str, query: str):
