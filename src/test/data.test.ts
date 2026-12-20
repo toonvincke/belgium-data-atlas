@@ -223,8 +223,8 @@ describe("Belgium Insight data modules", () => {
     expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(26);
   });
 
-  it("covers all six sources in the catalogue", () => {
-    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility"]));
+  it("covers all seven sources in the catalogue", () => {
+    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility", "eurostat"]));
   });
 
   it("filters municipalities by region and by province", () => {
