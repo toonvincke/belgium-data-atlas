@@ -201,7 +201,7 @@ def main():
                 continue
             source_municipalities.append((source_code, name, values, index_value))
 
-        expected_raw_count = 589 if year <= 2018 else 581 if year <= 2023 else 565
+        expected_raw_count = 589 if year <= 2017 else 581 if year <= 2023 else 565
         source_codes = [item[0] for item in source_municipalities]
         if len(source_codes) != expected_raw_count or len(set(source_codes)) != expected_raw_count:
             raise RuntimeError(
@@ -234,7 +234,7 @@ def main():
 
         aggregated = {}
         for source_code, name, values, index_value in source_municipalities:
-            target_code = source_code if year >= 2024 else current_code(source_code, year)
+            target_code = source_code if year >= 2024 else current_code(source_code, max(year, 2019) if year >= 2018 else year)
             if target_code not in current_ids:
                 raise RuntimeError(f"{year}: {source_code} ({name}) maps to unknown current code {target_code}.")
             if target_code not in aggregated:
