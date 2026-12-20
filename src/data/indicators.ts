@@ -1,6 +1,11 @@
 // Fiscal-income indicators are distinct from Statbel's equivalent disposable-income (ADI) measures.
 import { getMunicipalities } from "./municipalities";
 import { getADISeries } from "./adi";
+import {
+  getMunicipalNationalityAcquisitions,
+  getNationalityAcquisitionSeries,
+  NATIONALITY_ACQUISITION_YEARS,
+} from "./nationality-acquisitions";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
@@ -89,6 +94,15 @@ const INDICATORS: Indicator[] = [
     description: "Berekend uit de Statbel-leeftijdsverdeling op 1 januari 2026. Alle nationaliteits- en burgerlijke-staatcategorieën zijn per leeftijdsjaar opgeteld; bij een even inwonertal is het gemiddelde van de twee middelste leeftijden genomen.",
     proposedSource: "statbel",
   },
+  {
+    id: "nationalityAcquisitions",
+    label: "Verwerving Belgische nationaliteit",
+    shortLabel: "Belgische nationaliteit",
+    unit: "personen/jaar",
+    decimals: 0,
+    description: "Aantal personen dat in de loop van het jaar de Belgische nationaliteit verwierf, per gemeente, 1992–2025. De Statbel-reeks omvat meerdere wettelijke routes en is niet gelijk aan uitsluitend naturalisaties; verliezen zijn niet inbegrepen.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -141,6 +155,9 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = AGE_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2026, value: record.medianAge }] : [];
   }
+  if (id === "nationalityAcquisitions") {
+    return getNationalityAcquisitionSeries(getMunicipalNationalityAcquisitions(m.id));
+  }
   return [];
 }
 
@@ -154,12 +171,13 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
   if (indicator === "medianAge") return [2026];
+  if (indicator === "nationalityAcquisitions") return [...NATIONALITY_ACQUISITION_YEARS];
   if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
