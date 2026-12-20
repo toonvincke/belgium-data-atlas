@@ -34,6 +34,9 @@ import {
   FISCAL_INCOME_METADATA,
   getADIProfileContext,
   ADI_METADATA,
+  getLabourMarketContext,
+  LABOUR_MARKET_METADATA,
+  LABOUR_MARKET_METRICS,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -167,6 +170,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const belgiumHouseholds = getBelgiumHouseholdComposition();
   const fiscalIncomeContext = getFiscalIncomeContext(m.id);
   const adiContext = getADIProfileContext(m.id);
+  const labourMarketContext = getLabourMarketContext(m.region);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -223,6 +227,57 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
       </section>
+
+      {labourMarketContext && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Arbeidsmarktcontext · {m.region}</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">{LABOUR_MARKET_METADATA.latestYear}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {LABOUR_MARKET_METRICS.map((metric) => {
+              const regionSeries = labourMarketContext.region[metric.id];
+              const belgiumSeries = labourMarketContext.belgium[metric.id];
+              const regionValue = regionSeries.at(-1)?.value;
+              const belgiumValue = belgiumSeries.at(-1)?.value;
+              const difference = regionValue !== undefined && belgiumValue !== undefined
+                ? regionValue - belgiumValue
+                : undefined;
+              return (
+                <div key={metric.id} className="rounded-sm border border-border bg-card p-3">
+                  <p className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums">
+                    {formatValue({ decimals: 1 }, regionValue)}%
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    België: {formatValue({ decimals: 1 }, belgiumValue)}%
+                    {difference !== undefined && (
+                      <span> · {difference > 0 ? "+" : ""}{formatValue({ decimals: 1 }, difference)} pp</span>
+                    )}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <Sparkline series={regionSeries} />
+                    <span className="text-[0.5625rem] tabular-nums text-subtle">2021–2025</span>
+                  </div>
+                  <p className="mt-2 text-[0.625rem] leading-relaxed text-muted-foreground">{metric.definition}</p>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            Dit zijn gewestelijke EAK/LFS-steekproefschattingen, geen gemeentecijfers. De ILO-werkloosheidsgraad is niet vergelijkbaar met de administratieve RVA-telling hierboven. {LABOUR_MARKET_METADATA.geographyNote} {LABOUR_MARKET_METADATA.surveyNote}
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <a href={LABOUR_MARKET_METADATA.employmentSourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · werkzaamheid <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+            <a href={LABOUR_MARKET_METADATA.unemploymentActivitySourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · werkloosheid en activiteit <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
 
       {fiscalIncomeContext && (
         <section>
