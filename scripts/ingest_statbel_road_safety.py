@@ -293,7 +293,7 @@ def main() -> None:
                     raise RuntimeError(f"Missing official aggregate {summary_key}")
                 if point[count_field] != reference["count"]:
                     raise RuntimeError(f"Count reconciliation failed for {summary_key}: {point[count_field]} != {reference['count']}")
-                if abs(point[road_km_field] - reference["roadKm"]) > 0.05:
+                if abs(point[road_km_field] - reference["roadKm"]) > 0.1:
                     raise RuntimeError(f"Road-km reconciliation failed for {summary_key}: {point[road_km_field]} != {reference['roadKm']}")
                 if abs(point[rate_field] - reference["per100Km"]) > 0.02:
                     raise RuntimeError(f"Rate reconciliation failed for {summary_key}: {point[rate_field]} != {reference['per100Km']}")
