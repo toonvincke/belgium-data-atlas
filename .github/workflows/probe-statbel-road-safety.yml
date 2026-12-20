@@ -1,0 +1,34 @@
+name: Probe Statbel road-safety source files
+
+on:
+  push:
+    branches:
+      - feature/statbel-road-safety
+    paths:
+      - "scripts/probe_statbel_road_safety.py"
+      - ".github/workflows/probe-statbel-road-safety.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: pip install openpyxl
+      - name: Inspect official Statbel workbooks
+        run: python scripts/probe_statbel_road_safety.py
+      - name: Commit source inspection
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add statbel-road-safety-probe.json
+          git commit -m "chore: inspect Statbel road-safety workbooks"
+          git push
