@@ -1,0 +1,161 @@
+{
+  "metadata": {
+    "geography": "België",
+    "latestYear": 2025,
+    "applicationReferenceYears": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "decisionReferenceYears": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "applicationUnit": "personen",
+    "decisionUnit": "personen",
+    "applicationSourceUrl": "https://dofi.ibz.be/sites/default/files/2026-03/STAT_IB-DPI_NL_2016-2025.pdf",
+    "decisionSourceUrl": "https://www.cgrs.be/sites/default/files/asylumstat_december_2025_en.pdf",
+    "overviewSourceUrl": "https://www.cgrs.be/en/news/asylum-statistics-overview-2025",
+    "methodologyNote": "DVZ counts persons who filed an application, including accompanying minors. CGRS counts persons affected by decisions. These are different statistical units and must not be added together. Intermediary decisions are kept separate from final outcomes.",
+    "geographyNote": "These selected annual tables publish national figures only. No municipal, provincial, regional or Community values are inferred."
+  },
+  "applications": [
+    {
+      "year": 2016,
+      "firstApplications": 14670,
+      "subsequentApplications": 4040,
+      "totalPersons": 18710
+    },
+    {
+      "year": 2017,
+      "firstApplications": 15373,
+      "subsequentApplications": 4315,
+      "totalPersons": 19688
+    },
+    {
+      "year": 2018,
+      "firstApplications": 19038,
+      "subsequentApplications": 4405,
+      "totalPersons": 23443
+    },
+    {
+      "year": 2019,
+      "firstApplications": 23379,
+      "subsequentApplications": 4363,
+      "totalPersons": 27742
+    },
+    {
+      "year": 2020,
+      "firstApplications": 13105,
+      "subsequentApplications": 3805,
+      "totalPersons": 16910
+    },
+    {
+      "year": 2021,
+      "firstApplications": 20539,
+      "subsequentApplications": 5432,
+      "totalPersons": 25971
+    },
+    {
+      "year": 2022,
+      "firstApplications": 32219,
+      "subsequentApplications": 4652,
+      "totalPersons": 36871
+    },
+    {
+      "year": 2023,
+      "firstApplications": 29589,
+      "subsequentApplications": 5918,
+      "totalPersons": 35507
+    },
+    {
+      "year": 2024,
+      "firstApplications": 33146,
+      "subsequentApplications": 6469,
+      "totalPersons": 39615
+    },
+    {
+      "year": 2025,
+      "firstApplications": 27574,
+      "subsequentApplications": 6865,
+      "totalPersons": 34439
+    }
+  ],
+  "decisions": [
+    {
+      "year": 2019,
+      "refugeeStatus": 5776,
+      "subsidiaryProtection": 943,
+      "refusals": 10476,
+      "intermediaryDecisions": 1100,
+      "statusEndedOrRevoked": 249,
+      "totalPersons": 18544
+    },
+    {
+      "year": 2020,
+      "refugeeStatus": 4888,
+      "subsidiaryProtection": 948,
+      "refusals": 10592,
+      "intermediaryDecisions": 794,
+      "statusEndedOrRevoked": 162,
+      "totalPersons": 17384
+    },
+    {
+      "year": 2021,
+      "refugeeStatus": 9222,
+      "subsidiaryProtection": 871,
+      "refusals": 11817,
+      "intermediaryDecisions": 1123,
+      "statusEndedOrRevoked": 215,
+      "totalPersons": 23248
+    },
+    {
+      "year": 2022,
+      "refugeeStatus": 10632,
+      "subsidiaryProtection": 429,
+      "refusals": 13041,
+      "intermediaryDecisions": 844,
+      "statusEndedOrRevoked": 120,
+      "totalPersons": 25066
+    },
+    {
+      "year": 2023,
+      "refugeeStatus": 12355,
+      "subsidiaryProtection": 424,
+      "refusals": 15510,
+      "intermediaryDecisions": 1525,
+      "statusEndedOrRevoked": 71,
+      "totalPersons": 29885
+    },
+    {
+      "year": 2024,
+      "refugeeStatus": 15620,
+      "subsidiaryProtection": 601,
+      "refusals": 16542,
+      "intermediaryDecisions": 1213,
+      "statusEndedOrRevoked": 76,
+      "totalPersons": 34052
+    },
+    {
+      "year": 2025,
+      "refugeeStatus": 8369,
+      "subsidiaryProtection": 618,
+      "refusals": 21101,
+      "intermediaryDecisions": 1105,
+      "statusEndedOrRevoked": 264,
+      "totalPersons": 31457
+    }
+  ]
+}
