@@ -1,0 +1,2511 @@
+{
+  "metadata": {
+    "oneYearCohortYears": [
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "fiveYearCohortYears": [
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "latestOneYearCohortYear": 2024,
+    "latestFiveYearCohortYear": 2020,
+    "dataUnit": "Btw-plichtige juridische eenheden (VAT-registered legal units)",
+    "oneYearDefinition": "Aantal eenheden uit de eerste-btw-registratiecohort dat na één jaar nog actief is, gedeeld door het aantal eerste registraties in die cohort.",
+    "fiveYearDefinition": "Aantal eenheden uit de eerste-btw-registratiecohort dat na vijf jaar nog actief is, gedeeld door het aantal eerste registraties in die cohort.",
+    "aggregationNote": "Teller en noemer worden afzonderlijk opgeteld over alle NACE-activiteiten, rechtsvormen en werknemersklassen; het percentage wordt daarna berekend. Gewesttotalen voor Vlaanderen en Wallonië zijn sommen van provinciale aantallen, niet gemiddelden van percentages. Brussel wordt rechtstreeks uit de gewestgegevens gehaald.",
+    "geographyNote": "Statbel publiceert deze reeks per provincie en gewest, niet per gemeente of gemeenschap. De waarden zijn context voor de provincie/het gewest van een gemeente en geen gemeentecijfers.",
+    "unitNote": "Dit zijn btw-plichtige juridische eenheden, niet vestigingen of werkplekken. De locatie verwijst naar de geregistreerde juridische eenheid en hoeft niet overeen te komen met de plaats waar werknemers effectief werken.",
+    "classificationNote": "De cohorten 2008–2023 gebruiken de NACE-BEL 2008-bronversie. De cohort 2024 gebruikt de NACE-BEL 2025-bronversie. Behandel 2024 als een classificatie-/bronbreuk in de 1-jaarreeks.",
+    "license": "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://statbel.fgov.be/en/open-data/survivals-vat-registered-enterprises",
+    "historicalSourceUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS_2008.zip",
+    "latestSourceUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS_2025.zip",
+    "methodologySourceUrl": "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/survivals-vat-registered-enterprises"
+  },
+  "regions": {
+    "02000": {
+      "name": "Vlaanderen",
+      "level": "region",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 91.6,
+          "firstRegistrations": 32886,
+          "survivors": 30133
+        },
+        {
+          "year": 2009,
+          "value": 91.3,
+          "firstRegistrations": 30737,
+          "survivors": 28058
+        },
+        {
+          "year": 2010,
+          "value": 91.9,
+          "firstRegistrations": 33295,
+          "survivors": 30614
+        },
+        {
+          "year": 2011,
+          "value": 92.3,
+          "firstRegistrations": 34361,
+          "survivors": 31726
+        },
+        {
+          "year": 2012,
+          "value": 91.5,
+          "firstRegistrations": 33459,
+          "survivors": 30608
+        },
+        {
+          "year": 2013,
+          "value": 90.1,
+          "firstRegistrations": 30739,
+          "survivors": 27701
+        },
+        {
+          "year": 2014,
+          "value": 91.5,
+          "firstRegistrations": 41985,
+          "survivors": 38427
+        },
+        {
+          "year": 2015,
+          "value": 91.0,
+          "firstRegistrations": 37410,
+          "survivors": 34035
+        },
+        {
+          "year": 2016,
+          "value": 92.0,
+          "firstRegistrations": 43835,
+          "survivors": 40349
+        },
+        {
+          "year": 2017,
+          "value": 90.8,
+          "firstRegistrations": 44822,
+          "survivors": 40679
+        },
+        {
+          "year": 2018,
+          "value": 90.3,
+          "firstRegistrations": 48046,
+          "survivors": 43383
+        },
+        {
+          "year": 2019,
+          "value": 90.6,
+          "firstRegistrations": 53802,
+          "survivors": 48733
+        },
+        {
+          "year": 2020,
+          "value": 90.4,
+          "firstRegistrations": 56213,
+          "survivors": 50829
+        },
+        {
+          "year": 2021,
+          "value": 88.9,
+          "firstRegistrations": 61979,
+          "survivors": 55077
+        },
+        {
+          "year": 2022,
+          "value": 90.1,
+          "firstRegistrations": 70195,
+          "survivors": 63229
+        },
+        {
+          "year": 2023,
+          "value": 88.8,
+          "firstRegistrations": 62584,
+          "survivors": 55569
+        },
+        {
+          "year": 2024,
+          "value": 88.5,
+          "firstRegistrations": 63934,
+          "survivors": 56551
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 66.2,
+          "firstRegistrations": 32886,
+          "survivors": 21778
+        },
+        {
+          "year": 2009,
+          "value": 64.7,
+          "firstRegistrations": 30737,
+          "survivors": 19887
+        },
+        {
+          "year": 2010,
+          "value": 66.1,
+          "firstRegistrations": 33295,
+          "survivors": 22024
+        },
+        {
+          "year": 2011,
+          "value": 66.9,
+          "firstRegistrations": 34361,
+          "survivors": 22994
+        },
+        {
+          "year": 2012,
+          "value": 66.3,
+          "firstRegistrations": 33459,
+          "survivors": 22173
+        },
+        {
+          "year": 2013,
+          "value": 64.6,
+          "firstRegistrations": 30739,
+          "survivors": 19861
+        },
+        {
+          "year": 2014,
+          "value": 66.5,
+          "firstRegistrations": 41985,
+          "survivors": 27924
+        },
+        {
+          "year": 2015,
+          "value": 65.6,
+          "firstRegistrations": 37410,
+          "survivors": 24557
+        },
+        {
+          "year": 2016,
+          "value": 67.5,
+          "firstRegistrations": 43835,
+          "survivors": 29606
+        },
+        {
+          "year": 2017,
+          "value": 65.4,
+          "firstRegistrations": 44822,
+          "survivors": 29311
+        },
+        {
+          "year": 2018,
+          "value": 64.0,
+          "firstRegistrations": 48046,
+          "survivors": 30750
+        },
+        {
+          "year": 2019,
+          "value": 62.7,
+          "firstRegistrations": 53802,
+          "survivors": 33750
+        },
+        {
+          "year": 2020,
+          "value": 59.9,
+          "firstRegistrations": 56213,
+          "survivors": 33644
+        }
+      ]
+    },
+    "03000": {
+      "name": "Wallonië",
+      "level": "region",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 88.0,
+          "firstRegistrations": 16069,
+          "survivors": 14136
+        },
+        {
+          "year": 2009,
+          "value": 87.5,
+          "firstRegistrations": 14839,
+          "survivors": 12991
+        },
+        {
+          "year": 2010,
+          "value": 87.7,
+          "firstRegistrations": 16184,
+          "survivors": 14190
+        },
+        {
+          "year": 2011,
+          "value": 88.7,
+          "firstRegistrations": 17151,
+          "survivors": 15215
+        },
+        {
+          "year": 2012,
+          "value": 88.0,
+          "firstRegistrations": 17436,
+          "survivors": 15347
+        },
+        {
+          "year": 2013,
+          "value": 86.9,
+          "firstRegistrations": 16498,
+          "survivors": 14330
+        },
+        {
+          "year": 2014,
+          "value": 89.3,
+          "firstRegistrations": 20032,
+          "survivors": 17887
+        },
+        {
+          "year": 2015,
+          "value": 89.2,
+          "firstRegistrations": 17691,
+          "survivors": 15773
+        },
+        {
+          "year": 2016,
+          "value": 90.8,
+          "firstRegistrations": 19736,
+          "survivors": 17929
+        },
+        {
+          "year": 2017,
+          "value": 89.4,
+          "firstRegistrations": 20177,
+          "survivors": 18038
+        },
+        {
+          "year": 2018,
+          "value": 89.4,
+          "firstRegistrations": 19758,
+          "survivors": 17662
+        },
+        {
+          "year": 2019,
+          "value": 91.3,
+          "firstRegistrations": 20742,
+          "survivors": 18930
+        },
+        {
+          "year": 2020,
+          "value": 92.0,
+          "firstRegistrations": 20196,
+          "survivors": 18580
+        },
+        {
+          "year": 2021,
+          "value": 90.4,
+          "firstRegistrations": 22751,
+          "survivors": 20558
+        },
+        {
+          "year": 2022,
+          "value": 90.9,
+          "firstRegistrations": 25842,
+          "survivors": 23495
+        },
+        {
+          "year": 2023,
+          "value": 90.3,
+          "firstRegistrations": 23081,
+          "survivors": 20847
+        },
+        {
+          "year": 2024,
+          "value": 89.9,
+          "firstRegistrations": 22744,
+          "survivors": 20454
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 60.0,
+          "firstRegistrations": 16069,
+          "survivors": 9644
+        },
+        {
+          "year": 2009,
+          "value": 58.4,
+          "firstRegistrations": 14839,
+          "survivors": 8661
+        },
+        {
+          "year": 2010,
+          "value": 59.5,
+          "firstRegistrations": 16184,
+          "survivors": 9635
+        },
+        {
+          "year": 2011,
+          "value": 60.8,
+          "firstRegistrations": 17151,
+          "survivors": 10420
+        },
+        {
+          "year": 2012,
+          "value": 60.0,
+          "firstRegistrations": 17436,
+          "survivors": 10470
+        },
+        {
+          "year": 2013,
+          "value": 58.6,
+          "firstRegistrations": 16498,
+          "survivors": 9663
+        },
+        {
+          "year": 2014,
+          "value": 64.2,
+          "firstRegistrations": 20032,
+          "survivors": 12867
+        },
+        {
+          "year": 2015,
+          "value": 63.7,
+          "firstRegistrations": 17691,
+          "survivors": 11273
+        },
+        {
+          "year": 2016,
+          "value": 66.9,
+          "firstRegistrations": 19736,
+          "survivors": 13212
+        },
+        {
+          "year": 2017,
+          "value": 65.3,
+          "firstRegistrations": 20177,
+          "survivors": 13181
+        },
+        {
+          "year": 2018,
+          "value": 65.0,
+          "firstRegistrations": 19758,
+          "survivors": 12843
+        },
+        {
+          "year": 2019,
+          "value": 65.7,
+          "firstRegistrations": 20742,
+          "survivors": 13627
+        },
+        {
+          "year": 2020,
+          "value": 64.1,
+          "firstRegistrations": 20196,
+          "survivors": 12948
+        }
+      ]
+    },
+    "04000": {
+      "name": "Brussel",
+      "level": "region",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 89.6,
+          "firstRegistrations": 7718,
+          "survivors": 6913
+        },
+        {
+          "year": 2009,
+          "value": 89.5,
+          "firstRegistrations": 7134,
+          "survivors": 6385
+        },
+        {
+          "year": 2010,
+          "value": 89.3,
+          "firstRegistrations": 8371,
+          "survivors": 7479
+        },
+        {
+          "year": 2011,
+          "value": 90.2,
+          "firstRegistrations": 8490,
+          "survivors": 7661
+        },
+        {
+          "year": 2012,
+          "value": 89.2,
+          "firstRegistrations": 8672,
+          "survivors": 7732
+        },
+        {
+          "year": 2013,
+          "value": 88.5,
+          "firstRegistrations": 8700,
+          "survivors": 7697
+        },
+        {
+          "year": 2014,
+          "value": 89.3,
+          "firstRegistrations": 12731,
+          "survivors": 11371
+        },
+        {
+          "year": 2015,
+          "value": 89.1,
+          "firstRegistrations": 9764,
+          "survivors": 8698
+        },
+        {
+          "year": 2016,
+          "value": 90.3,
+          "firstRegistrations": 10674,
+          "survivors": 9638
+        },
+        {
+          "year": 2017,
+          "value": 89.2,
+          "firstRegistrations": 11011,
+          "survivors": 9818
+        },
+        {
+          "year": 2018,
+          "value": 89.0,
+          "firstRegistrations": 11377,
+          "survivors": 10122
+        },
+        {
+          "year": 2019,
+          "value": 91.0,
+          "firstRegistrations": 10984,
+          "survivors": 9997
+        },
+        {
+          "year": 2020,
+          "value": 91.0,
+          "firstRegistrations": 10128,
+          "survivors": 9215
+        },
+        {
+          "year": 2021,
+          "value": 90.0,
+          "firstRegistrations": 10453,
+          "survivors": 9405
+        },
+        {
+          "year": 2022,
+          "value": 89.7,
+          "firstRegistrations": 11530,
+          "survivors": 10345
+        },
+        {
+          "year": 2023,
+          "value": 89.6,
+          "firstRegistrations": 10544,
+          "survivors": 9445
+        },
+        {
+          "year": 2024,
+          "value": 87.0,
+          "firstRegistrations": 13408,
+          "survivors": 11666
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 59.6,
+          "firstRegistrations": 7718,
+          "survivors": 4603
+        },
+        {
+          "year": 2009,
+          "value": 57.9,
+          "firstRegistrations": 7134,
+          "survivors": 4132
+        },
+        {
+          "year": 2010,
+          "value": 59.9,
+          "firstRegistrations": 8371,
+          "survivors": 5011
+        },
+        {
+          "year": 2011,
+          "value": 60.4,
+          "firstRegistrations": 8490,
+          "survivors": 5129
+        },
+        {
+          "year": 2012,
+          "value": 60.0,
+          "firstRegistrations": 8672,
+          "survivors": 5205
+        },
+        {
+          "year": 2013,
+          "value": 59.9,
+          "firstRegistrations": 8700,
+          "survivors": 5211
+        },
+        {
+          "year": 2014,
+          "value": 61.4,
+          "firstRegistrations": 12731,
+          "survivors": 7814
+        },
+        {
+          "year": 2015,
+          "value": 61.2,
+          "firstRegistrations": 9764,
+          "survivors": 5977
+        },
+        {
+          "year": 2016,
+          "value": 64.3,
+          "firstRegistrations": 10674,
+          "survivors": 6865
+        },
+        {
+          "year": 2017,
+          "value": 62.6,
+          "firstRegistrations": 11011,
+          "survivors": 6897
+        },
+        {
+          "year": 2018,
+          "value": 61.5,
+          "firstRegistrations": 11377,
+          "survivors": 6996
+        },
+        {
+          "year": 2019,
+          "value": 62.8,
+          "firstRegistrations": 10984,
+          "survivors": 6900
+        },
+        {
+          "year": 2020,
+          "value": 60.7,
+          "firstRegistrations": 10128,
+          "survivors": 6149
+        }
+      ]
+    }
+  },
+  "provinces": {
+    "10000": {
+      "name": "Antwerpen",
+      "regionCode": "02000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 91.6,
+          "firstRegistrations": 10235,
+          "survivors": 9375
+        },
+        {
+          "year": 2009,
+          "value": 90.9,
+          "firstRegistrations": 9564,
+          "survivors": 8694
+        },
+        {
+          "year": 2010,
+          "value": 92.2,
+          "firstRegistrations": 10701,
+          "survivors": 9868
+        },
+        {
+          "year": 2011,
+          "value": 92.5,
+          "firstRegistrations": 10966,
+          "survivors": 10147
+        },
+        {
+          "year": 2012,
+          "value": 91.0,
+          "firstRegistrations": 10584,
+          "survivors": 9629
+        },
+        {
+          "year": 2013,
+          "value": 89.6,
+          "firstRegistrations": 9830,
+          "survivors": 8807
+        },
+        {
+          "year": 2014,
+          "value": 90.8,
+          "firstRegistrations": 13160,
+          "survivors": 11945
+        },
+        {
+          "year": 2015,
+          "value": 90.2,
+          "firstRegistrations": 12098,
+          "survivors": 10918
+        },
+        {
+          "year": 2016,
+          "value": 91.9,
+          "firstRegistrations": 13762,
+          "survivors": 12643
+        },
+        {
+          "year": 2017,
+          "value": 90.2,
+          "firstRegistrations": 14197,
+          "survivors": 12811
+        },
+        {
+          "year": 2018,
+          "value": 89.2,
+          "firstRegistrations": 15210,
+          "survivors": 13568
+        },
+        {
+          "year": 2019,
+          "value": 90.0,
+          "firstRegistrations": 16612,
+          "survivors": 14956
+        },
+        {
+          "year": 2020,
+          "value": 89.6,
+          "firstRegistrations": 17186,
+          "survivors": 15395
+        },
+        {
+          "year": 2021,
+          "value": 88.4,
+          "firstRegistrations": 18756,
+          "survivors": 16587
+        },
+        {
+          "year": 2022,
+          "value": 89.3,
+          "firstRegistrations": 21049,
+          "survivors": 18802
+        },
+        {
+          "year": 2023,
+          "value": 88.2,
+          "firstRegistrations": 18984,
+          "survivors": 16741
+        },
+        {
+          "year": 2024,
+          "value": 87.6,
+          "firstRegistrations": 17838,
+          "survivors": 15621
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 65.4,
+          "firstRegistrations": 10235,
+          "survivors": 6695
+        },
+        {
+          "year": 2009,
+          "value": 63.2,
+          "firstRegistrations": 9564,
+          "survivors": 6047
+        },
+        {
+          "year": 2010,
+          "value": 64.6,
+          "firstRegistrations": 10701,
+          "survivors": 6915
+        },
+        {
+          "year": 2011,
+          "value": 65.8,
+          "firstRegistrations": 10966,
+          "survivors": 7216
+        },
+        {
+          "year": 2012,
+          "value": 65.2,
+          "firstRegistrations": 10584,
+          "survivors": 6900
+        },
+        {
+          "year": 2013,
+          "value": 62.6,
+          "firstRegistrations": 9830,
+          "survivors": 6152
+        },
+        {
+          "year": 2014,
+          "value": 64.5,
+          "firstRegistrations": 13160,
+          "survivors": 8491
+        },
+        {
+          "year": 2015,
+          "value": 64.1,
+          "firstRegistrations": 12098,
+          "survivors": 7749
+        },
+        {
+          "year": 2016,
+          "value": 66.4,
+          "firstRegistrations": 13762,
+          "survivors": 9139
+        },
+        {
+          "year": 2017,
+          "value": 63.9,
+          "firstRegistrations": 14197,
+          "survivors": 9074
+        },
+        {
+          "year": 2018,
+          "value": 62.3,
+          "firstRegistrations": 15210,
+          "survivors": 9483
+        },
+        {
+          "year": 2019,
+          "value": 61.4,
+          "firstRegistrations": 16612,
+          "survivors": 10206
+        },
+        {
+          "year": 2020,
+          "value": 58.5,
+          "firstRegistrations": 17186,
+          "survivors": 10054
+        }
+      ]
+    },
+    "20001": {
+      "name": "Vlaams-Brabant",
+      "regionCode": "02000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 91.6,
+          "firstRegistrations": 5412,
+          "survivors": 4957
+        },
+        {
+          "year": 2009,
+          "value": 91.5,
+          "firstRegistrations": 5155,
+          "survivors": 4718
+        },
+        {
+          "year": 2010,
+          "value": 91.5,
+          "firstRegistrations": 5548,
+          "survivors": 5076
+        },
+        {
+          "year": 2011,
+          "value": 92.2,
+          "firstRegistrations": 5787,
+          "survivors": 5336
+        },
+        {
+          "year": 2012,
+          "value": 91.6,
+          "firstRegistrations": 5638,
+          "survivors": 5163
+        },
+        {
+          "year": 2013,
+          "value": 90.3,
+          "firstRegistrations": 5313,
+          "survivors": 4795
+        },
+        {
+          "year": 2014,
+          "value": 91.6,
+          "firstRegistrations": 7726,
+          "survivors": 7079
+        },
+        {
+          "year": 2015,
+          "value": 91.0,
+          "firstRegistrations": 6509,
+          "survivors": 5923
+        },
+        {
+          "year": 2016,
+          "value": 92.0,
+          "firstRegistrations": 7676,
+          "survivors": 7062
+        },
+        {
+          "year": 2017,
+          "value": 91.5,
+          "firstRegistrations": 7878,
+          "survivors": 7205
+        },
+        {
+          "year": 2018,
+          "value": 91.1,
+          "firstRegistrations": 8580,
+          "survivors": 7815
+        },
+        {
+          "year": 2019,
+          "value": 90.7,
+          "firstRegistrations": 10344,
+          "survivors": 9383
+        },
+        {
+          "year": 2020,
+          "value": 91.0,
+          "firstRegistrations": 10880,
+          "survivors": 9906
+        },
+        {
+          "year": 2021,
+          "value": 88.9,
+          "firstRegistrations": 12329,
+          "survivors": 10963
+        },
+        {
+          "year": 2022,
+          "value": 90.5,
+          "firstRegistrations": 14240,
+          "survivors": 12892
+        },
+        {
+          "year": 2023,
+          "value": 89.4,
+          "firstRegistrations": 12925,
+          "survivors": 11549
+        },
+        {
+          "year": 2024,
+          "value": 88.9,
+          "firstRegistrations": 12591,
+          "survivors": 11195
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 67.6,
+          "firstRegistrations": 5412,
+          "survivors": 3661
+        },
+        {
+          "year": 2009,
+          "value": 64.4,
+          "firstRegistrations": 5155,
+          "survivors": 3318
+        },
+        {
+          "year": 2010,
+          "value": 66.2,
+          "firstRegistrations": 5548,
+          "survivors": 3671
+        },
+        {
+          "year": 2011,
+          "value": 65.8,
+          "firstRegistrations": 5787,
+          "survivors": 3806
+        },
+        {
+          "year": 2012,
+          "value": 66.1,
+          "firstRegistrations": 5638,
+          "survivors": 3725
+        },
+        {
+          "year": 2013,
+          "value": 65.2,
+          "firstRegistrations": 5313,
+          "survivors": 3465
+        },
+        {
+          "year": 2014,
+          "value": 66.7,
+          "firstRegistrations": 7726,
+          "survivors": 5154
+        },
+        {
+          "year": 2015,
+          "value": 65.5,
+          "firstRegistrations": 6509,
+          "survivors": 4265
+        },
+        {
+          "year": 2016,
+          "value": 67.9,
+          "firstRegistrations": 7676,
+          "survivors": 5215
+        },
+        {
+          "year": 2017,
+          "value": 67.0,
+          "firstRegistrations": 7878,
+          "survivors": 5277
+        },
+        {
+          "year": 2018,
+          "value": 64.0,
+          "firstRegistrations": 8580,
+          "survivors": 5492
+        },
+        {
+          "year": 2019,
+          "value": 62.8,
+          "firstRegistrations": 10344,
+          "survivors": 6499
+        },
+        {
+          "year": 2020,
+          "value": 59.8,
+          "firstRegistrations": 10880,
+          "survivors": 6511
+        }
+      ]
+    },
+    "30000": {
+      "name": "West-Vlaanderen",
+      "regionCode": "02000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 92.1,
+          "firstRegistrations": 6350,
+          "survivors": 5851
+        },
+        {
+          "year": 2009,
+          "value": 91.6,
+          "firstRegistrations": 6096,
+          "survivors": 5583
+        },
+        {
+          "year": 2010,
+          "value": 91.8,
+          "firstRegistrations": 6475,
+          "survivors": 5945
+        },
+        {
+          "year": 2011,
+          "value": 92.6,
+          "firstRegistrations": 6747,
+          "survivors": 6245
+        },
+        {
+          "year": 2012,
+          "value": 91.7,
+          "firstRegistrations": 6530,
+          "survivors": 5985
+        },
+        {
+          "year": 2013,
+          "value": 90.4,
+          "firstRegistrations": 5906,
+          "survivors": 5338
+        },
+        {
+          "year": 2014,
+          "value": 92.8,
+          "firstRegistrations": 7925,
+          "survivors": 7351
+        },
+        {
+          "year": 2015,
+          "value": 92.1,
+          "firstRegistrations": 7229,
+          "survivors": 6660
+        },
+        {
+          "year": 2016,
+          "value": 92.9,
+          "firstRegistrations": 8522,
+          "survivors": 7920
+        },
+        {
+          "year": 2017,
+          "value": 91.7,
+          "firstRegistrations": 8716,
+          "survivors": 7995
+        },
+        {
+          "year": 2018,
+          "value": 91.3,
+          "firstRegistrations": 9003,
+          "survivors": 8218
+        },
+        {
+          "year": 2019,
+          "value": 91.5,
+          "firstRegistrations": 9794,
+          "survivors": 8966
+        },
+        {
+          "year": 2020,
+          "value": 91.5,
+          "firstRegistrations": 10093,
+          "survivors": 9236
+        },
+        {
+          "year": 2021,
+          "value": 89.9,
+          "firstRegistrations": 11092,
+          "survivors": 9968
+        },
+        {
+          "year": 2022,
+          "value": 91.2,
+          "firstRegistrations": 13002,
+          "survivors": 11863
+        },
+        {
+          "year": 2023,
+          "value": 90.0,
+          "firstRegistrations": 11042,
+          "survivors": 9942
+        },
+        {
+          "year": 2024,
+          "value": 89.5,
+          "firstRegistrations": 11149,
+          "survivors": 9983
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 68.1,
+          "firstRegistrations": 6350,
+          "survivors": 4322
+        },
+        {
+          "year": 2009,
+          "value": 67.5,
+          "firstRegistrations": 6096,
+          "survivors": 4113
+        },
+        {
+          "year": 2010,
+          "value": 68.0,
+          "firstRegistrations": 6475,
+          "survivors": 4406
+        },
+        {
+          "year": 2011,
+          "value": 70.0,
+          "firstRegistrations": 6747,
+          "survivors": 4723
+        },
+        {
+          "year": 2012,
+          "value": 68.5,
+          "firstRegistrations": 6530,
+          "survivors": 4475
+        },
+        {
+          "year": 2013,
+          "value": 67.8,
+          "firstRegistrations": 5906,
+          "survivors": 4002
+        },
+        {
+          "year": 2014,
+          "value": 69.2,
+          "firstRegistrations": 7925,
+          "survivors": 5484
+        },
+        {
+          "year": 2015,
+          "value": 68.3,
+          "firstRegistrations": 7229,
+          "survivors": 4940
+        },
+        {
+          "year": 2016,
+          "value": 70.6,
+          "firstRegistrations": 8522,
+          "survivors": 6016
+        },
+        {
+          "year": 2017,
+          "value": 67.5,
+          "firstRegistrations": 8716,
+          "survivors": 5884
+        },
+        {
+          "year": 2018,
+          "value": 66.8,
+          "firstRegistrations": 9003,
+          "survivors": 6014
+        },
+        {
+          "year": 2019,
+          "value": 65.8,
+          "firstRegistrations": 9794,
+          "survivors": 6440
+        },
+        {
+          "year": 2020,
+          "value": 63.1,
+          "firstRegistrations": 10093,
+          "survivors": 6369
+        }
+      ]
+    },
+    "40000": {
+      "name": "Oost-Vlaanderen",
+      "regionCode": "02000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 91.1,
+          "firstRegistrations": 7116,
+          "survivors": 6481
+        },
+        {
+          "year": 2009,
+          "value": 90.9,
+          "firstRegistrations": 6515,
+          "survivors": 5925
+        },
+        {
+          "year": 2010,
+          "value": 91.7,
+          "firstRegistrations": 6868,
+          "survivors": 6300
+        },
+        {
+          "year": 2011,
+          "value": 91.8,
+          "firstRegistrations": 7144,
+          "survivors": 6556
+        },
+        {
+          "year": 2012,
+          "value": 91.6,
+          "firstRegistrations": 7098,
+          "survivors": 6500
+        },
+        {
+          "year": 2013,
+          "value": 90.6,
+          "firstRegistrations": 6574,
+          "survivors": 5954
+        },
+        {
+          "year": 2014,
+          "value": 91.4,
+          "firstRegistrations": 9054,
+          "survivors": 8277
+        },
+        {
+          "year": 2015,
+          "value": 91.0,
+          "firstRegistrations": 7845,
+          "survivors": 7142
+        },
+        {
+          "year": 2016,
+          "value": 91.7,
+          "firstRegistrations": 9423,
+          "survivors": 8644
+        },
+        {
+          "year": 2017,
+          "value": 90.3,
+          "firstRegistrations": 9393,
+          "survivors": 8483
+        },
+        {
+          "year": 2018,
+          "value": 90.6,
+          "firstRegistrations": 10397,
+          "survivors": 9420
+        },
+        {
+          "year": 2019,
+          "value": 90.6,
+          "firstRegistrations": 11551,
+          "survivors": 10460
+        },
+        {
+          "year": 2020,
+          "value": 90.8,
+          "firstRegistrations": 12147,
+          "survivors": 11024
+        },
+        {
+          "year": 2021,
+          "value": 88.8,
+          "firstRegistrations": 13407,
+          "survivors": 11908
+        },
+        {
+          "year": 2022,
+          "value": 89.8,
+          "firstRegistrations": 14646,
+          "survivors": 13158
+        },
+        {
+          "year": 2023,
+          "value": 88.4,
+          "firstRegistrations": 13323,
+          "survivors": 11782
+        },
+        {
+          "year": 2024,
+          "value": 88.6,
+          "firstRegistrations": 14498,
+          "survivors": 12839
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 65.4,
+          "firstRegistrations": 7116,
+          "survivors": 4657
+        },
+        {
+          "year": 2009,
+          "value": 64.8,
+          "firstRegistrations": 6515,
+          "survivors": 4220
+        },
+        {
+          "year": 2010,
+          "value": 66.5,
+          "firstRegistrations": 6868,
+          "survivors": 4569
+        },
+        {
+          "year": 2011,
+          "value": 66.8,
+          "firstRegistrations": 7144,
+          "survivors": 4769
+        },
+        {
+          "year": 2012,
+          "value": 66.2,
+          "firstRegistrations": 7098,
+          "survivors": 4697
+        },
+        {
+          "year": 2013,
+          "value": 64.7,
+          "firstRegistrations": 6574,
+          "survivors": 4254
+        },
+        {
+          "year": 2014,
+          "value": 66.5,
+          "firstRegistrations": 9054,
+          "survivors": 6017
+        },
+        {
+          "year": 2015,
+          "value": 65.9,
+          "firstRegistrations": 7845,
+          "survivors": 5170
+        },
+        {
+          "year": 2016,
+          "value": 66.4,
+          "firstRegistrations": 9423,
+          "survivors": 6254
+        },
+        {
+          "year": 2017,
+          "value": 64.4,
+          "firstRegistrations": 9393,
+          "survivors": 6049
+        },
+        {
+          "year": 2018,
+          "value": 64.3,
+          "firstRegistrations": 10397,
+          "survivors": 6683
+        },
+        {
+          "year": 2019,
+          "value": 62.3,
+          "firstRegistrations": 11551,
+          "survivors": 7194
+        },
+        {
+          "year": 2020,
+          "value": 59.8,
+          "firstRegistrations": 12147,
+          "survivors": 7265
+        }
+      ]
+    },
+    "70000": {
+      "name": "Limburg",
+      "regionCode": "02000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 91.9,
+          "firstRegistrations": 3773,
+          "survivors": 3469
+        },
+        {
+          "year": 2009,
+          "value": 92.1,
+          "firstRegistrations": 3407,
+          "survivors": 3138
+        },
+        {
+          "year": 2010,
+          "value": 92.5,
+          "firstRegistrations": 3703,
+          "survivors": 3425
+        },
+        {
+          "year": 2011,
+          "value": 92.6,
+          "firstRegistrations": 3717,
+          "survivors": 3442
+        },
+        {
+          "year": 2012,
+          "value": 92.3,
+          "firstRegistrations": 3609,
+          "survivors": 3331
+        },
+        {
+          "year": 2013,
+          "value": 90.1,
+          "firstRegistrations": 3116,
+          "survivors": 2807
+        },
+        {
+          "year": 2014,
+          "value": 91.6,
+          "firstRegistrations": 4120,
+          "survivors": 3775
+        },
+        {
+          "year": 2015,
+          "value": 91.0,
+          "firstRegistrations": 3729,
+          "survivors": 3392
+        },
+        {
+          "year": 2016,
+          "value": 91.6,
+          "firstRegistrations": 4452,
+          "survivors": 4080
+        },
+        {
+          "year": 2017,
+          "value": 90.2,
+          "firstRegistrations": 4638,
+          "survivors": 4185
+        },
+        {
+          "year": 2018,
+          "value": 89.8,
+          "firstRegistrations": 4856,
+          "survivors": 4362
+        },
+        {
+          "year": 2019,
+          "value": 90.3,
+          "firstRegistrations": 5501,
+          "survivors": 4968
+        },
+        {
+          "year": 2020,
+          "value": 89.2,
+          "firstRegistrations": 5907,
+          "survivors": 5268
+        },
+        {
+          "year": 2021,
+          "value": 88.4,
+          "firstRegistrations": 6395,
+          "survivors": 5651
+        },
+        {
+          "year": 2022,
+          "value": 89.7,
+          "firstRegistrations": 7258,
+          "survivors": 6514
+        },
+        {
+          "year": 2023,
+          "value": 88.0,
+          "firstRegistrations": 6310,
+          "survivors": 5555
+        },
+        {
+          "year": 2024,
+          "value": 88.0,
+          "firstRegistrations": 7858,
+          "survivors": 6913
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 64.7,
+          "firstRegistrations": 3773,
+          "survivors": 2443
+        },
+        {
+          "year": 2009,
+          "value": 64.3,
+          "firstRegistrations": 3407,
+          "survivors": 2189
+        },
+        {
+          "year": 2010,
+          "value": 66.5,
+          "firstRegistrations": 3703,
+          "survivors": 2463
+        },
+        {
+          "year": 2011,
+          "value": 66.7,
+          "firstRegistrations": 3717,
+          "survivors": 2480
+        },
+        {
+          "year": 2012,
+          "value": 65.8,
+          "firstRegistrations": 3609,
+          "survivors": 2376
+        },
+        {
+          "year": 2013,
+          "value": 63.8,
+          "firstRegistrations": 3116,
+          "survivors": 1988
+        },
+        {
+          "year": 2014,
+          "value": 67.4,
+          "firstRegistrations": 4120,
+          "survivors": 2778
+        },
+        {
+          "year": 2015,
+          "value": 65.2,
+          "firstRegistrations": 3729,
+          "survivors": 2433
+        },
+        {
+          "year": 2016,
+          "value": 67.0,
+          "firstRegistrations": 4452,
+          "survivors": 2982
+        },
+        {
+          "year": 2017,
+          "value": 65.3,
+          "firstRegistrations": 4638,
+          "survivors": 3027
+        },
+        {
+          "year": 2018,
+          "value": 63.4,
+          "firstRegistrations": 4856,
+          "survivors": 3078
+        },
+        {
+          "year": 2019,
+          "value": 62.0,
+          "firstRegistrations": 5501,
+          "survivors": 3411
+        },
+        {
+          "year": 2020,
+          "value": 58.3,
+          "firstRegistrations": 5907,
+          "survivors": 3445
+        }
+      ]
+    },
+    "20002": {
+      "name": "Waals-Brabant",
+      "regionCode": "03000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 90.9,
+          "firstRegistrations": 2516,
+          "survivors": 2287
+        },
+        {
+          "year": 2009,
+          "value": 90.7,
+          "firstRegistrations": 2253,
+          "survivors": 2043
+        },
+        {
+          "year": 2010,
+          "value": 91.0,
+          "firstRegistrations": 2480,
+          "survivors": 2256
+        },
+        {
+          "year": 2011,
+          "value": 92.8,
+          "firstRegistrations": 2687,
+          "survivors": 2493
+        },
+        {
+          "year": 2012,
+          "value": 89.3,
+          "firstRegistrations": 2661,
+          "survivors": 2375
+        },
+        {
+          "year": 2013,
+          "value": 88.8,
+          "firstRegistrations": 2448,
+          "survivors": 2173
+        },
+        {
+          "year": 2014,
+          "value": 90.6,
+          "firstRegistrations": 3376,
+          "survivors": 3059
+        },
+        {
+          "year": 2015,
+          "value": 91.3,
+          "firstRegistrations": 3004,
+          "survivors": 2743
+        },
+        {
+          "year": 2016,
+          "value": 92.8,
+          "firstRegistrations": 3422,
+          "survivors": 3176
+        },
+        {
+          "year": 2017,
+          "value": 91.5,
+          "firstRegistrations": 3477,
+          "survivors": 3183
+        },
+        {
+          "year": 2018,
+          "value": 91.2,
+          "firstRegistrations": 3456,
+          "survivors": 3151
+        },
+        {
+          "year": 2019,
+          "value": 92.3,
+          "firstRegistrations": 3527,
+          "survivors": 3257
+        },
+        {
+          "year": 2020,
+          "value": 93.3,
+          "firstRegistrations": 3304,
+          "survivors": 3082
+        },
+        {
+          "year": 2021,
+          "value": 91.8,
+          "firstRegistrations": 3789,
+          "survivors": 3478
+        },
+        {
+          "year": 2022,
+          "value": 91.7,
+          "firstRegistrations": 4177,
+          "survivors": 3831
+        },
+        {
+          "year": 2023,
+          "value": 91.2,
+          "firstRegistrations": 3598,
+          "survivors": 3282
+        },
+        {
+          "year": 2024,
+          "value": 90.1,
+          "firstRegistrations": 3526,
+          "survivors": 3178
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 66.5,
+          "firstRegistrations": 2516,
+          "survivors": 1672
+        },
+        {
+          "year": 2009,
+          "value": 65.5,
+          "firstRegistrations": 2253,
+          "survivors": 1475
+        },
+        {
+          "year": 2010,
+          "value": 64.9,
+          "firstRegistrations": 2480,
+          "survivors": 1610
+        },
+        {
+          "year": 2011,
+          "value": 67.4,
+          "firstRegistrations": 2687,
+          "survivors": 1812
+        },
+        {
+          "year": 2012,
+          "value": 62.7,
+          "firstRegistrations": 2661,
+          "survivors": 1669
+        },
+        {
+          "year": 2013,
+          "value": 63.6,
+          "firstRegistrations": 2448,
+          "survivors": 1558
+        },
+        {
+          "year": 2014,
+          "value": 65.6,
+          "firstRegistrations": 3376,
+          "survivors": 2213
+        },
+        {
+          "year": 2015,
+          "value": 68.0,
+          "firstRegistrations": 3004,
+          "survivors": 2042
+        },
+        {
+          "year": 2016,
+          "value": 69.3,
+          "firstRegistrations": 3422,
+          "survivors": 2372
+        },
+        {
+          "year": 2017,
+          "value": 66.8,
+          "firstRegistrations": 3477,
+          "survivors": 2323
+        },
+        {
+          "year": 2018,
+          "value": 66.7,
+          "firstRegistrations": 3456,
+          "survivors": 2306
+        },
+        {
+          "year": 2019,
+          "value": 68.5,
+          "firstRegistrations": 3527,
+          "survivors": 2415
+        },
+        {
+          "year": 2020,
+          "value": 66.8,
+          "firstRegistrations": 3304,
+          "survivors": 2206
+        }
+      ]
+    },
+    "50000": {
+      "name": "Henegouwen",
+      "regionCode": "03000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 86.6,
+          "firstRegistrations": 5315,
+          "survivors": 4605
+        },
+        {
+          "year": 2009,
+          "value": 87.5,
+          "firstRegistrations": 4880,
+          "survivors": 4268
+        },
+        {
+          "year": 2010,
+          "value": 86.9,
+          "firstRegistrations": 5199,
+          "survivors": 4519
+        },
+        {
+          "year": 2011,
+          "value": 87.2,
+          "firstRegistrations": 5444,
+          "survivors": 4746
+        },
+        {
+          "year": 2012,
+          "value": 87.9,
+          "firstRegistrations": 5631,
+          "survivors": 4951
+        },
+        {
+          "year": 2013,
+          "value": 87.0,
+          "firstRegistrations": 5211,
+          "survivors": 4531
+        },
+        {
+          "year": 2014,
+          "value": 87.9,
+          "firstRegistrations": 6350,
+          "survivors": 5580
+        },
+        {
+          "year": 2015,
+          "value": 87.8,
+          "firstRegistrations": 5560,
+          "survivors": 4880
+        },
+        {
+          "year": 2016,
+          "value": 90.0,
+          "firstRegistrations": 6093,
+          "survivors": 5481
+        },
+        {
+          "year": 2017,
+          "value": 87.9,
+          "firstRegistrations": 6446,
+          "survivors": 5664
+        },
+        {
+          "year": 2018,
+          "value": 87.9,
+          "firstRegistrations": 6281,
+          "survivors": 5520
+        },
+        {
+          "year": 2019,
+          "value": 90.3,
+          "firstRegistrations": 6709,
+          "survivors": 6061
+        },
+        {
+          "year": 2020,
+          "value": 91.4,
+          "firstRegistrations": 6354,
+          "survivors": 5809
+        },
+        {
+          "year": 2021,
+          "value": 89.4,
+          "firstRegistrations": 7133,
+          "survivors": 6380
+        },
+        {
+          "year": 2022,
+          "value": 90.4,
+          "firstRegistrations": 7772,
+          "survivors": 7023
+        },
+        {
+          "year": 2023,
+          "value": 89.3,
+          "firstRegistrations": 7312,
+          "survivors": 6526
+        },
+        {
+          "year": 2024,
+          "value": 89.3,
+          "firstRegistrations": 7103,
+          "survivors": 6341
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 57.5,
+          "firstRegistrations": 5315,
+          "survivors": 3058
+        },
+        {
+          "year": 2009,
+          "value": 57.2,
+          "firstRegistrations": 4880,
+          "survivors": 2792
+        },
+        {
+          "year": 2010,
+          "value": 56.6,
+          "firstRegistrations": 5199,
+          "survivors": 2944
+        },
+        {
+          "year": 2011,
+          "value": 58.4,
+          "firstRegistrations": 5444,
+          "survivors": 3178
+        },
+        {
+          "year": 2012,
+          "value": 58.4,
+          "firstRegistrations": 5631,
+          "survivors": 3287
+        },
+        {
+          "year": 2013,
+          "value": 57.0,
+          "firstRegistrations": 5211,
+          "survivors": 2969
+        },
+        {
+          "year": 2014,
+          "value": 62.0,
+          "firstRegistrations": 6350,
+          "survivors": 3937
+        },
+        {
+          "year": 2015,
+          "value": 60.0,
+          "firstRegistrations": 5560,
+          "survivors": 3334
+        },
+        {
+          "year": 2016,
+          "value": 64.4,
+          "firstRegistrations": 6093,
+          "survivors": 3926
+        },
+        {
+          "year": 2017,
+          "value": 63.3,
+          "firstRegistrations": 6446,
+          "survivors": 4079
+        },
+        {
+          "year": 2018,
+          "value": 63.8,
+          "firstRegistrations": 6281,
+          "survivors": 4007
+        },
+        {
+          "year": 2019,
+          "value": 63.7,
+          "firstRegistrations": 6709,
+          "survivors": 4273
+        },
+        {
+          "year": 2020,
+          "value": 62.2,
+          "firstRegistrations": 6354,
+          "survivors": 3952
+        }
+      ]
+    },
+    "60000": {
+      "name": "Luik",
+      "regionCode": "03000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 87.2,
+          "firstRegistrations": 4894,
+          "survivors": 4267
+        },
+        {
+          "year": 2009,
+          "value": 85.7,
+          "firstRegistrations": 4725,
+          "survivors": 4047
+        },
+        {
+          "year": 2010,
+          "value": 86.5,
+          "firstRegistrations": 5192,
+          "survivors": 4490
+        },
+        {
+          "year": 2011,
+          "value": 87.6,
+          "firstRegistrations": 5454,
+          "survivors": 4780
+        },
+        {
+          "year": 2012,
+          "value": 87.3,
+          "firstRegistrations": 5472,
+          "survivors": 4779
+        },
+        {
+          "year": 2013,
+          "value": 85.8,
+          "firstRegistrations": 5466,
+          "survivors": 4689
+        },
+        {
+          "year": 2014,
+          "value": 89.2,
+          "firstRegistrations": 6260,
+          "survivors": 5587
+        },
+        {
+          "year": 2015,
+          "value": 88.4,
+          "firstRegistrations": 5395,
+          "survivors": 4767
+        },
+        {
+          "year": 2016,
+          "value": 90.5,
+          "firstRegistrations": 6039,
+          "survivors": 5463
+        },
+        {
+          "year": 2017,
+          "value": 89.5,
+          "firstRegistrations": 6031,
+          "survivors": 5400
+        },
+        {
+          "year": 2018,
+          "value": 89.5,
+          "firstRegistrations": 5936,
+          "survivors": 5311
+        },
+        {
+          "year": 2019,
+          "value": 91.2,
+          "firstRegistrations": 6140,
+          "survivors": 5602
+        },
+        {
+          "year": 2020,
+          "value": 91.8,
+          "firstRegistrations": 6148,
+          "survivors": 5642
+        },
+        {
+          "year": 2021,
+          "value": 90.3,
+          "firstRegistrations": 6844,
+          "survivors": 6177
+        },
+        {
+          "year": 2022,
+          "value": 90.9,
+          "firstRegistrations": 8287,
+          "survivors": 7531
+        },
+        {
+          "year": 2023,
+          "value": 90.1,
+          "firstRegistrations": 7168,
+          "survivors": 6457
+        },
+        {
+          "year": 2024,
+          "value": 89.9,
+          "firstRegistrations": 7074,
+          "survivors": 6361
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 59.1,
+          "firstRegistrations": 4894,
+          "survivors": 2891
+        },
+        {
+          "year": 2009,
+          "value": 55.4,
+          "firstRegistrations": 4725,
+          "survivors": 2620
+        },
+        {
+          "year": 2010,
+          "value": 59.1,
+          "firstRegistrations": 5192,
+          "survivors": 3071
+        },
+        {
+          "year": 2011,
+          "value": 59.3,
+          "firstRegistrations": 5454,
+          "survivors": 3235
+        },
+        {
+          "year": 2012,
+          "value": 59.3,
+          "firstRegistrations": 5472,
+          "survivors": 3247
+        },
+        {
+          "year": 2013,
+          "value": 56.2,
+          "firstRegistrations": 5466,
+          "survivors": 3071
+        },
+        {
+          "year": 2014,
+          "value": 63.5,
+          "firstRegistrations": 6260,
+          "survivors": 3972
+        },
+        {
+          "year": 2015,
+          "value": 62.1,
+          "firstRegistrations": 5395,
+          "survivors": 3352
+        },
+        {
+          "year": 2016,
+          "value": 66.6,
+          "firstRegistrations": 6039,
+          "survivors": 4019
+        },
+        {
+          "year": 2017,
+          "value": 65.8,
+          "firstRegistrations": 6031,
+          "survivors": 3968
+        },
+        {
+          "year": 2018,
+          "value": 64.8,
+          "firstRegistrations": 5936,
+          "survivors": 3849
+        },
+        {
+          "year": 2019,
+          "value": 65.5,
+          "firstRegistrations": 6140,
+          "survivors": 4024
+        },
+        {
+          "year": 2020,
+          "value": 64.2,
+          "firstRegistrations": 6148,
+          "survivors": 3947
+        }
+      ]
+    },
+    "80000": {
+      "name": "Luxemburg",
+      "regionCode": "03000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 88.4,
+          "firstRegistrations": 1145,
+          "survivors": 1012
+        },
+        {
+          "year": 2009,
+          "value": 89.2,
+          "firstRegistrations": 998,
+          "survivors": 890
+        },
+        {
+          "year": 2010,
+          "value": 87.8,
+          "firstRegistrations": 1041,
+          "survivors": 914
+        },
+        {
+          "year": 2011,
+          "value": 89.4,
+          "firstRegistrations": 1187,
+          "survivors": 1061
+        },
+        {
+          "year": 2012,
+          "value": 89.2,
+          "firstRegistrations": 1150,
+          "survivors": 1026
+        },
+        {
+          "year": 2013,
+          "value": 87.8,
+          "firstRegistrations": 1096,
+          "survivors": 962
+        },
+        {
+          "year": 2014,
+          "value": 89.9,
+          "firstRegistrations": 1193,
+          "survivors": 1072
+        },
+        {
+          "year": 2015,
+          "value": 90.4,
+          "firstRegistrations": 1113,
+          "survivors": 1006
+        },
+        {
+          "year": 2016,
+          "value": 90.2,
+          "firstRegistrations": 1245,
+          "survivors": 1123
+        },
+        {
+          "year": 2017,
+          "value": 88.9,
+          "firstRegistrations": 1189,
+          "survivors": 1057
+        },
+        {
+          "year": 2018,
+          "value": 89.9,
+          "firstRegistrations": 1243,
+          "survivors": 1118
+        },
+        {
+          "year": 2019,
+          "value": 91.1,
+          "firstRegistrations": 1227,
+          "survivors": 1118
+        },
+        {
+          "year": 2020,
+          "value": 91.7,
+          "firstRegistrations": 1390,
+          "survivors": 1275
+        },
+        {
+          "year": 2021,
+          "value": 91.0,
+          "firstRegistrations": 1573,
+          "survivors": 1431
+        },
+        {
+          "year": 2022,
+          "value": 91.4,
+          "firstRegistrations": 1719,
+          "survivors": 1571
+        },
+        {
+          "year": 2023,
+          "value": 90.8,
+          "firstRegistrations": 1527,
+          "survivors": 1386
+        },
+        {
+          "year": 2024,
+          "value": 90.9,
+          "firstRegistrations": 1621,
+          "survivors": 1474
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 60.0,
+          "firstRegistrations": 1145,
+          "survivors": 687
+        },
+        {
+          "year": 2009,
+          "value": 58.7,
+          "firstRegistrations": 998,
+          "survivors": 586
+        },
+        {
+          "year": 2010,
+          "value": 60.0,
+          "firstRegistrations": 1041,
+          "survivors": 625
+        },
+        {
+          "year": 2011,
+          "value": 62.3,
+          "firstRegistrations": 1187,
+          "survivors": 740
+        },
+        {
+          "year": 2012,
+          "value": 61.9,
+          "firstRegistrations": 1150,
+          "survivors": 712
+        },
+        {
+          "year": 2013,
+          "value": 63.1,
+          "firstRegistrations": 1096,
+          "survivors": 692
+        },
+        {
+          "year": 2014,
+          "value": 65.7,
+          "firstRegistrations": 1193,
+          "survivors": 784
+        },
+        {
+          "year": 2015,
+          "value": 66.4,
+          "firstRegistrations": 1113,
+          "survivors": 739
+        },
+        {
+          "year": 2016,
+          "value": 69.6,
+          "firstRegistrations": 1245,
+          "survivors": 866
+        },
+        {
+          "year": 2017,
+          "value": 66.4,
+          "firstRegistrations": 1189,
+          "survivors": 789
+        },
+        {
+          "year": 2018,
+          "value": 67.5,
+          "firstRegistrations": 1243,
+          "survivors": 839
+        },
+        {
+          "year": 2019,
+          "value": 64.8,
+          "firstRegistrations": 1227,
+          "survivors": 795
+        },
+        {
+          "year": 2020,
+          "value": 65.0,
+          "firstRegistrations": 1390,
+          "survivors": 903
+        }
+      ]
+    },
+    "90000": {
+      "name": "Namen",
+      "regionCode": "03000",
+      "level": "province",
+      "oneYear": [
+        {
+          "year": 2008,
+          "value": 89.4,
+          "firstRegistrations": 2199,
+          "survivors": 1965
+        },
+        {
+          "year": 2009,
+          "value": 87.9,
+          "firstRegistrations": 1983,
+          "survivors": 1743
+        },
+        {
+          "year": 2010,
+          "value": 88.5,
+          "firstRegistrations": 2272,
+          "survivors": 2011
+        },
+        {
+          "year": 2011,
+          "value": 89.7,
+          "firstRegistrations": 2379,
+          "survivors": 2135
+        },
+        {
+          "year": 2012,
+          "value": 87.9,
+          "firstRegistrations": 2522,
+          "survivors": 2216
+        },
+        {
+          "year": 2013,
+          "value": 86.7,
+          "firstRegistrations": 2277,
+          "survivors": 1975
+        },
+        {
+          "year": 2014,
+          "value": 90.7,
+          "firstRegistrations": 2853,
+          "survivors": 2589
+        },
+        {
+          "year": 2015,
+          "value": 90.8,
+          "firstRegistrations": 2619,
+          "survivors": 2377
+        },
+        {
+          "year": 2016,
+          "value": 91.5,
+          "firstRegistrations": 2937,
+          "survivors": 2686
+        },
+        {
+          "year": 2017,
+          "value": 90.1,
+          "firstRegistrations": 3034,
+          "survivors": 2734
+        },
+        {
+          "year": 2018,
+          "value": 90.1,
+          "firstRegistrations": 2842,
+          "survivors": 2562
+        },
+        {
+          "year": 2019,
+          "value": 92.1,
+          "firstRegistrations": 3139,
+          "survivors": 2892
+        },
+        {
+          "year": 2020,
+          "value": 92.4,
+          "firstRegistrations": 3000,
+          "survivors": 2772
+        },
+        {
+          "year": 2021,
+          "value": 90.6,
+          "firstRegistrations": 3412,
+          "survivors": 3092
+        },
+        {
+          "year": 2022,
+          "value": 91.0,
+          "firstRegistrations": 3887,
+          "survivors": 3539
+        },
+        {
+          "year": 2023,
+          "value": 91.9,
+          "firstRegistrations": 3476,
+          "survivors": 3196
+        },
+        {
+          "year": 2024,
+          "value": 90.6,
+          "firstRegistrations": 3420,
+          "survivors": 3100
+        }
+      ],
+      "fiveYear": [
+        {
+          "year": 2008,
+          "value": 60.8,
+          "firstRegistrations": 2199,
+          "survivors": 1336
+        },
+        {
+          "year": 2009,
+          "value": 59.9,
+          "firstRegistrations": 1983,
+          "survivors": 1188
+        },
+        {
+          "year": 2010,
+          "value": 61.0,
+          "firstRegistrations": 2272,
+          "survivors": 1385
+        },
+        {
+          "year": 2011,
+          "value": 61.2,
+          "firstRegistrations": 2379,
+          "survivors": 1455
+        },
+        {
+          "year": 2012,
+          "value": 61.7,
+          "firstRegistrations": 2522,
+          "survivors": 1555
+        },
+        {
+          "year": 2013,
+          "value": 60.3,
+          "firstRegistrations": 2277,
+          "survivors": 1373
+        },
+        {
+          "year": 2014,
+          "value": 68.7,
+          "firstRegistrations": 2853,
+          "survivors": 1961
+        },
+        {
+          "year": 2015,
+          "value": 69.0,
+          "firstRegistrations": 2619,
+          "survivors": 1806
+        },
+        {
+          "year": 2016,
+          "value": 69.1,
+          "firstRegistrations": 2937,
+          "survivors": 2029
+        },
+        {
+          "year": 2017,
+          "value": 66.6,
+          "firstRegistrations": 3034,
+          "survivors": 2022
+        },
+        {
+          "year": 2018,
+          "value": 64.8,
+          "firstRegistrations": 2842,
+          "survivors": 1842
+        },
+        {
+          "year": 2019,
+          "value": 67.5,
+          "firstRegistrations": 3139,
+          "survivors": 2120
+        },
+        {
+          "year": 2020,
+          "value": 64.7,
+          "firstRegistrations": 3000,
+          "survivors": 1940
+        }
+      ]
+    }
+  }
+}
