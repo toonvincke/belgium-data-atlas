@@ -44,7 +44,7 @@ export function AsylumNationalContext() {
           <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.6875rem]">
             <li className="flex justify-between gap-2"><span className="text-muted-foreground">Vluchtelingenstatus</span><strong className="tabular-nums">{number(latest.decisions.refugeeStatus)}</strong></li>
             <li className="flex justify-between gap-2"><span className="text-muted-foreground">Subsidiaire bescherming</span><strong className="tabular-nums">{number(latest.decisions.subsidiaryProtection)}</strong></li>
-            <li className="flex justify-between gap-2"><span className="text-muted-foreground">Weigeringen</span><strong className="tabular-nums">{number(latest.decisions.refusals)}</strong></li>
+            <li className="flex justify-between gap-2"><span className="text-muted-foreground">Negatieve uitkomsten*</span><strong className="tabular-nums">{number(latest.decisions.refusals)}</strong></li>
             <li className="flex justify-between gap-2"><span className="text-muted-foreground">Tussenbeslissingen</span><strong className="tabular-nums">{number(latest.decisions.intermediaryDecisions)}</strong></li>
             <li className="col-span-2 flex justify-between gap-2"><span className="text-muted-foreground">Status beëindigd/ingetrokken</span><strong className="tabular-nums">{number(latest.decisions.statusEndedOrRevoked)}</strong></li>
           </ul>
@@ -52,7 +52,7 @@ export function AsylumNationalContext() {
         </div>
       </div>
       <p className="mt-3 text-[0.625rem] leading-relaxed text-muted-foreground">
-        {ASYLUM_METADATA.methodologyNote} {ASYLUM_METADATA.geographyNote}
+        * Negatieve uitkomsten omvatten onontvankelijke en kennelijk ongegronde verzoeken en weigeringen van beide beschermingsstatussen. {ASYLUM_METADATA.methodologyNote} {ASYLUM_METADATA.geographyNote}
       </p>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.625rem]">
         <a href={ASYLUM_METADATA.applicationSourceUrl} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-2">DVZ · jaarstatistieken 2016–2025</a>
