@@ -7,47 +7,42 @@ import urllib.parse
 import urllib.request
 
 BASE = "https://opendata-api.statbel.fgov.be"
-TABLES = {
-    "tf_hvd_lfs_employment": "MS_EMPMT_RATE",
-    "tf_hvd_lfs_unemployment": "MS_UNEMPMT_RATE",
-}
-SELECT = "ID_CUBE,CD_YEAR,CD_QUARTER,CD_SEX,CD_EMPMT_AGE,CD_NUTS_LVL2,CD_ISCED_2011,CD_PROPERTY,MS_VALUE,TX_NUTS_LVL2_DESCR_NL"
+TABLES = ["tf_hvd_lfs_employment", "tf_hvd_lfs_unemployment"]
+FILTERS = [
+    {},
+    {"CD_YEAR": "eq.2025"},
+    {"CD_EMPMT_AGE": "eq.TOTAL"},
+    {"CD_SEX": "eq.TOTAL"},
+    {"CD_PROPERTY": "eq.MS_EMPMT_RATE"},
+    {"CD_NUTS_LVL2": "eq.BE10"},
+    {"CD_SEX": "eq.TOTAL", "CD_EMPMT_AGE": "eq.TOTAL"},
+    {"CD_SEX": "eq.TOTAL", "CD_EMPMT_AGE": "eq.TOTAL", "CD_QUARTER": "eq.TOTAL"},
+]
 
 
 def get_json(url: str):
-    request = urllib.request.Request(url, headers={"User-Agent": "BelgiumDataAtlas/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "BelgiumDataAtlas/1.0", "Prefer": "count=exact"})
     with urllib.request.urlopen(request, timeout=90) as response:
         return json.loads(response.read()), response.headers
 
 
 def main():
-    root, _ = get_json(BASE + "/")
-    report = {"apiPaths": sorted(root.get("paths", {}).keys()), "tables": {}}
-    for table, property_code in TABLES.items():
-        params = {
-            "select": SELECT,
-            "CD_QUARTER": "eq.TOTAL",
-            "CD_SEX": "eq.TOTAL",
-            "CD_EMPMT_AGE": "eq.TOTAL",
-            "CD_ISCED_2011": "eq.TOTAL",
-            "CD_PROPERTY": f"eq.{property_code}",
-            "order": "CD_YEAR.desc,CD_NUTS_LVL2.asc",
-            "limit": "1000",
-        }
-        url = f"{BASE}/{table}?{urllib.parse.urlencode(params)}"
-        rows, headers = get_json(url)
-        if not isinstance(rows, list):
-            raise SystemExit(f"{table}: expected JSON array, got {type(rows).__name__}: {rows!r}")
-        table_report = {
-            "rowCountFetched": len(rows),
-            "contentRange": headers.get("Content-Range"),
-            "columns": sorted({key for row in rows for key in row}),
-            "rows": rows,
-        }
-        report["tables"][table] = table_report
+    report = {}
+    for table in TABLES:
+        results = []
+        for filters in FILTERS:
+            params = {**filters, "limit": "10"}
+            url = f"{BASE}/{table}?{urllib.parse.urlencode(params)}"
+            rows, headers = get_json(url)
+            results.append({
+                "filters": filters,
+                "countFetched": len(rows) if isinstance(rows, list) else None,
+                "contentRange": headers.get("Content-Range"),
+                "sample": rows[:3] if isinstance(rows, list) else rows,
+            })
+        report[table] = results
         print(f"\n=== {table} ===")
-        print(f"Fetched {len(rows)} rows; Content-Range={headers.get('Content-Range')}")
-        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        print(json.dumps(results, ensure_ascii=False, indent=2))
     with open("statbel-labour-api-probe.json", "w", encoding="utf-8") as file:
         json.dump(report, file, ensure_ascii=False, indent=2)
 
