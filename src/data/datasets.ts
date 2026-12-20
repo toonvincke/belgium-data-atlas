@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "19 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "23 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -303,6 +303,66 @@ const DATASETS: Dataset[] = [
     referencePeriod: "9 juni 2024",
     license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
     sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/XmlOverview/Index",
+  },
+  {
+    id: "statbel-education-attainment-25-64",
+    title: "Opleidingsniveau van 25- tot 64-jarigen",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Jaarlijkse verdeling naar laag, middelbaar en hoog opleidingsniveau voor 25- tot 64-jarigen, 2011–2023. De 581 bron-gemeenten zijn exact geharmoniseerd naar de huidige 565 gemeenten. Aandelen worden berekend op gekend opleidingsniveau; onbekende waarden worden afzonderlijk getoond.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Opleidingsniveau", "Statistieken · Gemeenten vergelijken"],
+    status: "validated",
+    referencePeriod: "2011–2023",
+    license: "CC BY 4.0 (Statbel)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/onderwijsniveau",
+  },
+  {
+    id: "statbel-early-school-leavers",
+    title: "Vroegtijdige schoolverlaters",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Aandeel 18- tot 24-jarigen zonder diploma hoger secundair onderwijs die geen onderwijs of opleiding meer volgen. Gewestelijke EAK-reeks 2000–2025; methodologische breuken in 2004–2005, 2014, 2017 en 2021 zijn gemarkeerd.",
+    granularity: "3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Regionale onderwijscontext", "Statistieken · Gewesten vergelijken"],
+    status: "validated",
+    referencePeriod: "2000–2025",
+    license: "CC BY 4.0 (Statbel)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/vroegtijdige-schoolverlaters",
+  },
+  {
+    id: "statbel-neet-15-29",
+    title: "Jongeren buiten werk en opleiding (NEET)",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Aandeel 15- tot 29-jarigen dat niet werkt en geen onderwijs of opleiding volgt. Gewestelijke EAK-reeks 2000–2025; methodologische breuken in 2004–2005, 2017 en 2021 zijn gemarkeerd.",
+    granularity: "3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Regionale onderwijscontext", "Statistieken · Gewesten vergelijken"],
+    status: "validated",
+    referencePeriod: "2000–2025",
+    license: "CC BY 4.0 (Statbel)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/neet",
+  },
+  {
+    id: "statbel-lifelong-learning-25-64",
+    title: "Deelname aan levenslang leren",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Aandeel 25- tot 64-jarigen dat in de afgelopen 12 maanden formeel of niet-formeel onderwijs of een opleiding volgde. Gewestelijke EAK-reeks 2005–2025; de methodologische breuk in 2024 is expliciet gemarkeerd.",
+    granularity: "3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Regionale onderwijscontext", "Statistieken · Gewesten vergelijken"],
+    status: "validated",
+    referencePeriod: "2005–2025",
+    license: "CC BY 4.0 (Statbel)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/levenslang-leren",
   },
 ];
 
