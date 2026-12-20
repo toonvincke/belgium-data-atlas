@@ -9,6 +9,7 @@ export interface LabourMarketPoint {
   value: number;
 }
 
+const GEOGRAPHIES = generated.geographies;
 type GeographyCode = keyof typeof GEOGRAPHIES;
 
 const REGION_CODES: Record<Region, GeographyCode> = {
@@ -16,8 +17,6 @@ const REGION_CODES: Record<Region, GeographyCode> = {
   Vlaanderen: "BE2",
   Wallonië: "BE3",
 };
-
-const GEOGRAPHIES = generated.geographies;
 
 export const LABOUR_MARKET_METADATA = generated.metadata;
 
