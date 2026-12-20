@@ -228,7 +228,7 @@ def read_attainment_sheet(workbook, year: int, municipality_by_id: dict[str, dic
         }
         raise RuntimeError(f"{year}: original-geography municipal sums do not reconcile with Statbel province totals: {mismatches}")
 
-    return dict(municipality_counts), source_municipality_counts, source_provinces, source_regions, source_belgium
+    return dict(municipality_counts), dict(source_municipality_province_counts), source_provinces, source_regions, source_belgium
 
 
 def parse_fraction(value: Any) -> float | None:
@@ -363,7 +363,9 @@ def main():
                 add_counts(province_counts[province], values)
             municipality_series[code].append(attainment_point(year, values))
 
-        province_match = True
+        province_match = source_municipality_counts == source_provinces
+        if not province_match:
+            raise RuntimeError(f"{year}: original source province totals do not reconcile")
         for province, values in province_counts.items():
             province_series[province].append(attainment_point(year, values))
 
@@ -388,7 +390,7 @@ def main():
             "regionTotalsMatch": region_match,
             "belgiumTotalMatches": True,
         })
-        print(f"{year}: 581 source municipalities → 565 current municipalities; all regional/provincial/national totals reconcile")
+        print(f"{year}: 581 source municipalities → 565 current municipalities; original province, current region and Belgium totals reconcile")
 
     regional_data = {}
     early_workbook = download_workbook(SOURCES["earlySchoolLeavers"])
@@ -437,7 +439,7 @@ def main():
             },
             "attainmentDenominator": "Aandelen laag/middelbaar/hoog zijn berekend op de bevolking met een gekend onderwijsniveau. Onbekend wordt afzonderlijk getoond als aandeel van de totale bevolking van 25–64 jaar.",
             "attainmentGeography": "565 Belgische gemeenten, geharmoniseerd naar de REFNIS-indeling 2025. De bronreeksen 2011–2023 gebruiken dezelfde 581 gemeentelijke eenheden; fusies vanaf 2025 zijn opgeteld naar de huidige gemeenten. De fusie Beveren-Kruibeke-Zwijndrecht overschrijdt de provinciegrens: historisch Zwijndrecht (Antwerpen) wordt vanaf de huidige indeling aan Oost-Vlaanderen toegewezen. Provinciale tijdreeksen zijn daarom herberekend volgens de huidige gemeentelijke provincie-indeling; zij worden niet vergeleken met de ongewijzigde historische Statbel-provincietotalen.",
-            "attainmentValidation": "Voor alle 13 jaren zijn de 565 gemeentelijke totalen exact vergeleken met de officiële Statbel-totalen voor alle 10 provincies, de 3 gewesten en België.",
+            "attainmentValidation": "Voor alle 13 jaren zijn de 581 bronmunicipaliteiten exact gereconcilieerd met de officiële historische Statbel-provincietotalen, en zijn de 565 geharmoniseerde gemeenten exact gereconcilieerd met de officiële gewest- en Belgische totalen. Provinciale tijdreeksen zijn berekend volgens de huidige 2025-gemeentegrenzen; de provincieoverschrijdende fusie Beveren-Kruibeke-Zwijndrecht is expliciet verwerkt.",
             "regionalIndicators": "De regionale EAK-indicatoren zijn officiële Statbel-percentages. Ontbrekende gewestwaarden worden niet geschat; methodologische breuken zijn expliciet geregistreerd.",
         },
         "attainment": {
