@@ -261,14 +261,18 @@ def main() -> None:
             if calculated != source_aggregate:
                 raise RuntimeError(f"{year}: {region} aggregate does not reconcile to its municipalities.")
 
-        for province, aggregate_code in PROVINCE_CODES.items():
-            source_aggregate = aggregate_rows.get(int(aggregate_code))
-            members = [code for code, item in municipality_by_id.items() if item["province"] == province]
-            if source_aggregate is None or not members:
-                raise RuntimeError(f"{year}: missing province aggregate or municipality membership for {province}.")
-            calculated = [sum(aggregated[code][index] for code in members) for index in range(21)]
-            if calculated != source_aggregate:
-                raise RuntimeError(f"{year}: {province} aggregate does not reconcile to its municipalities.")
+        # Province boundaries changed with the 2025 municipal mergers (notably
+        # Beveren-Kruibeke-Zwijndrecht). Validate official province rows only
+        # once the source and current municipal boundaries are aligned.
+        if year >= 2025:
+            for province, aggregate_code in PROVINCE_CODES.items():
+                source_aggregate = aggregate_rows.get(int(aggregate_code))
+                members = [code for code, item in municipality_by_id.items() if item["province"] == province]
+                if source_aggregate is None or not members:
+                    raise RuntimeError(f"{year}: missing province aggregate or municipality membership for {province}.")
+                calculated = [sum(aggregated[code][index] for code in members) for index in range(21)]
+                if calculated != source_aggregate:
+                    raise RuntimeError(f"{year}: {province} aggregate does not reconcile to its municipalities.")
 
         if year == YEARS[-1]:
             aggregate_latest = {
@@ -312,7 +316,10 @@ def main() -> None:
             ),
             "note": (
                 "This is origin, not a direct measure of migration or ethnicity. The foreign-background "
-                "category includes people with Belgian nationality and may include people born in Belgium."
+                "category includes people with Belgian nationality and may include people born in Belgium. "
+                "Historical municipality values are harmonised to current 2025 boundaries; current province "
+                "aggregates are therefore derived from the harmonised municipal values. Official province "
+                "reconciliation is checked for 2025–2026, when geographic boundaries align."
             ),
         },
         "municipalities": [
