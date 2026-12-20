@@ -31,7 +31,7 @@ export function AsylumNationalContext() {
             <p><span className="text-muted-foreground">Eerste verzoeken</span><br/><strong className="tabular-nums">{number(latest.applications.firstApplications)}</strong></p>
             <p><span className="text-muted-foreground">Volgende verzoeken</span><br/><strong className="tabular-nums">{number(latest.applications.subsequentApplications)}</strong></p>
           </div>
-          <p className="mt-2 text-[0.5625rem] text-subtle">Jaarreeks 2016–2025 · DVZ · personen</p>
+          <p className="mt-2 text-[0.5625rem] text-subtle">Jaarreeks 2016–2025 · DVZ · personen · lijn: totaal aantal verzoekers</p>
         </div>
         <div className="rounded-sm border border-border bg-background p-3">
           <div className="flex items-start justify-between gap-3">
@@ -48,7 +48,7 @@ export function AsylumNationalContext() {
             <li className="flex justify-between gap-2"><span className="text-muted-foreground">Tussenbeslissingen</span><strong className="tabular-nums">{number(latest.decisions.intermediaryDecisions)}</strong></li>
             <li className="col-span-2 flex justify-between gap-2"><span className="text-muted-foreground">Status beëindigd/ingetrokken</span><strong className="tabular-nums">{number(latest.decisions.statusEndedOrRevoked)}</strong></li>
           </ul>
-          <p className="mt-2 text-[0.5625rem] text-subtle">Jaarreeks 2019–2025 · CGVS · personen</p>
+          <p className="mt-2 text-[0.5625rem] text-subtle">Jaarreeks 2019–2025 · CGVS · personen · lijn: verleende bescherming</p>
         </div>
       </div>
       <p className="mt-3 text-[0.625rem] leading-relaxed text-muted-foreground">
