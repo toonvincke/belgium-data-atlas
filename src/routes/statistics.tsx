@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
 import { SourceTag } from "@/components/common/SourceTag";
+import { Sparkline } from "@/components/common/Sparkline";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,6 +24,9 @@ import {
   getFiscalIncomeContext,
   FISCAL_INCOME_METADATA,
   ADI_METADATA,
+  LABOUR_MARKET_METADATA,
+  LABOUR_MARKET_METRICS,
+  getLabourMarketSeries,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -77,6 +81,11 @@ function StatisticsPage() {
     .filter((m, i, all) => all.findIndex((x) => x.id === m.id) === i)
     .slice(0, MAX_COMPARE);
   const comparedIds = compared.map((m) => m.id);
+  const labourRegions = [...new Set(compared.map((m) => m.region))];
+  const labourGeographies = [
+    ...labourRegions.map((region) => ({ label: region, geography: region })),
+    { label: "België", geography: "België" as const },
+  ];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
@@ -407,6 +416,37 @@ function StatisticsPage() {
                 })}
               </tbody>
             </table>
+          </Panel>
+
+          <Panel title="Arbeidsmarktcontext per gewest" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Jaarlijkse EAK/LFS-schattingen voor 2021–2025. De geselecteerde gemeenten worden hieronder per gewest gegroepeerd: dit zijn gewestelijke referentiewaarden, geen gemeentelijke cijfers.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {labourGeographies.map(({ label, geography }) => (
+                <div key={label} className="rounded-sm border border-border bg-card p-3">
+                  <p className="mb-2 text-xs font-semibold">{label}</p>
+                  <dl className="space-y-2">
+                    {LABOUR_MARKET_METRICS.map((metric) => {
+                      const series = getLabourMarketSeries(metric.id, geography);
+                      const latest = series.at(-1)?.value;
+                      return (
+                        <div key={metric.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                          <div>
+                            <dt className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</dt>
+                            <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest)}%</dd>
+                          </div>
+                          <Sparkline series={series} />
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {LABOUR_MARKET_METADATA.geographyNote} {LABOUR_MARKET_METADATA.surveyNote} ILO-werkloosheid is niet vergelijkbaar met RVA-werkzoekendentellingen.
+            </p>
           </Panel>
         </>
       )}

@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "14 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "16 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -80,16 +80,34 @@ const DATASETS: Dataset[] = [
     sourceUrl: "https://statbel.fgov.be/nl/themas/bevolking/structuur-van-de-bevolking/huishoudens",
   },
   {
-    id: "statbel-labour",
-    title: "Arbeidsmarktindicatoren",
+    id: "statbel-lfs-employment-20-64",
+    title: "Werkzaamheidsgraad 20–64 jaar per gewest",
     source: "statbel",
     theme: "Werk",
-    description: "Statbel-enquête-indicatoren zijn niet beschikbaar op gemeentelijk niveau. Voor de gemeentelijke kaart gebruiken we daarom een apart, precies gelabeld RVA-administratief cijfer; dat is geen ILO-werkloosheidsgraad.",
-    granularity: "Nationaal / gewestelijk",
-    expectedFormat: "Tabel (CSV / XLSX)",
+    description: "Jaarlijkse Statbel-EAK/LFS-schattingen van de werkzaamheidsgraad bij 20- tot 64-jarigen voor België en de drie gewesten, 2021–2025. De cijfers zijn gewestelijke context, geen gemeentelijke of provinciale waarden.",
+    granularity: "België en 3 gewesten",
+    expectedFormat: "beSTAT API JSON → JSON",
     expectedCadence: "Jaarlijks",
-    feeds: ["Context · Nationale en gewestelijke arbeidsmarkt"],
-    sourceUrl: "https://statbel.fgov.be/en/themes/work-training/labour-market/employment-and-unemployment",
+    feeds: ["Gemeenteprofiel · Gewestelijke arbeidsmarktcontext", "Statistieken · Gewestelijke arbeidsmarktcontext"],
+    status: "validated",
+    referencePeriod: "2021–2025",
+    license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
+    sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=1a757232-67e0-46e0-b6d0-6c9a7e0b8ef1",
+  },
+  {
+    id: "statbel-lfs-unemployment-activity-15-64",
+    title: "ILO-werkloosheids- en activiteitsgraad 15–64 jaar per gewest",
+    source: "statbel",
+    theme: "Werk",
+    description: "Jaarlijkse Statbel-EAK/LFS-schattingen van de ILO-werkloosheidsgraad en activiteitsgraad bij 15- tot 64-jarigen voor België en de drie gewesten, 2021–2025. Dit zijn steekproefschattingen op gewestelijk niveau, geen gemeentelijke of provinciale cijfers en niet uitwisselbaar met RVA-tellingen.",
+    granularity: "België en 3 gewesten",
+    expectedFormat: "beSTAT API JSON → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Gewestelijke arbeidsmarktcontext", "Statistieken · Gewestelijke arbeidsmarktcontext"],
+    status: "validated",
+    referencePeriod: "2021–2025",
+    license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
+    sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
   },
   {
     id: "rva-full-unemployment",
