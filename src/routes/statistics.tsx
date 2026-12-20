@@ -50,6 +50,10 @@ import {
   getStatbelNeetSeries,
   getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
+  getRoadSafetyContext,
+  getRoadSafetySeries,
+  getRoadSafetyLatest,
+  ROAD_SAFETY_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -71,12 +75,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, verkeersveiligheids-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, verkeersveiligheids-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -809,6 +813,52 @@ function StatisticsPage() {
           </Panel>
         </>
       )}
+
+        <Panel title="Verkeersveiligheid per gemeente" aside={<SourceTag source="statbel" status="actual" />}>
+          <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+            Statbel-cijfers voor verkeersongevallen met lichamelijke letsels en doden/zwaargewonden, genormaliseerd per 100 km weg.
+          </p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {compared.map((municipality) => {
+              const context = getRoadSafetyContext(municipality.id, municipality.province, municipality.region);
+              const latest = context.municipality?.values.at(-1);
+              const accidents = getRoadSafetySeries(context.municipality, "accidentsPer100Km");
+              const casualties = getRoadSafetySeries(context.municipality, "seriousCasualtiesPer100Km");
+              const regionAccidents = getRoadSafetyLatest(context.region, "accidentsPer100Km");
+              const regionCasualties = getRoadSafetyLatest(context.region, "seriousCasualtiesPer100Km");
+              return (
+                <div key={municipality.id} className="rounded-sm border border-border bg-card p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold">{municipality.name}</p>
+                    <span className="text-[0.5625rem] text-subtle">{latest?.year}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-[0.5625rem] text-muted-foreground">Ongevallen / 100 km</p>
+                      <p className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.accidentsPer100Km)}</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">{latest?.accidents.toLocaleString("nl-BE")} ongevallen</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, regionAccidents?.value)}</p>
+                      <div className="mt-1"><Sparkline series={accidents} /></div>
+                    </div>
+                    <div>
+                      <p className="text-[0.5625rem] text-muted-foreground">Doden + zwaargewonden / 100 km</p>
+                      <p className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.seriousCasualtiesPer100Km)}</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">{latest?.seriousCasualties.toLocaleString("nl-BE")} slachtoffers</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, regionCasualties?.value)}</p>
+                      <div className="mt-1"><Sparkline series={casualties} /></div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {ROAD_SAFETY_METADATA.accidentDefinition} {ROAD_SAFETY_METADATA.seriousCasualtyDefinition}
+          </p>
+          <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {ROAD_SAFETY_METADATA.denominatorDefinition} {ROAD_SAFETY_METADATA.methodologyNote}
+          </p>
+        </Panel>
 
         <div className="flex flex-wrap items-center gap-1.5 pb-2">
           <span className="label-caps mr-1">Snelle keuzes</span>
