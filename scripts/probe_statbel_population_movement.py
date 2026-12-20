@@ -220,7 +220,11 @@ def main():
         if belgium_values[4] != 0 or belgium_values[5] != 0 or abs(internal_net_difference) > (2 if year == 2025 else 0):
             raise RuntimeError(f"{year}: internal migration inflows/outflows do not reconcile at Belgium level.")
         if year == 2025 and internal_net_difference != 0:
-            validation_notes.append("2025 municipal internal inflow/outflow totals differ by two movements; source values are retained without adjustment.")
+            validation_notes.append(
+                "2025 municipal sums differ from the Belgium source row by two for internal balance, "
+                "total population change balance and statistical adjustment. The +2/-2 differences cancel "
+                "in the final population total; all source values are retained without adjustment."
+            )
         # National total-change inflow/outflow excludes intra-Belgian moves;
         # municipal totals include them at both origin and destination.
         if raw_sums[14] != belgium_values[14] + raw_sums[4]:
