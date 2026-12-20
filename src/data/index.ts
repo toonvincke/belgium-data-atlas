@@ -8,6 +8,7 @@ export * from "./municipalities";
 export * from "./boundaries";
 export * from "./census";
 export * from "./labour-market";
+export * from "./business-survival";
 export * from "./demography";
 export * from "./households";
 export * from "./income-aggregates";
