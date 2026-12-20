@@ -338,9 +338,12 @@ def main():
             members = [code for code, item in municipality_by_id.items() if item["region"] == region]
             reconcile_geography(region, members, aggregate_rows.get(int(aggregate_code)))
 
-        for province, aggregate_code in PROVINCE_CODES.items():
-            members = [code for code, item in municipality_by_id.items() if item["province"] == province]
-            reconcile_geography(province, members, aggregate_rows.get(int(aggregate_code)))
+        # Statbel's province rows follow historical province membership before 2024.
+        # The 2024–2025 sheets switch to the current 565 municipality boundaries.
+        if year >= 2024:
+            for province, aggregate_code in PROVINCE_CODES.items():
+                members = [code for code, item in municipality_by_id.items() if item["province"] == province]
+                reconcile_geography(province, members, aggregate_rows.get(int(aggregate_code)))
 
         if year == 2025:
             latest = {
