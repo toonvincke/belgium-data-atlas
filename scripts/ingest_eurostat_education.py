@@ -240,9 +240,12 @@ def validate_geography(geography: dict) -> None:
     for key in ("low", "medium", "high"):
         if len(geography["attainment"][key]) < 8:
             raise ValueError(f"Insufficient attainment observations: {geography['id']} {key}")
-    for key in ("earlyLeavers", "lifelongLearning"):
-        if len(geography[key]) < 8:
-            raise ValueError(f"Insufficient LFS observations: {geography['id']} {key}")
+    if geography["level"] == "region":
+        for key in ("earlyLeavers", "lifelongLearning"):
+            if len(geography[key]) < 8:
+                raise ValueError(f"Insufficient regional LFS observations: {geography['id']} {key}")
+    # Provincial EU-LFS estimates can be suppressed or too sparse; preserve only the published observations.
+    # The application falls back to the directly published NUTS1 region series when a provincial series is sparse.
     for key in ("prePrimaryToTertiary", "primary", "lowerSecondary", "upperSecondary", "postSecondaryNonTertiary", "shortCycleTertiary", "bachelor", "master", "doctoral"):
         if len(geography["enrolmentByLevel"][key]) < 8:
             raise ValueError(f"Insufficient enrolment-by-level observations: {geography['id']} {key}")
