@@ -63,6 +63,9 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "nonBelgianResidents" || ind.id === "nonBelgianShare") {
           expect(expectedYears).toEqual(Array.from({ length: 35 }, (_, index) => 1992 + index));
           expect(actualYears).toEqual(expectedYears);
+        } else if (["belgianBackgroundResidents", "belgianBackgroundShare", "belgianForeignBackgroundResidents", "belgianForeignBackgroundShare", "bornAbroadResidents", "bornAbroadShare"].includes(ind.id)) {
+          expect(expectedYears).toEqual(Array.from({ length: 27 }, (_, index) => 2000 + index));
+          expect(actualYears).toEqual(expectedYears);
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
@@ -76,6 +79,7 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
         else if (ind.id === "nationalityAcquisitions") expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
         else if (ind.id === "nonBelgianResidents" || ind.id === "nonBelgianShare") expect(expectedYears).toEqual(Array.from({ length: 35 }, (_, index) => 1992 + index));
+        else if (["belgianBackgroundResidents", "belgianBackgroundShare", "belgianForeignBackgroundResidents", "belgianForeignBackgroundShare", "bornAbroadResidents", "bornAbroadShare"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 27 }, (_, index) => 2000 + index));
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -224,11 +228,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirty-four validated datasets", () => {
+  it("has unique dataset identifiers and exactly thirty-five validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(34);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(35);
   });
 
   it("covers all nine sources in the catalogue", () => {
