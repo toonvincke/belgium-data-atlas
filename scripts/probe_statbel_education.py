@@ -59,9 +59,15 @@ for key,url in SOURCES.items():
     sheet_info["allCodes"]=sorted({r["code"] for r in total_rows})
    if key=="lifelong_learning_xlsx":
     sheet_info["regionalRows"]=[
-     list(row) for row in rows
+     {"row":index,"values":list(row)} for index,row in enumerate(rows)
      if any(term in " ".join(str(value) for value in row).lower()
             for term in ("vlaams gewest","waals gewest","brussels hoofdstedelijk gewest","regio verblijfplaats"))
+    ]
+    sheet_info["regionalContexts"]=[
+     {"row":index,"context":[list(item) for item in rows[max(0,index-4):min(len(rows),index+3)] ]}
+     for index,row in enumerate(rows)
+     if any(term in " ".join(str(value) for value in row).lower()
+            for term in ("vlaams gewest","waals gewest","brussels hoofdstedelijk gewest"))
     ]
    item["sheets"].append(sheet_info)
  elif key.endswith("zip"):
