@@ -24,8 +24,5 @@ jobs:
           name: eurostat-education-probe
           path: |
             eurostat-education-probe.json
-            eurostat-attainment.json
-            eurostat-early_leavers.json
-            eurostat-enrolment.json
-            eurostat-tertiary_enrolment.json
+            eurostat-*.json
           if-no-files-found: warn
