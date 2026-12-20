@@ -9,7 +9,9 @@ export interface LabourMarketPoint {
   value: number;
 }
 
-const REGION_CODES: Record<Region, string> = {
+type GeographyCode = keyof typeof GEOGRAPHIES;
+
+const REGION_CODES: Record<Region, GeographyCode> = {
   Brussel: "BE10",
   Vlaanderen: "BE2",
   Wallonië: "BE3",
@@ -45,7 +47,7 @@ export const LABOUR_MARKET_METRICS: {
   },
 ];
 
-function geographyCode(geography: LabourMarketGeography): string {
+function geographyCode(geography: LabourMarketGeography): GeographyCode {
   return geography === "België" ? "BE" : REGION_CODES[geography];
 }
 
