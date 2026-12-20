@@ -81,7 +81,7 @@ def main() -> None:
         if row.get("Classe d’âge (15-19 / 20-64)") != "De 20 à 64 ans":
             continue
         geography = geography_code(row.get("Région"), FRENCH_REGIONS)
-        add_value(values, geography, "employment20to64", year, row.get("Taux d'emploi"))
+        add_value(values, geography, "employment20to64", year, row.get("Taux d’emploi"))
 
     for row in fetch_facts(VIEWS["labour_market"]):
         year = int(row["Year"])
