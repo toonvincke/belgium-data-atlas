@@ -31,6 +31,14 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getEducationAttainmentContext,
+  getEducationAttainmentSeries,
+  getEducationAttainmentLatest,
+  EDUCATION_ATTAINMENT_LATEST_YEAR,
+  EDUCATION_ATTAINMENT_METADATA,
+  getRegionalEducationIndicatorSeries,
+  getRegionalEducationIndicatorLatest,
+  REGIONAL_EDUCATION_INDICATORS,
   getRegionalWageSeries,
   getRegionalWageLatest,
   REGIONAL_WAGE_METADATA,
@@ -109,6 +117,11 @@ function StatisticsPage() {
     const geography = context.province ?? context.region;
     return [geography.id, { geography, region: context.region, belgium: context.belgium }] as const;
   })).values()];
+  const educationGeographies = compared.flatMap((municipality) => {
+    const context = getEducationAttainmentContext(municipality.id);
+    return context ? [{ municipality: context.municipality, province: context.province, region: context.region }] : [];
+  });
+  const educationRegions = [...new Set(compared.map((municipality) => municipality.region))];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
@@ -469,6 +482,86 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {LABOUR_MARKET_METADATA.geographyNote} {LABOUR_MARKET_METADATA.surveyNote} ILO-werkloosheid is niet vergelijkbaar met RVA-werkzoekendentellingen.
+            </p>
+          </Panel>
+
+          <Panel title="Opleidingsniveau (25–64 jaar)" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Aandeel met een hoger of laag opleidingsniveau in de bevolking van 25–64 jaar, laatste beschikbare jaar {EDUCATION_ATTAINMENT_LATEST_YEAR}. De geselecteerde gemeenten blijven afzonderlijk zichtbaar; provincie- en gewestcijfers zijn gewogen aggregaten.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {educationGeographies.map(({ municipality, province, region }) => {
+                const latest = getEducationAttainmentLatest(municipality);
+                const provinceLatest = province ? getEducationAttainmentLatest(province) : undefined;
+                const regionLatest = getEducationAttainmentLatest(region);
+                return (
+                  <div key={municipality.id} className="rounded-sm border border-border bg-card p-3">
+                    <p className="mb-2 text-xs font-semibold">{municipality.name}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Hoger onderwijs</p>
+                        <p className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.highShare)}%</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Laag onderwijs</p>
+                        <p className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.lowShare)}%</p>
+                      </div>
+                    </div>
+                    <div className="mt-2">
+                      <Sparkline series={getEducationAttainmentSeries(municipality)} />
+                    </div>
+                    <p className="mt-1 text-right text-[0.5625rem] tabular-nums text-subtle">
+                      {EDUCATION_ATTAINMENT_METADATA.attainmentYears[0]}–{EDUCATION_ATTAINMENT_LATEST_YEAR}
+                    </p>
+                    <div className="mt-2 space-y-0.5 text-[0.6875rem] text-muted-foreground">
+                      {provinceLatest && province && <p>Provincie {province.name}: {formatValue({ decimals: 1 }, provinceLatest.highShare)}% hoger onderwijs</p>}
+                      <p>Gewest {region.name}: {formatValue({ decimals: 1 }, regionLatest?.highShare)}% hoger onderwijs</p>
+                      {latest && <p>Onbekend opleidingsniveau: {formatValue({ decimals: 1 }, latest.unknownShare)}%</p>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {EDUCATION_ATTAINMENT_METADATA.attainmentDenominator} {EDUCATION_ATTAINMENT_METADATA.attainmentGeography}
+            </p>
+          </Panel>
+
+          <Panel title="Regionale onderwijsindicatoren" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              De waarden hieronder gelden voor het gewest van de geselecteerde gemeenten, niet voor de individuele gemeente. Alle drie indicatoren hebben een regionale waarde voor 2025.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {educationRegions.map((region) => (
+                <div key={region} className="rounded-sm border border-border bg-card p-3">
+                  <p className="mb-2 text-xs font-semibold">{region}</p>
+                  <dl className="space-y-3">
+                    {([
+                      "earlySchoolLeavers",
+                      "neet15to29",
+                      "lifelongLearning12Months",
+                    ] as const).map((id) => {
+                      const meta = REGIONAL_EDUCATION_INDICATORS[id];
+                      const latest = getRegionalEducationIndicatorLatest(id, region);
+                      const series = getRegionalEducationIndicatorSeries(id, region);
+                      if (!latest) return null;
+                      return (
+                        <div key={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                          <div>
+                            <dt className="text-xs text-muted-foreground">{meta.label} · {meta.ageRange}</dt>
+                            <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest.value)}%</dd>
+                            <p className="mt-0.5 text-[0.625rem] text-subtle">{latest.year} · breuken: {meta.breakYears.join(", ")}</p>
+                          </div>
+                          <Sparkline series={series} />
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              Methodologische breuken zijn aangeduid; vergelijkingen over die jaren zijn niet volledig vergelijkbaar. De regionale cijfers mogen niet als gemeentecijfers worden geïnterpreteerd.
             </p>
           </Panel>
 
