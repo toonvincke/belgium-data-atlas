@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "17 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "19 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -123,6 +123,36 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2008–2024 (1 jaar); 2008–2020 (5 jaar)",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/en/open-data/survivals-vat-registered-enterprises",
+  },
+  {
+    id: "statbel-average-gross-monthly-wage",
+    title: "Gemiddeld bruto maandloon van voltijds tewerkgestelde werknemers",
+    source: "statbel",
+    theme: "Werk",
+    description: "Jaarlijkse regionale reeks van het gemiddelde bruto maandloon van voltijdse werknemers, 1999–2022. De indicator betreft werknemers in ondernemingen met minstens 10 werknemers en is geen gemiddeld inkomen van alle inwoners.",
+    granularity: "3 gewesten",
+    expectedFormat: "beSTAT API JSON → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Gewestelijk looncontext", "Statistieken · Gemiddeld bruto maandloon"],
+    status: "validated",
+    referencePeriod: "1999–2022",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=a7a748a8-15aa-439e-8664-f024950728d7",
+  },
+  {
+    id: "statbel-silc-poverty-inequality",
+    title: "EU-SILC armoede- en ongelijkheidsindicatoren",
+    source: "statbel",
+    theme: "Economie",
+    description: "Jaarlijkse AROPE-, AROP-, lage-werkintensiteits- en deprivatiecijfers op provincie- en gewestniveau, aangevuld met Gini en S80/S20 op gewestniveau. Alleen rechtstreeks gepubliceerde waarden worden gebruikt; indicatoren worden niet geaggregeerd.",
+    granularity: "België, 3 gewesten; 10 provincies voor 4 indicatoren",
+    expectedFormat: "Statbel TXT (ZIP) → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Provinciale en gewestelijke armoedecontext", "Statistieken · Armoede en ongelijkheid"],
+    status: "validated",
+    referencePeriod: "2021–2025",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/en/open-data/sdg-indicators-living-conditions",
   },
   {
     id: "rva-full-unemployment",
