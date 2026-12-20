@@ -229,19 +229,6 @@ def main() -> None:
             unknown = special.get("XXXXX", 0)
             municipal_total = sum(counts.values())
             national_total = municipal_total + foreign + unknown
-            expected = EXPECTED_REGIONAL_TOTALS[year]
-            for region in ("Vlaanderen", "Wallonië", "Brussel"):
-                if region_totals.get(region, 0) != expected[region]:
-                    raise RuntimeError(
-                        f"{year}: {region} total {region_totals.get(region, 0):,} "
-                        f"does not match official Statbel total {expected[region]:,}"
-                    )
-            if foreign != expected["foreign"] or unknown != expected["unknown"]:
-                raise RuntimeError(
-                    f"{year}: foreign/unknown totals {foreign:,}/{unknown:,} "
-                    f"do not match official Statbel values {expected['foreign']:,}/{expected['unknown']:,}"
-                )
-
             expected_total = EXPECTED_BELGIUM_TOTALS[year]
             if national_total != expected_total:
                 raise RuntimeError(
@@ -259,6 +246,19 @@ def main() -> None:
                 if province and municipality["region"] != "Brussel":
                     province_totals[province] += count
                 municipality_series[code].append(count)
+
+            expected = EXPECTED_REGIONAL_TOTALS[year]
+            for region in ("Vlaanderen", "Wallonië", "Brussel"):
+                if region_totals.get(region, 0) != expected[region]:
+                    raise RuntimeError(
+                        f"{year}: {region} total {region_totals.get(region, 0):,} "
+                        f"does not match official Statbel total {expected[region]:,}"
+                    )
+            if foreign != expected["foreign"] or unknown != expected["unknown"]:
+                raise RuntimeError(
+                    f"{year}: foreign/unknown totals {foreign:,}/{unknown:,} "
+                    f"do not match official Statbel values {expected['foreign']:,}/{expected['unknown']:,}"
+                )
 
             for province in province_series:
                 province_series[province].append(province_totals.get(province, 0))
