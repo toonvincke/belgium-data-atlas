@@ -596,8 +596,12 @@ function StatisticsPage() {
               {educationGeographies.map(({ geography, region }) => {
                 const early = getEducationSeriesWithRegionFallback(geography.earlyLeavers, region.earlyLeavers);
                 const learning = getEducationSeriesWithRegionFallback(geography.lifelongLearning, region.lifelongLearning);
-                const high = getEducationLatest(geography.attainment.high);
-                const regionHigh = getEducationLatest(region.attainment.high);
+                const attainment = (["low", "medium", "high"] as const).map((id) => ({
+                  id,
+                  label: id === "low" ? "Laag" : id === "medium" ? "Gemiddeld" : "Hoog",
+                  value: getEducationLatest(geography.attainment[id]),
+                  regionValue: getEducationLatest(region.attainment[id]),
+                }));
                 const earlyLatest = getEducationLatest(early.series);
                 const learningLatest = getEducationLatest(learning.series);
                 const regionLearning = getEducationLatest(region.lifelongLearning);
@@ -610,10 +614,21 @@ function StatisticsPage() {
                   <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
                     <p className="mb-2 text-xs font-semibold">{geography.name}</p>
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-sm border border-border bg-background p-2">
-                        <p className="text-[0.625rem] text-muted-foreground">Hoog onderwijsniveau · 25–64</p>
-                        <p className="mt-1 text-base font-bold tabular-nums">{high ? `${formatValue({ decimals: 1 }, high.value)}%` : "n.b."}</p>
-                        {geography.level === "province" && regionHigh && <p className="text-[0.5625rem] text-muted-foreground">Gewest: {formatValue({ decimals: 1 }, regionHigh.value)}%</p>}
+                      <div className="col-span-2 rounded-sm border border-border bg-background p-2">
+                        <p className="text-[0.625rem] text-muted-foreground">Hoogst behaald onderwijsniveau · 25–64 jaar</p>
+                        <div className="mt-1 grid grid-cols-3 gap-2">
+                          {attainment.map(({ id, label, value }) => (
+                            <div key={id}>
+                              <p className="text-[0.5625rem] text-muted-foreground">{label}</p>
+                              <p className="text-base font-bold tabular-nums">{value ? `${formatValue({ decimals: 1 }, value.value)}%` : "n.b."}</p>
+                            </div>
+                          ))}
+                        </div>
+                        {geography.level === "province" && (
+                          <p className="mt-1 text-[0.5625rem] text-muted-foreground">
+                            Gewest: {attainment.map(({ label, regionValue }) => `${label.toLowerCase()} ${regionValue ? formatValue({ decimals: 1 }, regionValue.value) + "%" : "n.b."}`).join(" · ")}
+                          </p>
+                        )}
                       </div>
                       <div className="rounded-sm border border-border bg-background p-2">
                         <p className="text-[0.625rem] text-muted-foreground">Vroegtijdig schoolverlaten · 18–24</p>
