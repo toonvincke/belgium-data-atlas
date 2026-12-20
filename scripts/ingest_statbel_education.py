@@ -180,12 +180,16 @@ def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
     current_code = ""
     current_name = ""
 
+    debug_total_rows = 0
     for row in rows:
         if row and row[0] is not None and str(row[0]).strip():
             current_code = code_string(row[0])
             current_name = str(row[1]).strip() if len(row) > 1 and row[1] is not None else ""
         if len(row) < 9 or str(row[2]).strip().lower() != "totaal" or not current_code:
             continue
+        if debug_total_rows < 8:
+            print(f"DEBUG {year}: code={current_code!r}, name={current_name!r}, sex={row[2]!r}")
+            debug_total_rows += 1
         counts = counts_from_row(row)
         if current_code in PROVINCE_CODES:
             source_provinces[PROVINCE_CODES[current_code]] = counts
