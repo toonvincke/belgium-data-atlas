@@ -86,3 +86,15 @@ export function getStatbelNeetSeries(region: Region) {
     .filter((point) => point.year >= 2021)
     .map((point) => ({ ...point }));
 }
+
+export function getStatbelLifelongLearningSeries(region: Region) {
+  const regionName = REGION_LABELS[region];
+  const regional = generated.regionalIndicators.lifelongLearning12Months.regions.find(
+    (item) => item.name === regionName,
+  );
+  // Statbel flags a methodology break in 2024; expose only the comparable
+  // post-break observations rather than joining the two series.
+  return (regional?.values ?? [])
+    .filter((point) => point.year >= 2024)
+    .map((point) => ({ ...point }));
+}
