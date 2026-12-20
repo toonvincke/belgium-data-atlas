@@ -5,6 +5,7 @@ import { AsylumNationalContext } from "@/components/common/AsylumNationalContext
 import { NationalityAcquisitionContext } from "@/components/common/NationalityAcquisitionContext";
 import { NationalityPopulationContext } from "@/components/common/NationalityPopulationContext";
 import { PopulationOriginContext } from "@/components/common/PopulationOriginContext";
+import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
@@ -1121,6 +1122,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       <NationalityAcquisitionContext municipalities={[m]} />
       <NationalityPopulationContext municipalities={[m]} />
       <PopulationOriginContext municipalities={[m]} />
+      <PopulationMovementContext municipalities={[m]} />
       <AsylumNationalContext />
       <Link
         to="/statistics"
