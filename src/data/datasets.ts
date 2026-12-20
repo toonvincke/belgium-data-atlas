@@ -13,7 +13,7 @@ const SOURCES: DataSource[] = [
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
 ];
 
-export const DATASET_STATUS = "26 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "27 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -154,6 +154,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2021–2025",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/en/open-data/sdg-indicators-living-conditions",
+  },
+  {
+    id: "statbel-education-attainment",
+    title: "Opleidingsniveau van 25–64-jarigen per gemeente",
+    source: "statbel",
+    theme: "Onderwijs",
+    description: "Jaarlijkse Statbel-registerstatistiek over het hoogst behaalde onderwijsniveau van 25- tot 64-jarigen, 2011–2023. Historische bronmunicipaliteiten zijn geharmoniseerd naar de huidige 565 gemeenten; provincie- en gewesttotalen zijn zorgvuldig herberekend en gereconcilieerd.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Onderwijsniveau", "Statistieken · Opleidingsniveau"],
+    status: "validated",
+    referencePeriod: "2011–2023",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/onderwijsniveau",
   },
   {
     id: "eurostat-education-attainment",
