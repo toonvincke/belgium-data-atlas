@@ -11,6 +11,11 @@ import {
   getNationalityPopulationSeries,
   NATIONALITY_POPULATION_YEARS,
 } from "./nationality-population";
+import {
+  getMunicipalPopulationOrigin,
+  getPopulationOriginSeries,
+  POPULATION_ORIGIN_YEARS,
+} from "./population-origin";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
@@ -126,6 +131,60 @@ const INDICATORS: Indicator[] = [
     description: "Percentage inwoners zonder Belgische nationaliteit op 1 januari, berekend als niet-Belgische inwoners gedeeld door de totale bevolking. De historische gemeentelijke reeks is geharmoniseerd naar de huidige 565 gemeenten; dit meet nationaliteit, niet geboorteland of migratieachtergrond.",
     proposedSource: "statbel",
   },
+  {
+    id: "belgianBackgroundResidents",
+    label: "Inwoners met Belgische achtergrond",
+    shortLabel: "Belgische achtergrond",
+    unit: "personen",
+    decimals: 0,
+    description: "Aantal inwoners met de Belgische nationaliteit en Belgische achtergrond volgens Statbels administratieve herkomstindeling, op 1 januari. Gebaseerd op huidige/eerst geregistreerde nationaliteit en de eerst geregistreerde nationaliteit van beide ouders.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "belgianBackgroundShare",
+    label: "Aandeel inwoners met Belgische achtergrond",
+    shortLabel: "Aandeel Belgische achtergrond",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel inwoners met Belgische nationaliteit en Belgische achtergrond volgens Statbels administratieve herkomstindeling. Bij ontbrekende oudergegevens wordt Belgische achtergrond toegekend tenzij er aanwijzingen zijn voor buitenlandse achtergrond.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "belgianForeignBackgroundResidents",
+    label: "Belgische inwoners met buitenlandse achtergrond",
+    shortLabel: "Belgische buitenlandse achtergrond",
+    unit: "personen",
+    decimals: 0,
+    description: "Aantal inwoners met de Belgische nationaliteit maar een buitenlandse achtergrond volgens Statbels administratieve herkomstindeling. Dit omvat zowel personen met een buitenlandse eerst geregistreerde nationaliteit als personen met een of twee ouders met een buitenlandse eerst geregistreerde nationaliteit.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "belgianForeignBackgroundShare",
+    label: "Aandeel Belgische inwoners met buitenlandse achtergrond",
+    shortLabel: "Aandeel Belgische buitenlandse achtergrond",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel inwoners met de Belgische nationaliteit maar een buitenlandse achtergrond volgens Statbels administratieve herkomstindeling. Dit is geen rechtstreekse maat voor migratie, etniciteit of identiteit.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "bornAbroadResidents",
+    label: "Inwoners geboren buiten België",
+    shortLabel: "Geboren buiten België",
+    unit: "personen",
+    decimals: 0,
+    description: "Aantal inwoners dat buiten België geboren is, ongeacht de huidige nationaliteit of herkomstgroep. Dit is een afzonderlijke maatstaf en geen maat voor de volledige migratiegeschiedenis.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "bornAbroadShare",
+    label: "Aandeel inwoners geboren buiten België",
+    shortLabel: "Aandeel geboren buiten België",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel inwoners dat buiten België geboren is, ongeacht de huidige nationaliteit of herkomstgroep. Statbel, 2000–2026.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -187,6 +246,24 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "nonBelgianShare") {
     return getNationalityPopulationSeries(getMunicipalNationalityPopulation(m.id), "share");
   }
+  if (id === "belgianBackgroundResidents") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "belgianBackground");
+  }
+  if (id === "belgianBackgroundShare") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "belgianBackgroundShare");
+  }
+  if (id === "belgianForeignBackgroundResidents") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "belgianForeignBackground");
+  }
+  if (id === "belgianForeignBackgroundShare") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "belgianForeignBackgroundShare");
+  }
+  if (id === "bornAbroadResidents") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "bornAbroad");
+  }
+  if (id === "bornAbroadShare") {
+    return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "bornAbroadShare");
+  }
   return [];
 }
 
@@ -202,12 +279,13 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "medianAge") return [2026];
   if (indicator === "nationalityAcquisitions") return [...NATIONALITY_ACQUISITION_YEARS];
   if (indicator === "nonBelgianResidents" || indicator === "nonBelgianShare") return [...NATIONALITY_POPULATION_YEARS];
+  if (indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare") return [...POPULATION_ORIGIN_YEARS];
   if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
