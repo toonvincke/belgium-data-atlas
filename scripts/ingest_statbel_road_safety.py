@@ -204,7 +204,8 @@ def main() -> None:
                 "accidentsPer100Km": accidents["per100Km"],
                 "seriousCasualties": casualties["count"],
                 "seriousCasualtiesPer100Km": casualties["per100Km"],
-                "roadKm": accidents["roadKm"],
+                "accidentsRoadKm": accidents["roadKm"],
+                "seriousCasualtiesRoadKm": casualties["roadKm"],
             })
 
         municipalities_output = []
@@ -237,19 +238,20 @@ def main() -> None:
                     if point["year"] == year
                 ]
                 combined = aggregate([
-                    {"count": p["accidents"], "roadKm": p["roadKm"]}
+                    {"count": p["accidents"], "roadKm": p["accidentsRoadKm"]}
                     for p in selected
                 ])
                 casualty = aggregate([
-                    {"count": p["seriousCasualties"], "roadKm": p["roadKm"]}
+                    {"count": p["seriousCasualties"], "roadKm": p["seriousCasualtiesRoadKm"]}
                     for p in selected
                 ])
                 result.append({
                     "year": year,
                     "accidents": combined["count"],
-                    "roadKm": combined["roadKm"],
+                    "accidentsRoadKm": combined["roadKm"],
                     "accidentsPer100Km": combined["per100Km"],
                     "seriousCasualties": casualty["count"],
+                    "seriousCasualtiesRoadKm": casualty["roadKm"],
                     "seriousCasualtiesPer100Km": casualty["per100Km"],
                 })
             return result
@@ -282,7 +284,7 @@ def main() -> None:
         accident_official = parse_summary(accident_book["ACC_2"], "accidents")
         casualty_official = parse_summary(casualty_book["Vict_2"], "casualties")
 
-        def validate_summary(official: dict, key: str, values: list[dict], count_field: str, rate_field: str):
+        def validate_summary(official: dict, key: str, values: list[dict], count_field: str, road_km_field: str, rate_field: str):
             for point in values:
                 summary_key = (key, point["year"])
                 reference = official.get(summary_key)
@@ -290,19 +292,19 @@ def main() -> None:
                     raise RuntimeError(f"Missing official aggregate {summary_key}")
                 if point[count_field] != reference["count"]:
                     raise RuntimeError(f"Count reconciliation failed for {summary_key}: {point[count_field]} != {reference['count']}")
-                if abs(point["roadKm"] - reference["roadKm"]) > 0.05:
-                    raise RuntimeError(f"Road-km reconciliation failed for {summary_key}: {point['roadKm']} != {reference['roadKm']}")
+                if abs(point[road_km_field] - reference["roadKm"]) > 0.05:
+                    raise RuntimeError(f"Road-km reconciliation failed for {summary_key}: {point[road_km_field]} != {reference['roadKm']}")
                 if abs(point[rate_field] - reference["per100Km"]) > 0.02:
                     raise RuntimeError(f"Rate reconciliation failed for {summary_key}: {point[rate_field]} != {reference['per100Km']}")
 
         for region in region_output:
             validate_summary(
                 accident_official, f"region:{region['name']}", region["values"],
-                "accidents", "accidentsPer100Km",
+                "accidents", "accidentsRoadKm", "accidentsPer100Km",
             )
             validate_summary(
                 casualty_official, f"region:{region['name']}", region["values"],
-                "seriousCasualties", "seriousCasualtiesPer100Km",
+                "seriousCasualties", "seriousCasualtiesRoadKm", "seriousCasualtiesPer100Km",
             )
         for province in province_output:
             validate_summary(
@@ -313,8 +315,8 @@ def main() -> None:
                 casualty_official, f"province:{province['name']}", province["values"],
                 "seriousCasualties", "seriousCasualtiesPer100Km",
             )
-        validate_summary(accident_official, "belgium:België", belgium_output, "accidents", "accidentsPer100Km")
-        validate_summary(casualty_official, "belgium:België", belgium_output, "seriousCasualties", "seriousCasualtiesPer100Km")
+        validate_summary(accident_official, "belgium:België", belgium_output, "accidents", "accidentsRoadKm", "accidentsPer100Km")
+        validate_summary(casualty_official, "belgium:België", belgium_output, "seriousCasualties", "seriousCasualtiesRoadKm", "seriousCasualtiesPer100Km")
 
         output = {
             "metadata": {
@@ -326,7 +328,7 @@ def main() -> None:
                 "casualtiesFileUrl": CASUALTIES_URL,
                 "accidentDefinition": "Aantal verkeersongevallen op de openbare weg met lichamelijke letsels waarbij minstens één motorvoertuig betrokken was; ongevallen met uitsluitend materiële schade zijn uitgesloten.",
                 "seriousCasualtyDefinition": "Aantal doden ter plaatse, dodelijk gewonden en zwaargewonden bij verkeersongevallen waarbij minstens één motorvoertuig betrokken was. Lichtgewonden zijn niet opgenomen in deze indicator.",
-                "denominatorDefinition": "Aantal kilometer weg per gemeente, op basis van OpenStreetMap. OSM 2023 voor 2017–2023, OSM 2024 voor 2024 en OSM 2025 voor 2025. De ratio per 100 km weg is geen maat voor verkeersvolume of voertuigkilometers.",
+                "denominatorDefinition": "Afzonderlijke wegkilometerdenominatoren uit de twee Statbel-bronbestanden per gemeente, op basis van OpenStreetMap. OSM 2023 voor 2017–2023, OSM 2024 voor 2024 en OSM 2025 voor 2025. De ratio per 100 km weg is geen maat voor verkeersvolume of voertuigkilometers.",
                 "methodologyNote": "Ongevallen worden geteld op basis van politierapporten voor ongevallen met lichamelijk letsel. Een ongeval met meerdere weggebruikers telt als één ongeval. De bronwaarden per 100 km worden behouden; gewest-, provincie- en Belgische ratio's worden berekend als de som van aantallen gedeeld door de som van wegkilometers, niet als het gemiddelde van gemeentelijke ratio's.",
                 "license": "Statbel Open Data; vrij hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
             },
