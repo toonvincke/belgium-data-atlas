@@ -27,6 +27,10 @@ import {
   LABOUR_MARKET_METADATA,
   LABOUR_MARKET_METRICS,
   getLabourMarketSeries,
+  getBusinessSurvivalContext,
+  getBusinessSurvivalSeries,
+  BUSINESS_SURVIVAL_HORIZONS,
+  BUSINESS_SURVIVAL_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -86,6 +90,11 @@ function StatisticsPage() {
     ...labourRegions.map((region) => ({ label: region, geography: region })),
     { label: "België", geography: "België" as const },
   ];
+  const businessSurvivalGeographies = [...new Map(compared.map((municipality) => {
+    const context = getBusinessSurvivalContext(municipality.province, municipality.region);
+    const geography = context.province ?? context.region;
+    return [geography.id, { geography, region: context.region }];
+  })).values()];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
@@ -446,6 +455,44 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {LABOUR_MARKET_METADATA.geographyNote} {LABOUR_MARKET_METADATA.surveyNote} ILO-werkloosheid is niet vergelijkbaar met RVA-werkzoekendentellingen.
+            </p>
+          </Panel>
+
+          <Panel title="Bedrijfsoverleving per provincie" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Overlevingsgraad van btw-plichtige juridische eenheden. De geselecteerde gemeenten worden gegroepeerd naar provincie; Brussel wordt op gewestniveau getoond.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {businessSurvivalGeographies.map(({ geography, region }) => (
+                <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
+                  <p className="mb-2 text-xs font-semibold">{geography.name}</p>
+                  <dl className="space-y-3">
+                    {BUSINESS_SURVIVAL_HORIZONS.map((horizon) => {
+                      const series = getBusinessSurvivalSeries(horizon.id, geography);
+                      const latest = series.at(-1);
+                      const regionSeries = getBusinessSurvivalSeries(horizon.id, region);
+                      const regionLatest = regionSeries.at(-1);
+                      return (
+                        <div key={horizon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                          <div>
+                            <dt className="text-xs text-muted-foreground">{horizon.label} · cohort {latest?.year}</dt>
+                            <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</dd>
+                            {geography.level === "province" && regionLatest && (
+                              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
+                                {region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
+                              </p>
+                            )}
+                          </div>
+                          <Sparkline series={series} />
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {BUSINESS_SURVIVAL_METADATA.geographyNote} {BUSINESS_SURVIVAL_METADATA.unitNote} {BUSINESS_SURVIVAL_METADATA.classificationNote}
             </p>
           </Panel>
         </>
