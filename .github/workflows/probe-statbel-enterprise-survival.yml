@@ -25,4 +25,5 @@ jobs:
           path: |
             statbel-enterprise-survival-probe.json
             statbel-survival-source.zip
+            statbel-dcat-opendata.ttl
           if-no-files-found: error
