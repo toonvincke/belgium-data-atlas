@@ -11,6 +11,7 @@ from pathlib import Path
 from collections import Counter, defaultdict
 
 URL = "https://statbel.fgov.be/sites/default/files/files/opendata/TF_VAT_SURVIVAL/TF_VAT_SURVIVALS.zip"
+DCAT_URL = "https://doc.statbel.be/publications/DCAT/DCAT_opendata_datasets.ttl"
 DIMENSIONS = [
     "CD_YEAR", "CD_LGL_CO_TYP", "TX_LGL_CO_TYP_NL", "CD_RGN_REFNIS",
     "TX_RGN_DESCR_NL", "CD_PROV_REFNIS", "TX_PROV_DESCR_NL",
@@ -23,6 +24,15 @@ def main():
     with urllib.request.urlopen(request, timeout=120) as response:
         payload = response.read()
     Path("statbel-survival-source.zip").write_bytes(payload)
+    dcat_request = urllib.request.Request(DCAT_URL, headers={"User-Agent": "BelgiumDataAtlas/1.0"})
+    with urllib.request.urlopen(dcat_request, timeout=120) as response:
+        dcat = response.read().decode("utf-8", errors="replace")
+    Path("statbel-dcat-opendata.ttl").write_text(dcat, encoding="utf-8")
+    dcat_lines = dcat.splitlines()
+    dcat_context = []
+    for index, line in enumerate(dcat_lines):
+        if "Survivals of VAT-registered enterprises" in line:
+            dcat_context.extend(dcat_lines[max(0, index - 8):min(len(dcat_lines), index + 25)])
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         name = next(item for item in archive.namelist() if item.lower().endswith(".txt"))
         text = archive.read(name).decode("utf-8-sig")
@@ -31,6 +41,8 @@ def main():
     report = {
         "url": URL,
         "downloadBytes": len(payload),
+        "dcatUrl": DCAT_URL,
+        "dcatContext": dcat_context,
         "dataFile": name,
         "rowCount": len(rows),
         "columns": reader.fieldnames,
