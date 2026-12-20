@@ -599,7 +599,6 @@ function StatisticsPage() {
                 const high = getEducationLatest(geography.attainment.high);
                 const regionHigh = getEducationLatest(region.attainment.high);
                 const earlyLatest = getEducationLatest(early.series);
-                const regionEarly = getEducationLatest(region.earlyLeavers);
                 const learningLatest = getEducationLatest(learning.series);
                 const regionLearning = getEducationLatest(region.lifelongLearning);
                 const enrolment = getEducationLatest(geography.enrolmentByLevel.prePrimaryToTertiary);
