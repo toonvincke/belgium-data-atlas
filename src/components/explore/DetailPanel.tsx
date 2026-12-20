@@ -41,6 +41,11 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getActiveVatContext,
+  getActiveVatLatest,
+  getActiveVatRateSeries,
+  ACTIVE_VAT_METADATA,
+  ACTIVE_VAT_LATEST_YEAR,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -176,6 +181,11 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const adiContext = getADIProfileContext(m.id);
   const labourMarketContext = getLabourMarketContext(m.region);
   const businessSurvivalContext = getBusinessSurvivalContext(m.province, m.region);
+  const activeVatContext = getActiveVatContext(m.id);
+  const activeVatMunicipalityLatest = activeVatContext ? getActiveVatLatest(activeVatContext.municipality) : undefined;
+  const activeVatProvinceLatest = activeVatContext?.province ? getActiveVatLatest(activeVatContext.province) : undefined;
+  const activeVatRegionLatest = activeVatContext ? getActiveVatLatest(activeVatContext.region) : undefined;
+  const activeVatRateSeries = activeVatContext ? getActiveVatRateSeries(activeVatContext.municipality) : [];
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -278,6 +288,63 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </a>
             <a href={LABOUR_MARKET_METADATA.unemploymentActivitySourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
               Statbel · werkloosheid en activiteit <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {activeVatContext && activeVatMunicipalityLatest && activeVatRegionLatest && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Actieve ondernemingen</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">Statbel · {ACTIVE_VAT_LATEST_YEAR}</span>
+          </div>
+          <div className="rounded-sm border border-border bg-card p-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">Actieve btw-plichtige eenheden</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums">
+                  {formatValue({ decimals: 0 }, activeVatMunicipalityLatest.activeUnits)}
+                </p>
+                <p className="text-[0.625rem] text-subtle">Gemeente · {ACTIVE_VAT_LATEST_YEAR}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Per 1.000 inwoners</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums">
+                  {formatValue({ decimals: 1 }, activeVatMunicipalityLatest.per1000Residents)}
+                </p>
+                <p className="text-[0.625rem] text-subtle">Gemeente · {ACTIVE_VAT_LATEST_YEAR}</p>
+              </div>
+            </div>
+            <div className="mt-3">
+              <Sparkline series={activeVatRateSeries} />
+              <p className="mt-1 text-right text-[0.5625rem] tabular-nums text-subtle">
+                {ACTIVE_VAT_METADATA.years[0]}–{ACTIVE_VAT_LATEST_YEAR} · per 1.000 inwoners
+              </p>
+            </div>
+            <div className="mt-3 space-y-1 border-t border-border pt-2 text-xs">
+              {activeVatProvinceLatest && activeVatContext.province && (
+                <p className="text-muted-foreground">
+                  Provincie {activeVatContext.province.name}: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 0 }, activeVatProvinceLatest.activeUnits)}</span>
+                  <span> · {formatValue({ decimals: 1 }, activeVatProvinceLatest.per1000Residents)} per 1.000 inwoners</span>
+                </p>
+              )}
+              <p className="text-muted-foreground">
+                Gewest {activeVatContext.region.name}: <span className="font-semibold tabular-nums text-foreground">{formatValue({ decimals: 0 }, activeVatRegionLatest.activeUnits)}</span>
+                <span> · {formatValue({ decimals: 1 }, activeVatRegionLatest.per1000Residents)} per 1.000 inwoners</span>
+              </p>
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {ACTIVE_VAT_METADATA.locationNote} Het cijfer per 1.000 inwoners is een verhouding tot de woonbevolking, geen maat voor tewerkstelling.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <a href={ACTIVE_VAT_METADATA.sourcePage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · btw-plichtige ondernemingen <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+            <a href={ACTIVE_VAT_METADATA.officialTotalsSource} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · jaartotalen <ArrowUpRight className="size-3" aria-hidden />
             </a>
           </p>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
