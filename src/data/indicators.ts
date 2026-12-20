@@ -6,6 +6,11 @@ import {
   getNationalityAcquisitionSeries,
   NATIONALITY_ACQUISITION_YEARS,
 } from "./nationality-acquisitions";
+import {
+  getMunicipalNationalityPopulation,
+  getNationalityPopulationSeries,
+  NATIONALITY_POPULATION_YEARS,
+} from "./nationality-population";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
@@ -103,6 +108,24 @@ const INDICATORS: Indicator[] = [
     description: "Aantal personen dat in de loop van het jaar de Belgische nationaliteit verwierf, per gemeente, 1992–2025. De Statbel-reeks omvat meerdere wettelijke routes en is niet gelijk aan uitsluitend naturalisaties; verliezen zijn niet inbegrepen.",
     proposedSource: "statbel",
   },
+  {
+    id: "nonBelgianResidents",
+    label: "Inwoners zonder Belgische nationaliteit",
+    shortLabel: "Niet-Belgische inwoners",
+    unit: "personen",
+    decimals: 0,
+    description: "Aantal inwoners zonder Belgische nationaliteit op 1 januari. De historische gemeentelijke reeks is geharmoniseerd naar de huidige 565 gemeenten; dit meet nationaliteit, niet geboorteland of migratieachtergrond.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "nonBelgianShare",
+    label: "Aandeel inwoners zonder Belgische nationaliteit",
+    shortLabel: "Aandeel niet-Belgisch",
+    unit: "%",
+    decimals: 1,
+    description: "Percentage inwoners zonder Belgische nationaliteit op 1 januari, berekend als niet-Belgische inwoners gedeeld door de totale bevolking. De historische gemeentelijke reeks is geharmoniseerd naar de huidige 565 gemeenten; dit meet nationaliteit, niet geboorteland of migratieachtergrond.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -158,6 +181,12 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "nationalityAcquisitions") {
     return getNationalityAcquisitionSeries(getMunicipalNationalityAcquisitions(m.id));
   }
+  if (id === "nonBelgianResidents") {
+    return getNationalityPopulationSeries(getMunicipalNationalityPopulation(m.id), "nonBelgian");
+  }
+  if (id === "nonBelgianShare") {
+    return getNationalityPopulationSeries(getMunicipalNationalityPopulation(m.id), "share");
+  }
   return [];
 }
 
@@ -172,12 +201,13 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "income") return [2024];
   if (indicator === "medianAge") return [2026];
   if (indicator === "nationalityAcquisitions") return [...NATIONALITY_ACQUISITION_YEARS];
+  if (indicator === "nonBelgianResidents" || indicator === "nonBelgianShare") return [...NATIONALITY_POPULATION_YEARS];
   if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {

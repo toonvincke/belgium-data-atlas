@@ -24,7 +24,7 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare";
 export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {
