@@ -270,14 +270,14 @@ def main() -> None:
             selected = [point for municipality in municipalities_output for point in municipality["values"] if point["year"] == year]
             combined = aggregate([{"count": p["accidents"], "roadKm": p["roadKm"]} for p in selected])
             casualty = aggregate([{"count": p["seriousCasualties"], "roadKm": p["roadKm"]} for p in selected])
-            belgium_output[year - YEARS[0]] = {
+            belgium_output.append({
                 "year": year,
                 "accidents": combined["count"],
                 "roadKm": combined["roadKm"],
                 "accidentsPer100Km": combined["per100Km"],
                 "seriousCasualties": casualty["count"],
                 "seriousCasualtiesPer100Km": casualty["per100Km"],
-            }
+            })
 
         accident_official = parse_summary(accident_book["ACC_2"], "accidents")
         casualty_official = parse_summary(casualty_book["Vict_2"], "casualties")
