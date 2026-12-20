@@ -93,7 +93,7 @@ function StatisticsPage() {
   const businessSurvivalGeographies = [...new Map(compared.map((municipality) => {
     const context = getBusinessSurvivalContext(municipality.province, municipality.region);
     const geography = context.province ?? context.region;
-    return [geography.id, { geography, region: context.region }];
+    return [geography.id, { geography, region: context.region }] as const;
   })).values()];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
