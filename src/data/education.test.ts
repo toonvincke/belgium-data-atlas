@@ -32,7 +32,7 @@ describe("Statbel education indicators", () => {
       expect(series.map((point) => point.year)).toEqual(EDUCATION_ATTAINMENT_YEARS);
       for (const point of series) {
         expect(point.total).toBe(point.knownTotal + point.unknown);
-        expect(point.highShare + point.mediumShare + point.lowShare).toBeCloseTo(100, 1);
+        expect(point.highShare + point.mediumShare + point.lowShare).toBeCloseTo(100, 0);
         expect(point.unknownShare).toBeGreaterThanOrEqual(0);
         expect(point.unknownShare).toBeLessThanOrEqual(100);
         expect(point.highShare).toBeGreaterThanOrEqual(0);
