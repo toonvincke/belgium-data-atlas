@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -54,6 +54,9 @@ describe("Belgium Insight data modules", () => {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
           expect(actualYears).toEqual(RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] != null));
+        } else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") {
+          expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
+          expect(actualYears).toEqual(expectedYears.filter((year) => getADIRecord(m.id, year)?.qualityStatus !== undefined && getADIRecord(m.id, year)?.qualityStatus !== "suppressed"));
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
@@ -64,6 +67,7 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "unemployment") {
           expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
         } else if (ind.id === "medianAge") expect(expectedYears).toEqual([2026]);
+        else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -115,7 +119,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
@@ -212,11 +216,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirteen validated datasets", () => {
+  it("has unique dataset identifiers and exactly fourteen validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(13);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(14);
   });
 
   it("covers all six sources in the catalogue", () => {

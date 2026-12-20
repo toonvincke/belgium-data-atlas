@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "13 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "14 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -210,6 +210,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "9 juni 2024",
     license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
     sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/XmlOverview/Index",
+  },
+  {
+    id: "statbel-adi-income-2024",
+    title: "Administratief equivalent beschikbaar inkomen (ADI)",
+    source: "statbel",
+    theme: "Economie en welvaart",
+    description: "Statbel DataLab publiceert per gemeente het mediane equivalent administratief beschikbaar inkomen en het administratieve armoederisico voor 2020–2024. Het inkomen is gecorrigeerd voor huishoudsamenstelling. De 564 gemeentelijke records per jaar bevatten kwaliteitsvlaggen: 10–15% geeft een waarschuwing en boven 15% wordt de waarde onderdrukt. Herstappe is samengevoegd met Tongeren-Borgloon. De rechtstreeks gepubliceerde provinciale, gewestelijke, nationale en Duitstalige Gemeenschapswaarden zijn benchmarks; officiële hogere armoedecijfers blijven gebaseerd op SILC.",
+    granularity: "564 gemeentelijke records per jaar; 10 provinciale, 3 gewestelijke, Belgische en Duitstalige Gemeenschapsbenchmarks",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Inkomen en armoederisico", "Statistieken · Gemeenten vergelijken"],
+    status: "validated",
+    referencePeriod: "2020–2024",
+    license: "CC BY 4.0 (Statbel; bronvermelding, licentielink en vermelding van wijzigingen vereist)",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/datalab/administratief-beschikbaar-inkomen",
   },
   {
     id: "elections-regional",

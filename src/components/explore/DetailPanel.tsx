@@ -32,6 +32,8 @@ import {
   HOUSEHOLD_METADATA,
   getFiscalIncomeContext,
   FISCAL_INCOME_METADATA,
+  getADIProfileContext,
+  ADI_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -164,6 +166,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const regionalHouseholds = getRegionalHouseholdComposition(m.region);
   const belgiumHouseholds = getBelgiumHouseholdComposition();
   const fiscalIncomeContext = getFiscalIncomeContext(m.id);
+  const adiContext = getADIProfileContext(m.id);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -262,6 +265,74 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           </p>
           <a href={FISCAL_INCOME_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
             Statbel-bron <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {adiContext && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Inkomen en armoederisico (ADI)</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">2024</span>
+          </div>
+          {adiContext.noSeparateRecord ? (
+            <p className="rounded-sm border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+              {ADI_METADATA.herstappeNote}
+            </p>
+          ) : adiContext.municipality?.qualityStatus === "suppressed" ? (
+            <p className="rounded-sm border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+              Statbel publiceert voor deze gemeente geen ADI-inkomenswaarde omdat één van de kwaliteitscontroles boven 15% ligt. De ruwe waarde wordt daarom niet getoond.
+            </p>
+          ) : adiContext.municipality ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-sm border border-border bg-card p-3">
+                  <p className="text-xs text-muted-foreground">Mediaan equivalent administratief beschikbaar inkomen</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums">€{formatValue({ decimals: 0 }, adiContext.municipality.medianIncome ?? undefined)}</p>
+                </div>
+                <div className="rounded-sm border border-border bg-card p-3">
+                  <p className="text-xs text-muted-foreground">Administratief armoederisico</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, adiContext.municipality.administrativePovertyRisk ?? undefined)}%</p>
+                </div>
+              </div>
+              {adiContext.municipality.qualityStatus === "warning" && (
+                <p className="mt-2 rounded-sm border border-amber-500/30 bg-amber-500/5 p-2 text-xs leading-relaxed text-foreground">
+                  <span className="font-semibold">Statbel-waarschuwing.</span> Ontbrekend/niet-bruikbaar inkomen: {formatValue({ decimals: 1 }, adiContext.municipality.notEligibleShare)}%; imputatie internationale tewerkstelling: {formatValue({ decimals: 1 }, adiContext.municipality.internationalEmploymentImputationShare)}%.
+                </p>
+              )}
+              {adiContext.municipality.includesHerstappe && (
+                <p className="mt-2 text-xs text-muted-foreground">{ADI_METADATA.herstappeNote}</p>
+              )}
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Geen afzonderlijk ADI-cijfer beschikbaar.</p>
+          )}
+          <div className="mt-3">
+            <SectionLabel className="mb-1.5">ADI-benchmark op hogere niveaus</SectionLabel>
+            <p className="mb-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              Dit zijn benchmarkwaarden, geen officiële SILC-armoedecijfers.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ...(adiContext.benchmarks?.province ? [{ label: adiContext.benchmarks.province.name, value: adiContext.benchmarks.province }] : []),
+                ...(adiContext.benchmarks?.region ? [{ label: m.region, value: adiContext.benchmarks.region }] : []),
+                ...(adiContext.benchmarks?.community ? [{ label: adiContext.benchmarks.community.name, value: adiContext.benchmarks.community }] : []),
+                ...(adiContext.benchmarks?.belgium ? [{ label: "België", value: adiContext.benchmarks.belgium }] : []),
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-sm border border-border bg-card p-2.5">
+                  <p className="text-xs font-semibold">{label}</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">€{formatValue({ decimals: 0 }, value.medianIncome)}</p>
+                  <p className="text-xs text-muted-foreground">Armoederisico: {formatValue({ decimals: 1 }, value.administrativePovertyRisk)}%</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {ADI_METADATA.medianDefinition} {ADI_METADATA.povertyDefinition} Armoededrempel 2024: €{formatValue({ decimals: 0 }, ADI_METADATA.administrativePovertyThreshold2024)}. {ADI_METADATA.qualityDefinition} {ADI_METADATA.limitation} {ADI_METADATA.benchmarkNote} {ADI_METADATA.communityNote}
+          </p>
+          <a href={ADI_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Statbel ADI-bron <ArrowUpRight className="size-3" aria-hidden />
           </a>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>

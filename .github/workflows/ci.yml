@@ -13,6 +13,7 @@ on:
   push:
     paths:
       - "src/**"
+      - "scripts/**"
       - "package.json"
       - "bun.lock"
       - "vite.config.*"

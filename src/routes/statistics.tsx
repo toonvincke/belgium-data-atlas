@@ -22,6 +22,7 @@ import {
   getValue,
   getFiscalIncomeContext,
   FISCAL_INCOME_METADATA,
+  ADI_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -213,6 +214,11 @@ function StatisticsPage() {
         <span className="text-muted-foreground">{indicator.label}:</span> {indicator.description}{" "}
         <SourceTag source={indicator.proposedSource} status={isRealIndicator(indicator.id) ? "actual" : "proposed"} className="ml-1" />
       </p>
+      {(indicator.id === "adiMedianIncome" || indicator.id === "adiPovertyRisk") && (
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {ADI_METADATA.qualityDefinition} {ADI_METADATA.herstappeNote} {ADI_METADATA.benchmarkNote} {ADI_METADATA.communityNote}
+        </p>
+      )}
 
       {compared.length === 0 ? (
         <Panel>
