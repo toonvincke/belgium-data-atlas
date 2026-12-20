@@ -114,7 +114,7 @@ const DATASETS: Dataset[] = [
     title: "Actieve btw-plichtige ondernemingen per gemeente",
     source: "statbel",
     theme: "Economie",
-    description: "Jaarlijkse telling van actieve btw-plichtige eenheden op 31 december, 2008–2024. Alle NACE-activiteiten en rechtsvormen zijn samengevoegd. Historische REFNIS-codes zijn geharmoniseerd naar de huidige 565 gemeenten; provinciale en gewestelijke totalen zijn opnieuw uit de gemeentelijke aantallen opgebouwd. Buitenlandse en onbekende locaties worden niet aan een gemeente toegewezen.",
+    description: "Jaarlijkse telling van actieve btw-plichtige eenheden op 31 december, 2008–2025. Alle NACE-activiteiten en rechtsvormen zijn samengevoegd. Historische REFNIS-codes zijn geharmoniseerd naar de huidige 565 gemeenten; provinciale en gewestelijke totalen zijn opnieuw uit de gemeentelijke aantallen opgebouwd. Buitenlandse en onbekende locaties worden niet aan een gemeente toegewezen.",
     granularity: "565 gemeenten, 10 provincies, 3 gewesten en België",
     expectedFormat: "MDB (ZIP) → JSON",
     expectedCadence: "Jaarlijks",
