@@ -30,6 +30,8 @@ const REGIONS = new Map(generated.regions.map((row) => [row.name, row] as const)
 export const ACTIVE_VAT_METADATA = generated.metadata;
 export const ACTIVE_VAT_YEARS = [...generated.metadata.years];
 export const ACTIVE_VAT_LATEST_YEAR = generated.metadata.latestMunicipalYear;
+export const ACTIVE_VAT_BELGIUM = generated.belgium;
+export const ACTIVE_VAT_VALIDATION = generated.validation;
 
 function geography(
   id: string,
