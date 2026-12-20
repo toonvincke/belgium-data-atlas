@@ -13,6 +13,7 @@ import {
   getActiveVatRateSeries,
   getActiveVatSeries,
   getDatasets,
+  getLayers,
   getMunicipalities,
   getPopulation,
 } from "@/data";
@@ -105,5 +106,6 @@ describe("Statbel active VAT-registered units", () => {
     const dataset = getDatasets().find((item) => item.id === "statbel-active-vat-units");
     expect(dataset?.status).toBe("validated");
     expect(dataset?.referencePeriod).toBe("31 december 2008–2024");
+    expect(getLayers().some((layer) => String(layer.id) === "activeVatUnits")).toBe(false);
   });
 });
