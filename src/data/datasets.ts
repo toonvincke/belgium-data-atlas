@@ -559,7 +559,7 @@ const DATASETS: Dataset[] = [
     feeds: ["Gemeenteprofiel · Migratie", "Statistieken · Migratie en asiel"],
     status: "validated",
     referencePeriod: "2022–2026",
-    license: "Publiek gepubliceerde Fedasil-statistieken; bronvermelding vereist.",
+    license: "Fedasil-publicatie; geen afzonderlijke open-datalicentie vastgesteld.",
     sourceUrl: "https://www.fedasil.be/sites/default/files/content/download/files/opvangnetwerk%20Fedasil%2020261201.pdf",
   },
 ];
