@@ -25,16 +25,34 @@ FALLBACK_URLS = [
 POPULATION_PATH = ROOT / "src/data/generated/statbel-population-1992-2026.json"
 MUNICIPALITIES_PATH = ROOT / "src/data/generated/municipalities.json"
 YEARS = list(range(1992, 2026))
-COUNT_FIELDS = [
+SOURCE_FIELDS = [
     "populationStart", "births", "deaths", "naturalBalance",
     "internalIn", "internalOut", "internalBalance",
-    "internationalImmigration", "registerChangeIn", "reRegistration",
-    "internationalEmigration", "registerChangeOut", "automaticDeletion",
+    "classicInternationalImmigration", "registerChangeIn", "reRegistration",
+    "classicInternationalEmigration", "registerChangeOut", "automaticDeletion",
     "internationalBalance", "totalChangeIn", "totalChangeOut",
     "totalChangeBalance", "statisticalAdjustment",
     "belgianToNonBelgian", "nonBelgianToBelgian",
     "populationEnd", "growth",
 ]
+OUTPUT_FIELDS = [
+    "populationStart", "births", "deaths", "naturalBalance",
+    "internalIn", "internalOut", "internalBalance",
+    "internationalImmigrationTotal", "internationalEmigrationTotal", "internationalBalance",
+    "totalChangeIn", "totalChangeOut", "totalChangeBalance",
+    "statisticalAdjustment", "belgianToNonBelgian", "nonBelgianToBelgian",
+    "populationEnd", "growth",
+]
+
+def summarise(values):
+    raw = dict(zip(SOURCE_FIELDS, values))
+    raw["internationalImmigrationTotal"] = (
+        raw["classicInternationalImmigration"] + raw["registerChangeIn"] + raw["reRegistration"]
+    )
+    raw["internationalEmigrationTotal"] = (
+        raw["classicInternationalEmigration"] + raw["registerChangeOut"] + raw["automaticDeletion"]
+    )
+    return raw
 
 
 class Parser(HTMLParser):
@@ -143,7 +161,7 @@ def main():
 
     raw_counts = {}
     harmonised = {
-        code: {field: [] for field in COUNT_FIELDS}
+        code: {field: [] for field in OUTPUT_FIELDS}
         for code in current_ids
     }
     latest = {}
@@ -167,7 +185,7 @@ def main():
             raw_values = list(row[2:25])
             if len(raw_values) < 23:
                 raise RuntimeError(f"{year}/{source_code}: incomplete row.")
-            values = [as_int(value, f"{year}/{source_code}/{COUNT_FIELDS[i]}") for i, value in enumerate(raw_values[:22])]
+            values = [as_int(value, f"{year}/{source_code}/{SOURCE_FIELDS[i]}") for i, value in enumerate(raw_values[:22])]
             index_value = float(raw_values[22]) if raw_values[22] is not None else None
             if int(source_code) == 1000 or int(source_code) in (2000, 3000, 4000):
                 aggregate_rows[int(source_code)] = values
@@ -190,7 +208,7 @@ def main():
         raw_counts[str(year)] = len(source_codes)
         if 1000 not in aggregate_rows:
             raise RuntimeError(f"{year}: missing Belgium aggregate.")
-        raw_sums = [sum(values[i] for _, _, values, _ in source_municipalities) for i in range(22)]
+        raw_sums = [sum(values[i] for _, _, values, _ in source_municipalities) for i in range(len(SOURCE_FIELDS))]
         if raw_sums != aggregate_rows[1000]:
             raise RuntimeError(f"{year}: raw municipality totals do not reconcile to Belgium.")
 
@@ -211,18 +229,27 @@ def main():
         population_index = population_years.index(year)
         next_population_index = population_years.index(year + 1)
         for code, values in aggregated.items():
-            population_start, births, deaths, natural_balance = values[0:4]
-            internal_in, internal_out, internal_balance = values[4:7]
-            intl_immigration, register_in, re_registration = values[7:10]
-            intl_emigration, register_out, automatic_deletion = values[10:13]
-            international_balance = values[13]
-            total_in, total_out, total_balance = values[14:17]
-            statistical_adjustment = values[17]
-            population_end = values[20]
-            growth = values[21]
+            raw = dict(zip(SOURCE_FIELDS, values))
+            population_start, births, deaths, natural_balance = (
+                raw["populationStart"], raw["births"], raw["deaths"], raw["naturalBalance"]
+            )
+            internal_in, internal_out, internal_balance = (
+                raw["internalIn"], raw["internalOut"], raw["internalBalance"]
+            )
+            international_in_total = (
+                raw["classicInternationalImmigration"] + raw["registerChangeIn"] + raw["reRegistration"]
+            )
+            international_out_total = (
+                raw["classicInternationalEmigration"] + raw["registerChangeOut"] + raw["automaticDeletion"]
+            )
+            international_balance = raw["internationalBalance"]
+            total_in, total_out, total_balance = (
+                raw["totalChangeIn"], raw["totalChangeOut"], raw["totalChangeBalance"]
+            )
+            statistical_adjustment = raw["statisticalAdjustment"]
+            population_end = raw["populationEnd"]
+            growth = raw["growth"]
 
-            international_in_total = intl_immigration + register_in + re_registration
-            international_out_total = intl_emigration + register_out + automatic_deletion
             checks = {
                 "natural balance": natural_balance == births - deaths,
                 "internal balance": internal_balance == internal_in - internal_out,
@@ -241,21 +268,27 @@ def main():
                 raise RuntimeError(f"{year}/{code}: failed checks {failed}; values={values}")
 
             target = harmonised[code]
-            target["populationStart"].append(population_start)
-            target["births"].append(births)
-            target["deaths"].append(deaths)
-            target["naturalBalance"].append(natural_balance)
-            target["internalIn"].append(internal_in)
-            target["internalOut"].append(internal_out)
-            target["internalBalance"].append(internal_balance)
-            target["internationalImmigration"].append(international_in_total)
-            target["internationalEmigration"].append(international_out_total)
-            target["internationalBalance"].append(international_balance)
-            target["totalChangeIn"].append(total_in)
-            target["totalChangeOut"].append(total_out)
-            target["totalChangeBalance"].append(total_balance)
-            target["statisticalAdjustment"].append(statistical_adjustment)
-            target["populationEnd"].append(population_end)
+            for field, value in (
+                ("populationStart", population_start),
+                ("births", births),
+                ("deaths", deaths),
+                ("naturalBalance", natural_balance),
+                ("internalIn", internal_in),
+                ("internalOut", internal_out),
+                ("internalBalance", internal_balance),
+                ("internationalImmigrationTotal", international_in_total),
+                ("internationalEmigrationTotal", international_out_total),
+                ("internationalBalance", international_balance),
+                ("totalChangeIn", total_in),
+                ("totalChangeOut", total_out),
+                ("totalChangeBalance", total_balance),
+                ("statisticalAdjustment", statistical_adjustment),
+                ("belgianToNonBelgian", raw["belgianToNonBelgian"]),
+                ("nonBelgianToBelgian", raw["nonBelgianToBelgian"]),
+                ("populationEnd", population_end),
+                ("growth", growth),
+            ):
+                target[field].append(value)
 
         # The three region aggregates use stable boundaries throughout.
         for region, aggregate_code in REGION_CODES.items():
@@ -280,18 +313,18 @@ def main():
 
         if year == 2025:
             latest = {
-                "belgium": {field: value for field, value in zip(COUNT_FIELDS, aggregate_rows[1000])},
+                "belgium": summarise(aggregate_rows[1000]),
                 "regions": {
-                    region: {field: value for field, value in zip(COUNT_FIELDS, aggregate_rows[int(code)])}
+                    region: summarise(aggregate_rows[int(code)])
                     for region, code in REGION_CODES.items()
                 },
                 "provinces": {
-                    province: {field: value for field, value in zip(COUNT_FIELDS, aggregate_rows[int(code)])}
+                    province: summarise(aggregate_rows[int(code)])
                     for province, code in PROVINCE_CODES.items()
                 },
                 "germanSpeakingCommunity": {
                     field: sum(harmonised[code][field][-1] for code in GERMAN_SPEAKING_COMMUNITY_CODES)
-                    for field in ("internalIn", "internalOut", "internalBalance", "internationalImmigration", "internationalEmigration", "internationalBalance")
+                    for field in ("internalIn", "internalOut", "internalBalance", "internationalImmigrationTotal", "internationalEmigrationTotal", "internationalBalance")
                 },
             }
 
