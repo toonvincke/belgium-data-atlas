@@ -9,9 +9,9 @@ from urllib.request import Request, urlopen
 from pypdf import PdfReader
 
 SOURCES = {
-    "Vlaanderen": "https://www.police.be/statistiques/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_fr/02_R%C3%A9gions%20-%20Provinces/01_R%C3%A9gions/GEWESTVLAAMS_NL_7.5.pdf",
+    "Vlaanderen": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTVLAAMS_NL_7.5.pdf",
     "Wallonië": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTWAALS_NL_7.5.pdf",
-    "Brussel": "https://www.police.be/statistiques/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_fr/02_R%C3%A9gions%20-%20Provinces/01_R%C3%A9gions/GEWESTBRUSSEL_NL_7.5.pdf",
+    "Brussel": "https://www.politie.be/statistieken/sites/statspol/files/statistics_files_upload/VMS%20Archive/11_VMS%202024/VMS_2024_nl/02_Gewesten_Provincies/GEWESTBRUSSEL_NL_7.5.pdf",
 }
 PATTERNS = [
     "Onveiligheidsgevoel volgens jaar",
