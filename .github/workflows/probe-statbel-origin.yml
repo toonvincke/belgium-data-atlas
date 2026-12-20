@@ -1,7 +1,9 @@
 name: Statbel origin source audit
 
 on:
-  pull_request:
+  push:
+    branches:
+      - "probe/statbel-origin-workbook"
     paths:
       - "scripts/probe_statbel_origin.py"
       - ".github/workflows/probe-statbel-origin.yml"
