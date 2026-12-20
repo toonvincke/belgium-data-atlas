@@ -56,6 +56,9 @@ import {
   EDUCATION_LEVELS,
   EDUCATION_METADATA,
   EDUCATION_ORIENTATION_LABELS,
+  getStatbelEducationContext,
+  getStatbelNeetSeries,
+  STATBEL_EDUCATION_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -196,6 +199,12 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const povertyContext = getPovertyContext(m.province, m.region);
   const educationContext = getEducationContext(m.province, m.region);
   const educationGeography = educationContext.province ?? educationContext.region;
+  const statbelEducationContext = getStatbelEducationContext(m.id, m.province, m.region);
+  const statbelAttainment = statbelEducationContext.municipality?.values ?? [];
+  const statbelAttainmentLatest = statbelAttainment.at(-1);
+  const statbelHighShareSeries = statbelAttainment.map((point) => ({ year: point.year, value: point.highShare }));
+  const statbelRegionAttainmentLatest = statbelEducationContext.region.values.at(-1);
+  const neetSeries = getStatbelNeetSeries(m.region);
   const earlyLeavers = getEducationSeriesWithRegionFallback(
     educationContext.province?.earlyLeavers ?? [],
     educationContext.region.earlyLeavers,
@@ -449,24 +458,28 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="col-span-2 rounded-sm border border-border bg-card p-3">
-            <p className="text-xs font-semibold">Hoogst behaald onderwijsniveau · 25–64 jaar</p>
+            <p className="text-xs font-semibold">Hoogst behaald onderwijsniveau · gemeente · 25–64 jaar</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {([
-                { id: "low", label: "Laag" },
-                { id: "medium", label: "Gemiddeld" },
-                { id: "high", label: "Hoog" },
-              ] as const).map(({ id, label }) => {
-                const latest = getEducationLatest(educationGeography.attainment[id]);
-                return (
-                  <div key={id} className="rounded-sm bg-background p-2">
-                    <p className="text-[0.625rem] text-muted-foreground">{label}</p>
-                    <p className="mt-1 text-lg font-extrabold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</p>
-                  </div>
-                );
-              })}
+                { id: "lowShare", label: "Laag" },
+                { id: "mediumShare", label: "Gemiddeld" },
+                { id: "highShare", label: "Hoog" },
+              ] as const).map(({ id, label }) => (
+                <div key={id} className="rounded-sm bg-background p-2">
+                  <p className="text-[0.625rem] text-muted-foreground">{label}</p>
+                  <p className="mt-1 text-lg font-extrabold tabular-nums">
+                    {formatValue({ decimals: 1 }, statbelAttainmentLatest?.[id])}%
+                  </p>
+                </div>
+              ))}
             </div>
-            <p className="mt-2 text-[0.625rem] text-muted-foreground">{educationGeography.name} · {getEducationLatest(educationGeography.attainment.high)?.year}</p>
-            <div className="mt-2"><Sparkline series={educationGeography.attainment.high} /></div>
+            <p className="mt-2 text-[0.625rem] text-muted-foreground">
+              {m.name} · {statbelAttainmentLatest?.year} · Statbel-registerstatistiek
+            </p>
+            <p className="mt-1 text-[0.625rem] text-muted-foreground">
+              Gewest {statbelEducationContext.region.name}: {formatValue({ decimals: 1 }, statbelRegionAttainmentLatest?.highShare)}% hoogopgeleid
+            </p>
+            <div className="mt-2"><Sparkline series={statbelHighShareSeries} /></div>
           </div>
           {[
             {
@@ -477,6 +490,11 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             {
               label: "Deelname aan levenslang leren · 25–64 jaar",
               selected: lifelongLearning,
+              unit: "%",
+            },
+            {
+              label: "NEET · 15–29 jaar (geen werk of opleiding)",
+              selected: { series: neetSeries, geography: "region" as const },
               unit: "%",
             },
           ].map(({ label, selected, unit }) => {
@@ -585,6 +603,9 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
               </div>
             </div>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
+              {STATBEL_EDUCATION_METADATA.attainmentDenominator} {STATBEL_EDUCATION_METADATA.attainmentGeography}
+            </p>
+            <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
               {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote}
             </p>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
@@ -595,6 +616,10 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </p>
           </div>
         </details>
+        <a href={STATBEL_EDUCATION_METADATA.attainmentSourcePage} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+          Statbel · onderwijsniveau <ArrowUpRight className="size-3" aria-hidden />
+        </a>
+        <SourceTag source="statbel" status="actual" className="mt-2 block" />
         <a href={EDUCATION_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
           Eurostat · onderwijs en opleiding <ArrowUpRight className="size-3" aria-hidden />
         </a>
