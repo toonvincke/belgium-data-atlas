@@ -121,24 +121,27 @@ def main():
     if not url.startswith("https://statbel.fgov.be/"):
         raise RuntimeError(f"Unexpected download host: {url}")
 
-    errors = []
-    downloaded_url = url
-    payload = b""
-    status = 0
-    file_type = None
-    for candidate in [url, *FALLBACK_URLS]:
-        try:
-            downloaded_url = candidate
-            status, file_type, payload = fetch(candidate)
-            if status == 200 and payload.startswith(b"PK"):
-                break
-        except Exception as error:
-            errors.append(f"{candidate}: {error}")
-    if status != 200 or not payload.startswith(b"PK"):
-        raise RuntimeError(f"Could not download official XLSX from Statbel: {errors}")
     downloaded = OUT / "population-movement-92-2025.xlsx"
-    downloaded.write_bytes(payload)
-
+    if downloaded.exists():
+        payload = downloaded.read_bytes()
+        downloaded_url = "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.2%20Loop%20van%20de%20bevolking/pop1992-mov_en.xlsx"
+    else:
+        errors = []
+        downloaded_url = url
+        payload = b""
+        status = 0
+        file_type = None
+        for candidate in [url, *FALLBACK_URLS]:
+            try:
+                downloaded_url = candidate
+                status, file_type, payload = fetch(candidate)
+                if status == 200 and payload.startswith(b"PK"):
+                    break
+            except Exception as error:
+                errors.append(f"{candidate}: {error}")
+        if status != 200 or not payload.startswith(b"PK"):
+            raise RuntimeError(f"Could not download official XLSX from Statbel: {errors}")
+        downloaded.write_bytes(payload)
     from openpyxl import load_workbook
     workbook = load_workbook(downloaded, read_only=True, data_only=True)
     expected_sheets = {str(year) for year in YEARS}
