@@ -12,9 +12,10 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
   { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken" },
+  { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "31 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "32 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -485,6 +486,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "9 juni 2024",
     license: "IBZ heeft auteursrechten en naburige rechten op de officiële uitslagen opgegeven voor zover wettelijk mogelijk (public-domain dedication).",
     sourceUrl: "https://verkiezingsresultaten.belgium.be/nl/XmlOverview/Index",
+  },
+  {
+    id: "dofi-cgrs-asylum-national",
+    title: "Internationale bescherming: verzoeken en beslissingen",
+    source: "asylum",
+    theme: "Migratie en asiel",
+    description: "Nationale jaarlijkse aantallen personen die een eerste of volgend verzoek om internationale bescherming indienen (DVZ, 2016–2025) en personen die een CGVS-beslissing ontvangen per uitkomst (2019–2025). De statistische eenheid is personen, niet dossiers; aanvragen en beslissingen zijn afzonderlijke stromen.",
+    granularity: "België (nationaal); geen gemeentelijke, provinciale, gewestelijke of communautaire waarden",
+    expectedFormat: "Officiële PDF-tabellen → JSON",
+    expectedCadence: "Jaarlijks; handmatig bijgewerkt na publicatie",
+    feeds: ["Statistieken · Asiel en internationale bescherming", "Gemeenteprofiel · Nationale context"],
+    status: "validated",
+    referencePeriod: "DVZ 2016–2025; CGVS 2019–2025",
+    license: "Officiële gepubliceerde aggregaten; geen afzonderlijke open-datalicentie voor de PDF-tabellen geïdentificeerd. Bewaar bronvermelding en directe publicatielinks; alleen geaggregeerde cijfers worden opgenomen.",
+    sourceUrl: "https://dofi.ibz.be/sites/default/files/2026-03/STAT_IB-DPI_NL_2016-2025.pdf",
   },
 ];
 
