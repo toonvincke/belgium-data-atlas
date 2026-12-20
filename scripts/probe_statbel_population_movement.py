@@ -209,8 +209,25 @@ def main():
         if 1000 not in aggregate_rows:
             raise RuntimeError(f"{year}: missing Belgium aggregate.")
         raw_sums = [sum(values[i] for _, _, values, _ in source_municipalities) for i in range(len(SOURCE_FIELDS))]
-        if raw_sums != aggregate_rows[1000]:
-            raise RuntimeError(f"{year}: raw municipality totals do not reconcile to Belgium.")
+        belgium_values = aggregate_rows[1000]
+        # Internal migration is an intra-Belgian flow: Belgium records zero
+        # inflow/outflow, while municipal inflows and outflows cancel nationally.
+        if raw_sums[4] != raw_sums[5] or belgium_values[4] != 0 or belgium_values[5] != 0:
+            raise RuntimeError(f"{year}: internal migration inflows/outflows do not cancel at Belgium level.")
+        # National total-change inflow/outflow excludes intra-Belgian moves;
+        # municipal totals include them at both origin and destination.
+        if raw_sums[14] != belgium_values[14] + raw_sums[4]:
+            raise RuntimeError(f"{year}: municipal total-change inflow does not reconcile to Belgium plus internal moves.")
+        if raw_sums[15] != belgium_values[15] + raw_sums[5]:
+            raise RuntimeError(f"{year}: municipal total-change outflow does not reconcile to Belgium plus internal moves.")
+        excluded = {4, 5, 14, 15}
+        mismatches = [
+            (SOURCE_FIELDS[i], raw_sums[i], belgium_values[i])
+            for i in range(len(SOURCE_FIELDS))
+            if i not in excluded and raw_sums[i] != belgium_values[i]
+        ]
+        if mismatches:
+            raise RuntimeError(f"{year}: raw municipal totals do not reconcile to Belgium: {mismatches[:10]}")
 
         aggregated = {}
         for source_code, name, values, index_value in source_municipalities:
