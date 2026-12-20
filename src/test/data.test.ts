@@ -49,7 +49,7 @@ describe("Belgium Insight data modules", () => {
         if (ind.id === "density") {
           expect(expectedYears).toEqual(POPULATION_YEARS);
           expect(actualYears).toEqual(POPULATION_YEARS);
-          expect(getPopulationDensity(m.id)?.densityByYear).toHaveLength(35);
+          expect(getPopulationDensity(m.id)?.densityByYear).toHaveLength(36);
         } else if (ind.id === "unemployment") {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
@@ -228,7 +228,7 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirty-five validated datasets", () => {
+  it("has unique dataset identifiers and exactly thirty-six validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
