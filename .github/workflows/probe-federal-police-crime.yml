@@ -1,0 +1,34 @@
+name: Probe Federal Police crime-statistics export
+
+on:
+  push:
+    branches:
+      - research/federal-police-crime-data
+    paths:
+      - "scripts/probe_federal_police_crime.py"
+      - ".github/workflows/probe-federal-police-crime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser automation
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Inspect official dashboard and network requests
+        run: python scripts/probe_federal_police_crime.py
+      - name: Upload inspection results
+        uses: actions/upload-artifact@v4
+        with:
+          name: federal-police-crime-probe
+          path: federal-police-crime-probe/
+          if-no-files-found: error
