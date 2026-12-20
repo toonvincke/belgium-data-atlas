@@ -16,6 +16,11 @@ import {
   getPopulationOriginSeries,
   POPULATION_ORIGIN_YEARS,
 } from "./population-origin";
+import {
+  getMunicipalPopulationMovement,
+  getPopulationMovementSeries,
+  POPULATION_MOVEMENT_YEARS,
+} from "./population-movement";
 import fiscalIncome from "./generated/statbel-fiscal-income-2024.json";
 import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
@@ -185,6 +190,60 @@ const INDICATORS: Indicator[] = [
     description: "Aandeel inwoners dat buiten België geboren is, ongeacht de huidige nationaliteit of herkomstgroep. Statbel, 2000–2026.",
     proposedSource: "statbel",
   },
+  {
+    id: "internalMigrationIn",
+    label: "Binnenlandse verhuisbewegingen naar de gemeente",
+    shortLabel: "Binnenlandse instroom",
+    unit: "verhuisbewegingen/jaar",
+    decimals: 0,
+    description: "Aantal geregistreerde verhuisbewegingen vanuit een andere Belgische gemeente naar deze gemeente per kalenderjaar. Dit zijn bewegingen, geen unieke personen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "internalMigrationOut",
+    label: "Binnenlandse verhuisbewegingen uit de gemeente",
+    shortLabel: "Binnenlandse uitstroom",
+    unit: "verhuisbewegingen/jaar",
+    decimals: 0,
+    description: "Aantal geregistreerde verhuisbewegingen vanuit deze gemeente naar een andere Belgische gemeente per kalenderjaar. Dit zijn bewegingen, geen unieke personen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "internalMigrationBalance",
+    label: "Saldo binnenlandse verhuisbewegingen",
+    shortLabel: "Saldo binnenlandse migratie",
+    unit: "verhuisbewegingen/jaar",
+    decimals: 0,
+    description: "Binnenlandse instroom min binnenlandse uitstroom. Een positief saldo betekent dat meer mensen vanuit andere Belgische gemeenten naar de gemeente verhuisden dan omgekeerd.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "internationalImmigration",
+    label: "Internationale immigratie",
+    shortLabel: "Internationale immigratie",
+    unit: "migratiebewegingen/jaar",
+    decimals: 0,
+    description: "Aantal geregistreerde internationale immigratiebewegingen per kalenderjaar, inclusief klassieke immigratie, wijzigingen van register naar de gemeente en herinschrijvingen. Dit zijn bewegingen, geen unieke personen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "internationalEmigration",
+    label: "Internationale emigratie",
+    shortLabel: "Internationale emigratie",
+    unit: "migratiebewegingen/jaar",
+    decimals: 0,
+    description: "Aantal geregistreerde internationale emigratiebewegingen per kalenderjaar, inclusief klassieke emigratie, wijzigingen van register uit de gemeente en ambtshalve schrappingen. Dit zijn bewegingen, geen unieke personen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "internationalMigrationBalance",
+    label: "Saldo internationale migratie",
+    shortLabel: "Saldo internationale migratie",
+    unit: "migratiebewegingen/jaar",
+    decimals: 0,
+    description: "Internationale immigratie min internationale emigratie per kalenderjaar. De totalen omvatten de administratieve registerwijzigingen die Statbel in de bron opneemt.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -264,6 +323,24 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "bornAbroadShare") {
     return getPopulationOriginSeries(getMunicipalPopulationOrigin(m.id), "bornAbroadShare");
   }
+  if (id === "internalMigrationIn") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internalIn");
+  }
+  if (id === "internalMigrationOut") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internalOut");
+  }
+  if (id === "internalMigrationBalance") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internalBalance");
+  }
+  if (id === "internationalImmigration") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internationalIn");
+  }
+  if (id === "internationalEmigration") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internationalOut");
+  }
+  if (id === "internationalMigrationBalance") {
+    return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internationalBalance");
+  }
   return [];
 }
 
@@ -280,12 +357,13 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "nationalityAcquisitions") return [...NATIONALITY_ACQUISITION_YEARS];
   if (indicator === "nonBelgianResidents" || indicator === "nonBelgianShare") return [...NATIONALITY_POPULATION_YEARS];
   if (indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare") return [...POPULATION_ORIGIN_YEARS];
+  if (indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance") return [...POPULATION_MOVEMENT_YEARS];
   if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {

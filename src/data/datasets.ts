@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "36 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "37 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -561,6 +561,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2022–2026",
     license: "Fedasil-publicatie; geen afzonderlijke open-datalicentie vastgesteld.",
     sourceUrl: "https://www.fedasil.be/sites/default/files/content/download/files/opvangnetwerk%20Fedasil%2020261201.pdf",
+  },
+  {
+    id: "statbel-population-movement",
+    title: "Binnenlandse en internationale bevolkingsstromen per gemeente",
+    source: "statbel",
+    theme: "Migratie en asiel",
+    description: "Jaarlijkse geregistreerde interne verhuisbewegingen en internationale immigratie/emigratie, inclusief de registerwijzigingen die Statbel in de totalen opneemt. De gemeentelijke reeksen zijn geharmoniseerd naar de huidige 565 gemeenten; officiële gewest-, provincie- en België-aggregaten worden afzonderlijk gebruikt.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten, Duitstalige Gemeenschap (afgeleide netto-aggregaten) en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks; update na Statbel-publicatie",
+    feeds: ["Statistieken · Migratie en asiel", "Gemeenteprofiel · Migratie"],
+    status: "validated",
+    referencePeriod: "1992–2025",
+    license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.2%20Loop%20van%20de%20bevolking/pop1992-mov_en.xlsx",
   },
 ];
 
