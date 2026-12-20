@@ -42,6 +42,7 @@ const REGION_LABELS: Record<Region, string> = {
 };
 
 export const STATBEL_EDUCATION_METADATA = generated.metadata;
+export const STATBEL_EDUCATION_REGIONAL_METADATA = generated.regionalIndicators;
 
 function clonePoints<T extends { values: StatbelEducationAttainmentPoint[] }>(source: T): T {
   return {
