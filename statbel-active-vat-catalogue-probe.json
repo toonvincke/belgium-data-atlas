@@ -1,4 +1,132 @@
 {
+  "pageResults": [
+    {
+      "url": "https://statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15",
+      "status": 200,
+      "bytes": 92046,
+      "anchors": [
+        {
+          "href": "/en/open-data/enterprises-subject-vat-according-legal-form-15",
+          "text": "EN "
+        },
+        {
+          "href": "/en/themes/enterprises/vat-registered-businesses",
+          "text": "VAT-registered businesses "
+        },
+        {
+          "href": "/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
+          "text": "VAT-registered enterprises "
+        },
+        {
+          "href": "/en/themes/enterprises/vat-registered-businesses/migrations-vat-registered-enterprises",
+          "text": "Migrations of VAT-registered enterprises "
+        },
+        {
+          "href": "/en/themes/enterprises/vat-registered-businesses/survivals-vat-registered-enterprises",
+          "text": "Survivals of VAT-registered enterprises "
+        },
+        {
+          "href": "/en/themes/enterprises/vat-registered-businesses/statistics-number-vat-units-monthly",
+          "text": "Statistics on the number of VAT units (monthly) "
+        },
+        {
+          "href": "/en/themes/households/poverty-and-living-conditions/material-and-social-deprivation",
+          "text": "Material and social deprivation "
+        },
+        {
+          "href": "/en/themes/households/poverty-and-living-conditions/focus-living-conditions/material-deprivation",
+          "text": "Material deprivation specific to children "
+        },
+        {
+          "href": "/en/themes/indicators/turnover/turnover-services-sector-according-vat-returns",
+          "text": "Turnover in the services sector (according to VAT returns) "
+        },
+        {
+          "href": "/en/themes/datalab/monthly-evolution-vat-registered-enterprises-30-days-activity",
+          "text": "Monthly evolution VAT-registered enterprises, 30 days by activity "
+        },
+        {
+          "href": "https://www.facebook.com/sharer/sharer.php?u=https%3A//statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15",
+          "text": " "
+        },
+        {
+          "href": "https://www.linkedin.com/shareArticle?url=https%3A//statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15&title=Enterprises%20subject%20to%20VAT%20according%20to%20legal%20form",
+          "text": " "
+        },
+        {
+          "href": "https://x.com/intent/tweet?text=Enterprises%20subject%20to%20VAT%20according%20to%20legal%20form&url=https%3A//statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15",
+          "text": " "
+        },
+        {
+          "href": "mailto:?subject=Enterprises%20subject%20to%20VAT%20according%20to%20legal%20form&body=https%3A//statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15",
+          "text": " "
+        },
+        {
+          "href": "https://statbel.fgov.be/en/open-data/enterprises-subject-vat-according-legal-form-15#print",
+          "text": " "
+        },
+        {
+          "href": "/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_EN.pdf",
+          "text": "Variables "
+        },
+        {
+          "href": "/sites/default/files/files/metadata/T38.STAT_DTST_997.CTAC_ORG_1.DIFF_LVL_1.EN.pdf",
+          "text": "Annual evolution of VAT-registered enterprises "
+        },
+        {
+          "href": "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
+          "text": "Statbel "
+        },
+        {
+          "href": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_Nace2008_2025.zip",
+          "text": "MDB Nacebel 2008 (ZIP) "
+        },
+        {
+          "href": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_Nace2025_2025.zip",
+          "text": "MDB Nacebel 2025 (ZIP) "
+        }
+      ]
+    },
+    {
+      "url": "https://statbel.fgov.be/fr/open-data/entreprises-assujetties-la-tva-par-forme-juridique-15",
+      "status": 200,
+      "bytes": 129001,
+      "anchors": [
+        {
+          "href": "/en/open-data/enterprises-subject-vat-according-legal-form-15",
+          "text": "EN "
+        },
+        {
+          "href": "/fr/themes/menages/pauvrete-et-conditions-de-vie/privation-materielle-et-sociale",
+          "text": "Privation matérielle et sociale "
+        },
+        {
+          "href": "/fr/themes/menages/pauvrete-et-conditions-de-vie/focus-sur-les-conditions-de-vie/privation-materielle",
+          "text": "Privation matérielle spécifique des enfants "
+        },
+        {
+          "href": "https://statbel.fgov.be/fr/themes/menages/pauvrete-et-conditions-de-vie/risque-de-pauvrete-ou-dexclusion-sociale#panel-12",
+          "text": "Privation matérielle sévère "
+        },
+        {
+          "href": "/fr/themes/sdg/industrie-innovation-et-infrastructure",
+          "text": "Industrie, innovation et infrastructure "
+        },
+        {
+          "href": "/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_EN.pdf",
+          "text": "Variables "
+        },
+        {
+          "href": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_Nace2008_2025.zip",
+          "text": "MDB Nacebel 2008 (ZIP) "
+        },
+        {
+          "href": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_Nace2025_2025.zip",
+          "text": "MDB Nacebel 2025 (ZIP) "
+        }
+      ]
+    }
+  ],
   "2019Archive": {
     "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_2019.zip",
     "bytes": 1639136,
