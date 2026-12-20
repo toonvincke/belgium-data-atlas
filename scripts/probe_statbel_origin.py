@@ -154,7 +154,6 @@ def main() -> None:
         for code in current_ids
     }
     aggregate_latest: dict[str, dict[str, list[int]]] = {}
-    latest_source_rows: dict[str, dict[int, list[int]]] = {}
 
     for year in YEARS:
         sheet = workbook[str(year)]
@@ -283,18 +282,9 @@ def main() -> None:
                     for province, code in PROVINCE_CODES.items()
                 },
                 "germanSpeakingCommunity": {
-                    key: sum(aggregated[code][index] for code in GERMAN_SPEAKING_COMMUNITY_CODES)
-                    for index, key in enumerate([
-                        "belgianBackgroundBornInBelgium", "belgianBackgroundBornAbroad", "belgianBackgroundTotal",
-                        "belgianForeignBackgroundBornInBelgium", "belgianForeignBackgroundBornAbroad", "belgianForeignBackgroundTotal",
-                        "nonBelgianBornInBelgium", "nonBelgianBornAbroad", "nonBelgianTotal",
-                        "totalBornInBelgium", "totalBornAbroad", "totalPopulation",
-                    ])
+                    key: sum(harmonised[code][key][-1] for code in GERMAN_SPEAKING_COMMUNITY_CODES)
+                    for key in harmonised[next(iter(current_ids))]
                 },
-            }
-            latest_source_rows = {
-                code: {int(row_code): values for row_code, values in aggregate_rows.items()}
-                for code in ("belgium",)
             }
 
     workbook.close()
