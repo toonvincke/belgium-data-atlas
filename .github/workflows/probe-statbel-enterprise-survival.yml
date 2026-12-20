@@ -22,5 +22,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: statbel-enterprise-survival-probe
-          path: statbel-enterprise-survival-probe.json
+          path: |
+            statbel-enterprise-survival-probe.json
+            statbel-survival-source.zip
           if-no-files-found: error
