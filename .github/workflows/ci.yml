@@ -42,7 +42,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: statbel-nationality-change-probe
-          path: artifacts/statbel-nationality-change-probe.json
+          path: |
+            artifacts/statbel-nationality-change-probe.json
+            artifacts/pop-naturalisation_NL.xlsx
           if-no-files-found: error
 
   verify:
