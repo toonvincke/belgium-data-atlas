@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "32 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "33 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -501,6 +501,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "DVZ 2016–2025; CGVS 2019–2025",
     license: "Officiële gepubliceerde aggregaten; geen afzonderlijke open-datalicentie voor de PDF-tabellen geïdentificeerd. Bewaar bronvermelding en directe publicatielinks; alleen geaggregeerde cijfers worden opgenomen.",
     sourceUrl: "https://dofi.ibz.be/sites/default/files/2026-03/STAT_IB-DPI_NL_2016-2025.pdf",
+  },
+  {
+    id: "statbel-nationality-acquisitions",
+    title: "Verwerving van de Belgische nationaliteit per gemeente",
+    source: "statbel",
+    theme: "Migratie en asiel",
+    description: "Jaarlijks aantal personen dat de Belgische nationaliteit verwerft, per gemeente, provincie, gewest en België. De bron omvat meerdere wettelijke routes en is geen telling van uitsluitend naturalisaties; verliezen zijn niet inbegrepen.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks; update na Statbel-publicatie",
+    feeds: ["Statistieken · Migratie en asiel", "Gemeenteprofiel · Migratie"],
+    status: "validated",
+    referencePeriod: "1992–2025",
+    license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.7%20Nationaliteitswijzigingen/pop-naturalisation_NL.xlsx",
   },
 ];
 
