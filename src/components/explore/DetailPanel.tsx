@@ -65,6 +65,10 @@ import {
   getRoadSafetySeries,
   getRoadSafetyLatest,
   ROAD_SAFETY_METADATA,
+  getSafetyMonitorContext,
+  getSafetyMonitorSeries,
+  getSafetyMonitorLatest,
+  SAFETY_MONITOR_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -220,6 +224,11 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const roadSafetyCasualtiesLatest = getRoadSafetyLatest(roadSafetyMunicipality, "seriousCasualtiesPer100Km");
   const roadSafetyRegionAccidents = getRoadSafetyLatest(roadSafetyContext.region, "accidentsPer100Km");
   const roadSafetyRegionCasualties = getRoadSafetyLatest(roadSafetyContext.region, "seriousCasualtiesPer100Km");
+  const safetyMonitorContext = getSafetyMonitorContext(m.province, m.region);
+  const safetyFeelingLatest = getSafetyMonitorLatest(safetyMonitorContext, "feelingUnsafe");
+  const safetyAvoidLatest = getSafetyMonitorLatest(safetyMonitorContext, "avoidPlaces");
+  const safetyFeelingTrend = getSafetyMonitorSeries(m.region, "feelingUnsafe");
+  const safetyAvoidTrend = getSafetyMonitorSeries(m.region, "avoidPlaces");
   const earlyLeavers = getEducationSeriesWithRegionFallback(
     educationContext.province?.earlyLeavers ?? [],
     educationContext.region.earlyLeavers,
@@ -681,6 +690,41 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             Statbel · verkeersongevallen <ArrowUpRight className="size-3" aria-hidden />
           </a>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {safetyFeelingLatest && safetyAvoidLatest && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Veiligheidsbeleving</SectionLabel>
+            <span className="text-[0.625rem] text-subtle">Veiligheidsmonitor · 2024</span>
+          </div>
+          <p className="mb-2 text-[0.625rem] text-muted-foreground">
+            {safetyMonitorContext.geographyLevel === "province" ? `Provincie ${safetyMonitorContext.geography.name}` : `Gewest ${safetyMonitorContext.geography.name}`}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Voelt zich vaak of altijd onveilig</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, safetyFeelingLatest.oftenOrAlways)}%</p>
+              <p className="mt-0.5 text-[0.625rem] text-muted-foreground">n = {safetyFeelingLatest.sampleN.toLocaleString("nl-BE")}</p>
+              <p className="mt-1 text-[0.5625rem] text-muted-foreground">Gewesttrend · 2018–2024</p>
+              <div className="mt-2"><Sparkline series={safetyFeelingTrend} /></div>
+            </div>
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Mijdt vaak of altijd bepaalde plekken</p>
+              <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, safetyAvoidLatest.oftenOrAlways)}%</p>
+              <p className="mt-0.5 text-[0.625rem] text-muted-foreground">n = {safetyAvoidLatest.sampleN.toLocaleString("nl-BE")}</p>
+              <p className="mt-1 text-[0.5625rem] text-muted-foreground">Gewesttrend · 2018–2024</p>
+              <div className="mt-2"><Sparkline series={safetyAvoidTrend} /></div>
+            </div>
+          </div>
+          <p className="mt-2 text-[0.625rem] leading-relaxed text-muted-foreground">
+            {SAFETY_MONITOR_METADATA.methodologyNote} {SAFETY_MONITOR_METADATA.geographyNote}
+          </p>
+          <a href={SAFETY_MONITOR_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Federale Politie · Veiligheidsmonitor 2024 <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+          <SourceTag source="federalPolice" status="actual" className="mt-2 block" />
         </section>
       )}
 
