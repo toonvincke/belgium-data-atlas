@@ -49,6 +49,13 @@ import {
   getPovertyLatest,
   POVERTY_INDICATORS,
   POVERTY_METADATA,
+  getEducationContext,
+  getEducationLatest,
+  getEducationSeriesWithRegionFallback,
+  EDUCATION_AGE_BANDS,
+  EDUCATION_LEVELS,
+  EDUCATION_METADATA,
+  EDUCATION_ORIENTATION_LABELS,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -187,6 +194,16 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const regionalWageSeries = getRegionalWageSeries(m.region);
   const regionalWageLatest = getRegionalWageLatest(m.region);
   const povertyContext = getPovertyContext(m.province, m.region);
+  const educationContext = getEducationContext(m.province, m.region);
+  const educationGeography = educationContext.province ?? educationContext.region;
+  const earlyLeavers = getEducationSeriesWithRegionFallback(
+    educationContext.province?.earlyLeavers ?? [],
+    educationContext.region.earlyLeavers,
+  );
+  const lifelongLearning = getEducationSeriesWithRegionFallback(
+    educationContext.province?.lifelongLearning ?? [],
+    educationContext.region.lifelongLearning,
+  );
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -423,6 +440,165 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           Statbel · EU-SILC <ArrowUpRight className="size-3" aria-hidden />
         </a>
         <SourceTag source="statbel" status="actual" className="mt-2 block" />
+      </section>
+
+      <section>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <SectionLabel>Onderwijs</SectionLabel>
+          <span className="text-[0.625rem] tabular-nums text-subtle">EU-LFS · 2025 / UOE · 2024</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2 rounded-sm border border-border bg-card p-3">
+            <p className="text-xs font-semibold">Hoogst behaald onderwijsniveau · 25–64 jaar</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([
+                { id: "low", label: "Laag" },
+                { id: "medium", label: "Gemiddeld" },
+                { id: "high", label: "Hoog" },
+              ] as const).map(({ id, label }) => {
+                const latest = getEducationLatest(educationGeography.attainment[id]);
+                return (
+                  <div key={id} className="rounded-sm bg-background p-2">
+                    <p className="text-[0.625rem] text-muted-foreground">{label}</p>
+                    <p className="mt-1 text-lg font-extrabold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</p>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[0.625rem] text-muted-foreground">{educationGeography.name} · {getEducationLatest(educationGeography.attainment.high)?.year}</p>
+            <div className="mt-2"><Sparkline series={educationGeography.attainment.high} /></div>
+          </div>
+          {[
+            {
+              label: "Vroegtijdige schoolverlaters · 18–24 jaar",
+              selected: earlyLeavers,
+              unit: "%",
+            },
+            {
+              label: "Deelname aan levenslang leren · 25–64 jaar",
+              selected: lifelongLearning,
+              unit: "%",
+            },
+          ].map(({ label, selected, unit }) => {
+            const latest = getEducationLatest(selected.series);
+            return (
+              <div key={label} className="rounded-sm border border-border bg-card p-3">
+                <p className="text-xs leading-snug text-muted-foreground">{label}</p>
+                <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}{unit}</p>
+                <p className="text-[0.625rem] text-muted-foreground">{selected.geography === "province" ? educationContext.province?.name : educationContext.region.name} · {latest?.year}</p>
+                <div className="mt-2"><Sparkline series={selected.series} /></div>
+              </div>
+            );
+          })}
+          <div className="rounded-sm border border-border bg-card p-3">
+            <p className="text-xs leading-snug text-muted-foreground">Concentratie tertiaire studenten</p>
+            <p className="mt-1 text-xl font-extrabold tabular-nums">{formatValue({ decimals: 2 }, getEducationLatest(educationGeography.tertiaryStudentConcentration)?.value)}×</p>
+            <p className="text-[0.625rem] text-muted-foreground">{educationGeography.name} · {getEducationLatest(educationGeography.tertiaryStudentConcentration)?.year}</p>
+            <div className="mt-2"><Sparkline series={educationGeography.tertiaryStudentConcentration} /></div>
+          </div>
+        </div>
+        <details className="group mt-2 rounded-sm border border-border bg-card">
+          <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-primary">
+            Bekijk inschrijvingen, leeftijd, studierichtingen en participatie
+          </summary>
+          <div className="space-y-3 border-t border-border p-3">
+            <div>
+              <p className="mb-2 text-xs font-semibold">Leerlingen en studenten naar onderwijsniveau · {getEducationLatest(educationGeography.enrolmentByLevel.prePrimaryToTertiary)?.year}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {EDUCATION_LEVELS.map(({ id, label }) => {
+                  const latest = getEducationLatest(educationGeography.enrolmentByLevel[id]);
+                  return (
+                    <div key={id} className="rounded-sm border border-border bg-background p-2">
+                      <p className="text-[0.625rem] leading-snug text-muted-foreground">{label}</p>
+                      <p className="mt-1 text-sm font-bold tabular-nums">{latest ? formatValue({ decimals: 0 }, latest.value) : "n.b."}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold">Ingeschreven leerlingen en studenten naar leeftijd · {getEducationLatest(educationGeography.enrolmentByAge.age6to11)?.year}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {EDUCATION_AGE_BANDS.map(({ id, label }) => {
+                  const latest = getEducationLatest(educationGeography.enrolmentByAge[id]);
+                  return (
+                    <div key={id} className="flex items-center justify-between gap-2 border-b border-border py-1">
+                      <span className="text-[0.6875rem] text-muted-foreground">{label}</span>
+                      <span className="text-xs font-semibold tabular-nums">{latest ? formatValue({ decimals: 0 }, latest.value) : "n.b."}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold">Algemene en beroepsgerichte studierichtingen · hoger secundair</p>
+              <div className="grid grid-cols-2 gap-2">
+                {(["upperSecondaryGeneral", "upperSecondaryVocational"] as const).map((id) => {
+                  const latest = getEducationLatest(educationGeography.orientation[id]);
+                  return (
+                    <div key={id} className="rounded-sm border border-border bg-background p-2">
+                      <p className="text-[0.625rem] text-muted-foreground">{EDUCATION_ORIENTATION_LABELS[id]}</p>
+                      <p className="mt-1 text-base font-bold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">{latest?.year}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold">Participatiegraad naar leeftijd · gewestniveau</p>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { id: "age4", label: "4 jaar" },
+                  { id: "age15to24", label: "15–24 jaar" },
+                  { id: "age17", label: "17 jaar" },
+                  { id: "age20to24", label: "20–24 jaar" },
+                ] as const).map(({ id, label }) => {
+                  const latest = getEducationLatest(educationContext.region.participationByAge[id]);
+                  return (
+                    <div key={id} className="rounded-sm border border-border bg-background p-2">
+                      <p className="text-[0.625rem] text-muted-foreground">{label}</p>
+                      <p className="mt-1 text-base font-bold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">{latest?.year}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold">Participatiegraad naar onderwijsniveau · gewestniveau</p>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { id: "prePrimaryToTertiary", label: "Preprimair tot tertiair" },
+                  { id: "primaryLowerSecondary", label: "Primair en lager secundair" },
+                  { id: "tertiary", label: "Tertiair" },
+                ] as const).map(({ id, label }) => {
+                  const latest = getEducationLatest(educationContext.region.participationByLevel[id]);
+                  return (
+                    <div key={id} className="rounded-sm border border-border bg-background p-2">
+                      <p className="text-[0.625rem] text-muted-foreground">{label}</p>
+                      <p className="mt-1 text-base font-bold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">{latest?.year}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
+              {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote}
+            </p>
+            <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
+              {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.orientationNote} {EDUCATION_METADATA.participationNote}
+            </p>
+            <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
+              {EDUCATION_METADATA.flagLabels.b} · {EDUCATION_METADATA.flagLabels.d} {EDUCATION_METADATA.capacityNote}
+            </p>
+          </div>
+        </details>
+        <a href={EDUCATION_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+          Eurostat · onderwijs en opleiding <ArrowUpRight className="size-3" aria-hidden />
+        </a>
+        <SourceTag source="eurostat" status="actual" className="mt-2 block" />
       </section>
 
       {fiscalIncomeContext && (
