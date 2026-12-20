@@ -21,7 +21,7 @@ export const FEDASIL_RECEPTION_LATEST = {
   capacity: 32692,
   occupiedPersons: 30089,
   occupancyRate: 92,
-  collectiveCentres: 101,
+  receptionCentres: 101,
 } as const;
 
 export function getFedasilCapacitySeries() {
