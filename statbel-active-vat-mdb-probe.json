@@ -7,24 +7,133 @@
       "mdbFile": "TF_VAT_NACE_2008.MDB",
       "table": "TF_VAT_NACE_2008",
       "dataRows": 255270,
-      "dimensionMunicipalityCount": 583,
+      "dimensionRowCount": 639,
+      "dimensionLevelCounts": {
+        "0": 2,
+        "1": 3,
+        "2": 10,
+        "3": 43,
+        "4": 581
+      },
+      "sourceMunicipalityCodeCount": 581,
       "sourceCodeCount": 583,
       "sourceCodesWithoutMunicipalityDimension": [],
-      "mappedCurrentMunicipalityCount": 567,
+      "mappedCurrentMunicipalityCount": 565,
       "missingCurrentMunicipalityCodes": [],
-      "unexpectedMappedCodes": [
-        "-----",
-        "XXXXX"
-      ],
-      "duplicateTargetCodesFromHistoricalMergers": 0,
-      "sumActiveUnitsMappedMunicipalities": 755654,
-      "sampleCurrentTotals": {
+      "unexpectedMappedCodes": [],
+      "specialCodeRows": {
+        "-----": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "-----",
+          "TX_ADM_DSTR_DESCR_NL": "Buitenland",
+          "TX_ADM_DSTR_DESCR_FR": "Etranger",
+          "TX_ADM_DSTR_DESCR_EN": "Foreigner",
+          "CD_PROV_REFNIS": "-----",
+          "TX_PROV_DESCR_NL": "Buitenland",
+          "TX_PROV_DESCR_FR": "Etranger",
+          "TX_PROV_DESCR_EN": "Foreigner",
+          "CD_RGN_REFNIS": "-----",
+          "TX_RGN_DESCR_NL": "Buitenland",
+          "TX_RGN_DESCR_FR": "Etranger",
+          "TX_RGN_DESCR_EN": "Foreigner",
+          "CD_REFNIS": "-----",
+          "TX_MUNTY_DESCR_NL": "Buitenland",
+          "TX_MUNTY_DESCR_FR": "Etranger",
+          "TX_MUNTY_DESCR_EN": "Foreigner"
+        },
+        "XXXXX": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "XXXXX",
+          "TX_ADM_DSTR_DESCR_NL": "Onbekend",
+          "TX_ADM_DSTR_DESCR_FR": "Non attribué",
+          "TX_ADM_DSTR_DESCR_EN": "Unknown",
+          "CD_PROV_REFNIS": "XXXXX",
+          "TX_PROV_DESCR_NL": "Onbekend",
+          "TX_PROV_DESCR_FR": "Non attribué",
+          "TX_PROV_DESCR_EN": "Unknown",
+          "CD_RGN_REFNIS": "XXXXX",
+          "TX_RGN_DESCR_NL": "Onbekend",
+          "TX_RGN_DESCR_FR": "Non attribué",
+          "TX_RGN_DESCR_EN": "Unknown",
+          "CD_REFNIS": "XXXXX",
+          "TX_MUNTY_DESCR_NL": "Onbekend",
+          "TX_MUNTY_DESCR_FR": "Non attribué",
+          "TX_MUNTY_DESCR_EN": "Unknown"
+        }
+      },
+      "specialCodeActiveUnitCounts": {
         "-----": 9008,
+        "XXXXX": 198
+      },
+      "duplicateTargetCodesFromHistoricalMergers": {
+        "44088": [
+          "44043",
+          "44040"
+        ],
+        "46030": [
+          "46013",
+          "11056",
+          "46003"
+        ],
+        "11002": [
+          "11007",
+          "11002"
+        ],
+        "71071": [
+          "71057",
+          "71069"
+        ],
+        "37022": [
+          "37007",
+          "37015"
+        ],
+        "23106": [
+          "23032",
+          "23024",
+          "23023"
+        ],
+        "73111": [
+          "73009",
+          "73083"
+        ],
+        "44087": [
+          "44073",
+          "44034"
+        ],
+        "82039": [
+          "82005",
+          "82003"
+        ],
+        "73110": [
+          "73032",
+          "73006"
+        ],
+        "44086": [
+          "44012",
+          "44048"
+        ],
+        "37021": [
+          "37012",
+          "37018"
+        ],
+        "46029": [
+          "46014",
+          "44045"
+        ],
+        "71072": [
+          "71022",
+          "73040"
+        ]
+      },
+      "sumActiveUnitsMappedMunicipalities": 746448,
+      "sampleCurrentTotals": {
         "11001": 1301,
         "11002": 33503,
         "11004": 934,
-        "11005": 848
-      }
+        "11005": 848,
+        "11008": 2802
+      },
+      "mappedTotalMatches565": true
     },
     "2016": {
       "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_2016.zip",
@@ -32,24 +141,156 @@
       "mdbFile": "TF_VAT_NACE_2016.MDB",
       "table": "TF_VAT_NACE_2016",
       "dataRows": 291806,
-      "dimensionMunicipalityCount": 591,
+      "dimensionRowCount": 591,
+      "dimensionLevelCounts": {
+        "": 591
+      },
+      "sourceMunicipalityCodeCount": 589,
       "sourceCodeCount": 591,
       "sourceCodesWithoutMunicipalityDimension": [],
-      "mappedCurrentMunicipalityCount": 567,
+      "mappedCurrentMunicipalityCount": 565,
       "missingCurrentMunicipalityCodes": [],
-      "unexpectedMappedCodes": [
-        "-----",
-        "XXXXX"
-      ],
-      "duplicateTargetCodesFromHistoricalMergers": 0,
-      "sumActiveUnitsMappedMunicipalities": 905903,
-      "sampleCurrentTotals": {
+      "unexpectedMappedCodes": [],
+      "specialCodeRows": {
+        "-----": {
+          "CD_REFNIS": "-----",
+          "TX_MUNTY_DESCR_NL": "",
+          "TX_MUNTY_DESCR_FR": "",
+          "TX_MUNTY_DESCR_EN": "",
+          "CD_DSTR_REFNIS": "",
+          "TX_ADM_DSTR_DESCR_NL": "",
+          "TX_ADM_DSTR_DESCR_FR": "",
+          "TX_ADM_DSTR_DESCR_EN": "",
+          "CD_PROV_REFNIS": "",
+          "TX_PROV_DESCR_NL": "",
+          "TX_PROV_DESCR_FR": "",
+          "TX_PROV_DESCR_EN": "",
+          "CD_RGN_REFNIS": "",
+          "TX_RGN_DESCR_NL": "Buitenland",
+          "TX_RGN_DESCR_FR": "Etranger",
+          "TX_RGN_DESCR_EN": "Foreigner"
+        },
+        "XXXXX": {
+          "CD_REFNIS": "XXXXX",
+          "TX_MUNTY_DESCR_NL": "",
+          "TX_MUNTY_DESCR_FR": "",
+          "TX_MUNTY_DESCR_EN": "",
+          "CD_DSTR_REFNIS": "",
+          "TX_ADM_DSTR_DESCR_NL": "",
+          "TX_ADM_DSTR_DESCR_FR": "",
+          "TX_ADM_DSTR_DESCR_EN": "",
+          "CD_PROV_REFNIS": "",
+          "TX_PROV_DESCR_NL": "",
+          "TX_PROV_DESCR_FR": "",
+          "TX_PROV_DESCR_EN": "",
+          "CD_RGN_REFNIS": "",
+          "TX_RGN_DESCR_NL": "Onbekend",
+          "TX_RGN_DESCR_FR": "Non attribué",
+          "TX_RGN_DESCR_EN": "Unknown"
+        }
+      },
+      "specialCodeActiveUnitCounts": {
         "-----": 16215,
+        "XXXXX": 53
+      },
+      "duplicateTargetCodesFromHistoricalMergers": {
+        "44088": [
+          "44043",
+          "44040"
+        ],
+        "46030": [
+          "46013",
+          "11056",
+          "46003"
+        ],
+        "11002": [
+          "11007",
+          "11002"
+        ],
+        "12041": [
+          "12030",
+          "12034"
+        ],
+        "71071": [
+          "71057",
+          "71069"
+        ],
+        "37022": [
+          "37007",
+          "37015"
+        ],
+        "23106": [
+          "23032",
+          "23024",
+          "23023"
+        ],
+        "73111": [
+          "73009",
+          "73083"
+        ],
+        "44084": [
+          "44001",
+          "44029"
+        ],
+        "44087": [
+          "44073",
+          "44034"
+        ],
+        "82039": [
+          "82005",
+          "82003"
+        ],
+        "73110": [
+          "73032",
+          "73006"
+        ],
+        "44086": [
+          "44012",
+          "44048"
+        ],
+        "44083": [
+          "44049",
+          "44011"
+        ],
+        "72043": [
+          "72029",
+          "72025"
+        ],
+        "45068": [
+          "45057",
+          "45017"
+        ],
+        "72042": [
+          "71047",
+          "72040"
+        ],
+        "37021": [
+          "37012",
+          "37018"
+        ],
+        "46029": [
+          "46014",
+          "44045"
+        ],
+        "71072": [
+          "71022",
+          "73040"
+        ],
+        "44085": [
+          "44036",
+          "44080",
+          "44072"
+        ]
+      },
+      "sumActiveUnitsMappedMunicipalities": 889635,
+      "sampleCurrentTotals": {
         "11001": 1517,
         "11002": 40852,
         "11004": 1164,
-        "11005": 975
-      }
+        "11005": 975,
+        "11008": 3677
+      },
+      "mappedTotalMatches565": true
     },
     "2020": {
       "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_2020.zip",
@@ -57,24 +298,133 @@
       "mdbFile": "TF_VAT_NACE_2020.MDB",
       "table": "TF_VAT_NACE_2020",
       "dataRows": 307440,
-      "dimensionMunicipalityCount": 583,
+      "dimensionRowCount": 639,
+      "dimensionLevelCounts": {
+        "0": 2,
+        "1": 3,
+        "2": 10,
+        "3": 43,
+        "4": 581
+      },
+      "sourceMunicipalityCodeCount": 581,
       "sourceCodeCount": 583,
       "sourceCodesWithoutMunicipalityDimension": [],
-      "mappedCurrentMunicipalityCount": 567,
+      "mappedCurrentMunicipalityCount": 565,
       "missingCurrentMunicipalityCodes": [],
-      "unexpectedMappedCodes": [
-        "-----",
-        "XXXXX"
-      ],
-      "duplicateTargetCodesFromHistoricalMergers": 0,
-      "sumActiveUnitsMappedMunicipalities": 1050768,
-      "sampleCurrentTotals": {
+      "unexpectedMappedCodes": [],
+      "specialCodeRows": {
+        "-----": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "-----",
+          "TX_ADM_DSTR_DESCR_NL": "Buitenland",
+          "TX_ADM_DSTR_DESCR_FR": "Etranger",
+          "TX_ADM_DSTR_DESCR_EN": "Foreigner",
+          "CD_PROV_REFNIS": "-----",
+          "TX_PROV_DESCR_NL": "Buitenland",
+          "TX_PROV_DESCR_FR": "Etranger",
+          "TX_PROV_DESCR_EN": "Foreigner",
+          "CD_RGN_REFNIS": "-----",
+          "TX_RGN_DESCR_NL": "Buitenland",
+          "TX_RGN_DESCR_FR": "Etranger",
+          "TX_RGN_DESCR_EN": "Foreigner",
+          "CD_REFNIS": "-----",
+          "TX_MUNTY_DESCR_NL": "Buitenland",
+          "TX_MUNTY_DESCR_FR": "Etranger",
+          "TX_MUNTY_DESCR_EN": "Foreigner"
+        },
+        "XXXXX": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "XXXXX",
+          "TX_ADM_DSTR_DESCR_NL": "Onbekend",
+          "TX_ADM_DSTR_DESCR_FR": "Non attribué",
+          "TX_ADM_DSTR_DESCR_EN": "Unknown",
+          "CD_PROV_REFNIS": "XXXXX",
+          "TX_PROV_DESCR_NL": "Onbekend",
+          "TX_PROV_DESCR_FR": "Non attribué",
+          "TX_PROV_DESCR_EN": "Unknown",
+          "CD_RGN_REFNIS": "XXXXX",
+          "TX_RGN_DESCR_NL": "Onbekend",
+          "TX_RGN_DESCR_FR": "Non attribué",
+          "TX_RGN_DESCR_EN": "Unknown",
+          "CD_REFNIS": "XXXXX",
+          "TX_MUNTY_DESCR_NL": "Onbekend",
+          "TX_MUNTY_DESCR_FR": "Non attribué",
+          "TX_MUNTY_DESCR_EN": "Unknown"
+        }
+      },
+      "specialCodeActiveUnitCounts": {
         "-----": 21652,
+        "XXXXX": 48
+      },
+      "duplicateTargetCodesFromHistoricalMergers": {
+        "44088": [
+          "44043",
+          "44040"
+        ],
+        "46030": [
+          "46013",
+          "11056",
+          "46003"
+        ],
+        "11002": [
+          "11007",
+          "11002"
+        ],
+        "71071": [
+          "71057",
+          "71069"
+        ],
+        "37022": [
+          "37007",
+          "37015"
+        ],
+        "23106": [
+          "23032",
+          "23024",
+          "23023"
+        ],
+        "73111": [
+          "73009",
+          "73083"
+        ],
+        "44087": [
+          "44073",
+          "44034"
+        ],
+        "82039": [
+          "82005",
+          "82003"
+        ],
+        "73110": [
+          "73032",
+          "73006"
+        ],
+        "44086": [
+          "44012",
+          "44048"
+        ],
+        "37021": [
+          "37012",
+          "37018"
+        ],
+        "46029": [
+          "46014",
+          "44045"
+        ],
+        "71072": [
+          "71022",
+          "73040"
+        ]
+      },
+      "sumActiveUnitsMappedMunicipalities": 1029068,
+      "sampleCurrentTotals": {
         "11001": 1723,
         "11002": 49296,
         "11004": 1379,
-        "11005": 1178
-      }
+        "11005": 1178,
+        "11008": 4231
+      },
+      "mappedTotalMatches565": true
     },
     "2024": {
       "url": "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/TF_VAT_NACE_MDB_2024.zip",
@@ -82,24 +432,74 @@
       "mdbFile": "TF_VAT_NACE_2024.MDB",
       "table": "TF_VAT_NACE_2024",
       "dataRows": 317222,
-      "dimensionMunicipalityCount": 567,
+      "dimensionRowCount": 623,
+      "dimensionLevelCounts": {
+        "0": 2,
+        "1": 3,
+        "2": 10,
+        "3": 43,
+        "4": 565
+      },
+      "sourceMunicipalityCodeCount": 565,
       "sourceCodeCount": 567,
       "sourceCodesWithoutMunicipalityDimension": [],
-      "mappedCurrentMunicipalityCount": 567,
+      "mappedCurrentMunicipalityCount": 565,
       "missingCurrentMunicipalityCodes": [],
-      "unexpectedMappedCodes": [
-        "-----",
-        "XXXXX"
-      ],
-      "duplicateTargetCodesFromHistoricalMergers": 0,
-      "sumActiveUnitsMappedMunicipalities": 1187819,
-      "sampleCurrentTotals": {
+      "unexpectedMappedCodes": [],
+      "specialCodeRows": {
+        "-----": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "-----",
+          "TX_ADM_DSTR_DESCR_NL": "Buitenland",
+          "TX_ADM_DSTR_DESCR_FR": "Etranger",
+          "TX_ADM_DSTR_DESCR_EN": "Foreigner",
+          "CD_PROV_REFNIS": "-----",
+          "TX_PROV_DESCR_NL": "Buitenland",
+          "TX_PROV_DESCR_FR": "Etranger",
+          "TX_PROV_DESCR_EN": "Foreigner",
+          "CD_RGN_REFNIS": "-----",
+          "TX_RGN_DESCR_NL": "Buitenland",
+          "TX_RGN_DESCR_FR": "Etranger",
+          "TX_RGN_DESCR_EN": "Foreigner",
+          "CD_REFNIS": "-----",
+          "TX_MUNTY_DESCR_NL": "Buitenland",
+          "TX_MUNTY_DESCR_FR": "Etranger",
+          "TX_MUNTY_DESCR_EN": "Foreigner"
+        },
+        "XXXXX": {
+          "CD_LVL_BASE": "0",
+          "CD_ADM_DSTR_REFNIS": "XXXXX",
+          "TX_ADM_DSTR_DESCR_NL": "Onbekend",
+          "TX_ADM_DSTR_DESCR_FR": "Non attribué",
+          "TX_ADM_DSTR_DESCR_EN": "Unknown",
+          "CD_PROV_REFNIS": "XXXXX",
+          "TX_PROV_DESCR_NL": "Onbekend",
+          "TX_PROV_DESCR_FR": "Non attribué",
+          "TX_PROV_DESCR_EN": "Unknown",
+          "CD_RGN_REFNIS": "XXXXX",
+          "TX_RGN_DESCR_NL": "Onbekend",
+          "TX_RGN_DESCR_FR": "Non attribué",
+          "TX_RGN_DESCR_EN": "Unknown",
+          "CD_REFNIS": "XXXXX",
+          "TX_MUNTY_DESCR_NL": "Onbekend",
+          "TX_MUNTY_DESCR_FR": "Non attribué",
+          "TX_MUNTY_DESCR_EN": "Unknown"
+        }
+      },
+      "specialCodeActiveUnitCounts": {
         "-----": 17793,
+        "XXXXX": 16
+      },
+      "duplicateTargetCodesFromHistoricalMergers": {},
+      "sumActiveUnitsMappedMunicipalities": 1170010,
+      "sampleCurrentTotals": {
         "11001": 2007,
         "11002": 56840,
         "11004": 1600,
-        "11005": 1271
-      }
+        "11005": 1271,
+        "11008": 4679
+      },
+      "mappedTotalMatches565": true
     }
   }
 }
