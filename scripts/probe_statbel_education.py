@@ -11,7 +11,9 @@ SOURCES={
  "municipality_25_64_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Census2021/T01_EDU4_BE_2564_NL.XLSX",
  "statistical_sector_txt_zip":"https://statbel.fgov.be/sites/default/files/files/opendata/TF_CENSUS_2021/TF_CENSUS_2021_S11.zip",
  "lifelong_learning_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/9.3.6%20Levenslang%20leren/LLL_nl.xlsx",
+ "early_school_leavers_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/9.3.3%20Vroegtijdige%20schoolverlaters/LFS_Early_leavers_Statbel_NL.xlsx",
  "early_school_leavers_page":"https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/vroegtijdige-schoolverlaters",
+ "neet_page":"https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/neet",
 }
 report={"sources":{}}
 for key,url in SOURCES.items():
@@ -54,6 +56,12 @@ for key,url in SOURCES.items():
     sheet_info["municipalityCodeRows"]=municipality_rows[:10]
     sheet_info["municipalityLastRows"]=municipality_rows[-5:]
     sheet_info["allCodes"]=sorted({r["code"] for r in total_rows})
+   if key=="lifelong_learning_xlsx":
+    sheet_info["regionalRows"]=[
+     list(row) for row in rows
+     if any(term in " ".join(str(value) for value in row).lower()
+            for term in ("vlaams gewest","waals gewest","brussels hoofdstedelijk gewest","regio verblijfplaats"))
+    ]
    item["sheets"].append(sheet_info)
  elif key.endswith("zip"):
   with zipfile.ZipFile(io.BytesIO(payload)) as archive:
