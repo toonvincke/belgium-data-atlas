@@ -9,6 +9,7 @@ export * from "./boundaries";
 export * from "./census";
 export * from "./labour-market";
 export * from "./business-survival";
+export * from "./active-vat-units";
 export * from "./demography";
 export * from "./households";
 export * from "./income-aggregates";
