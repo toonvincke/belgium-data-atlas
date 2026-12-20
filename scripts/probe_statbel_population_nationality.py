@@ -15,7 +15,7 @@ PAGE_URL = "https://statbel.fgov.be/en/themes/population/structure-population"
 OUTPUT = Path("artifacts/statbel-population-nationality-probe.json")
 USER_AGENT = "Mozilla/5.0 (compatible; BelgiumInsightDataAudit/1.0)"
 TARGETS = {
-    "nationality_stock": "population by nationality and sex per municipality since 1992",
+    "nationality_stock": "population per nationality and gender, per municipality since 1992",
     "country_of_birth": "population per country of birth",
 }
 
