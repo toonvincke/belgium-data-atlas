@@ -56,6 +56,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
 - `transit.ts`: lazy-loads De Lijn, MIVB/STIB and TEC GTFS stop locations and exposes per-municipality operator counts.
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
+- `asylum.ts`: national DVZ application and CGVS decision series; never attributed to municipalities.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
 - `generated/statbel-households-2026.json`: private and collective household counts and household types for all 565 municipalities, plus official province, region and Belgium aggregates (1 January 2026).
