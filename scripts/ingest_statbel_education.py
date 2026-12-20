@@ -171,6 +171,9 @@ def read_attainment_sheet(workbook, year: int, current_ids: set[str]):
     if sheet is None:
         raise RuntimeError(f"Missing education attainment sheet for {year}")
     rows = list(workbook[sheet].iter_rows(values_only=True))
+    print(f"DEBUG SHEET {sheet}; first 14 rows:")
+    for debug_index, debug_row in enumerate(rows[:14]):
+        print(f"DEBUG ROW {debug_index}: {debug_row}")
 
     municipality_counts: dict[str, dict[str, int]] = defaultdict(lambda: {key: 0 for key in CATEGORY_KEYS})
     source_provinces: dict[str, dict[str, int]] = {}
