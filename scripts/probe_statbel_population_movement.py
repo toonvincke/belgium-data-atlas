@@ -9,7 +9,7 @@ from pathlib import Path
 
 OUT = Path("artifacts/statbel-population-movement")
 PAGE_URL = "https://statbel.fgov.be/en/themes/population/population-movement"
-TARGET = "pop_move_92-26 en"
+TARGET = "population movement per municipality since 1992"
 
 
 class Parser(HTMLParser):
