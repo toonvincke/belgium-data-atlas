@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVE_VAT_LATEST_YEAR,
   ACTIVE_VAT_BELGIUM,
+  ACTIVE_VAT_VALIDATION,
   ACTIVE_VAT_PROVINCES,
   ACTIVE_VAT_REGIONS,
   ACTIVE_VAT_YEARS,
@@ -22,6 +23,8 @@ describe("Statbel active VAT-registered units", () => {
     expect(ACTIVE_VAT_LATEST_YEAR).toBe(2024);
     expect(ACTIVE_VAT_PROVINCES).toHaveLength(10);
     expect(ACTIVE_VAT_REGIONS).toHaveLength(3);
+    expect(ACTIVE_VAT_VALIDATION).toHaveLength(17);
+    expect(ACTIVE_VAT_VALIDATION.every((item) => item.matchesOfficialTotal && item.municipalityCount === 565)).toBe(true);
     expect(ACTIVE_VAT_PROVINCES.map((item) => item.name)).not.toContain("Brussels Hoofdstedelijk Gewest");
 
     for (const municipality of getMunicipalities()) {
