@@ -172,10 +172,6 @@ def read_attainment_sheet(workbook, year: int, municipality_by_id: dict[str, dic
     if sheet is None:
         raise RuntimeError(f"Missing education attainment sheet for {year}")
     rows = list(workbook[sheet].iter_rows(values_only=True))
-    print(f"DEBUG SHEET {sheet}; first 14 rows:")
-    for debug_index, debug_row in enumerate(rows[:14]):
-        print(f"DEBUG ROW {debug_index}: {debug_row}")
-
     municipality_counts: dict[str, dict[str, int]] = defaultdict(lambda: {key: 0 for key in CATEGORY_KEYS})
     source_municipality_province_counts: dict[str, dict[str, int]] = defaultdict(lambda: {key: 0 for key in CATEGORY_KEYS})
     source_provinces: dict[str, dict[str, int]] = {}
@@ -232,7 +228,7 @@ def read_attainment_sheet(workbook, year: int, municipality_by_id: dict[str, dic
         }
         raise RuntimeError(f"{year}: original-geography municipal sums do not reconcile with Statbel province totals: {mismatches}")
 
-    return dict(municipality_counts), source_provinces, source_regions, source_belgium
+    return dict(municipality_counts), source_municipality_counts, source_provinces, source_regions, source_belgium
 
 
 def parse_fraction(value: Any) -> float | None:
@@ -354,7 +350,7 @@ def main():
     validation = []
 
     for year in ATTAINMENT_YEARS:
-        counts, source_provinces, source_regions, source_belgium = read_attainment_sheet(
+        counts, source_municipality_counts, source_provinces, source_regions, source_belgium = read_attainment_sheet(
             attainment_workbook, year, municipality_by_id
         )
         province_counts = {name: {key: 0 for key in CATEGORY_KEYS} for name in PROVINCE_REGION}
@@ -388,7 +384,7 @@ def main():
             "year": year,
             "sourceMunicipalityCount": 581,
             "currentMunicipalityCount": len(counts),
-            "provinceTotalsMatch": province_match,
+            "provinceTotalsMatchAfterCrossProvinceAdjustment": province_match,
             "regionTotalsMatch": region_match,
             "belgiumTotalMatches": True,
         })
