@@ -95,7 +95,8 @@ def main() -> None:
     print(f"Fetched Statbel page: {len(page_bytes):,} bytes")
     print(f"Matching municipal dataset links: {len(matches)}")
     if file_url:
-        print(f"Downloaded workbook: {len(result['download_bytes']):,} bytes")
+        print(f"Candidate file URL: {file_url}")
+        print(f"Downloaded workbook: {result['download_bytes']:,} bytes")
         for sheet in result["sheets"]:
             print(f"- {sheet['name']}: {sheet['max_row']} rows × {sheet['max_column']} columns")
             for row in sheet["first_rows"][:10]:
