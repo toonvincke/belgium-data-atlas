@@ -8,9 +8,14 @@ from urllib.request import Request, urlopen
 
 BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 DATASETS = {
-    "attainment": "edat_lfse_03?geo=BE21&age=Y25-64&sex=T&unit=PC&lang=en",
-    "early_leavers": "edat_lfse_16?geo=BE21&age=Y18-24&sex=T&unit=PC&lang=en",
-    "enrolment": "educ_uoe_enra11?geo=BE21&sex=T&lang=en",
+    "attainment_province": "edat_lfse_04?geo=BE21&age=Y25-64&sex=T&unit=PC&lang=en",
+    "attainment_region": "edat_lfse_04?geo=BE2&age=Y25-64&sex=T&unit=PC&lang=en",
+    "early_leavers_province": "edat_lfse_16?geo=BE21&age=Y18-24&sex=T&unit=PC&lang=en",
+    "early_leavers_region": "edat_lfse_16?geo=BE2&age=Y18-24&sex=T&unit=PC&lang=en",
+    "lifelong_learning_province": "trng_lfse_04?geo=BE21&age=Y25-64&sex=T&unit=PC&lang=en",
+    "lifelong_learning_region": "trng_lfse_04?geo=BE2&age=Y25-64&sex=T&unit=PC&lang=en",
+    "enrolment_province": "educ_uoe_enra11?geo=BE21&sex=T&lang=en",
+    "enrolment_region": "educ_uoe_enra11?geo=BE2&sex=T&lang=en",
     "tertiary_enrolment": "educ_uoe_enrt06?geo=BE21&sex=T&lang=en",
 }
 
@@ -37,6 +42,7 @@ def fetch(name: str, query: str):
         "id": data.get("id"),
         "size": data.get("size"),
         "valueCount": len(data.get("value", {})) if isinstance(data.get("value"), dict) else len(data.get("value", [])),
+        "sampleValues": list(data.get("value", {}).items())[:12] if isinstance(data.get("value"), dict) else data.get("value", [])[:12],
         "dimensions": dimensions,
         "extension": data.get("extension", {}),
     }
