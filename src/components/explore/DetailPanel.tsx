@@ -37,6 +37,10 @@ import {
   getLabourMarketContext,
   LABOUR_MARKET_METADATA,
   LABOUR_MARKET_METRICS,
+  getBusinessSurvivalContext,
+  getBusinessSurvivalSeries,
+  BUSINESS_SURVIVAL_HORIZONS,
+  BUSINESS_SURVIVAL_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -171,6 +175,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const fiscalIncomeContext = getFiscalIncomeContext(m.id);
   const adiContext = getADIProfileContext(m.id);
   const labourMarketContext = getLabourMarketContext(m.region);
+  const businessSurvivalContext = getBusinessSurvivalContext(m.province, m.region);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -273,6 +278,56 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             </a>
             <a href={LABOUR_MARKET_METADATA.unemploymentActivitySourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
               Statbel · werkloosheid en activiteit <ArrowUpRight className="size-3" aria-hidden />
+            </a>
+          </p>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      {businessSurvivalContext && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Bedrijfsoverleving</SectionLabel>
+            <span className="text-[0.625rem] text-subtle">Statbel</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {BUSINESS_SURVIVAL_HORIZONS.map((horizon) => {
+              const geography = businessSurvivalContext.province ?? businessSurvivalContext.region;
+              const series = getBusinessSurvivalSeries(horizon.id, geography);
+              const latest = series.at(-1);
+              const regionSeries = getBusinessSurvivalSeries(horizon.id, businessSurvivalContext.region);
+              const regionLatest = regionSeries.at(-1);
+              return (
+                <div key={horizon.id} className="rounded-sm border border-border bg-card p-3">
+                  <p className="text-xs text-muted-foreground">{horizon.label}</p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums">
+                    {formatValue({ decimals: 1 }, latest?.value)}%
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {geography.name} · cohort {latest?.year}
+                  </p>
+                  {geography.level === "province" && regionLatest && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Gewest {businessSurvivalContext.region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
+                    </p>
+                  )}
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <Sparkline series={series} />
+                    <span className="text-[0.5625rem] tabular-nums text-subtle">
+                      {series[0]?.year}–{latest?.year}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[0.625rem] leading-relaxed text-muted-foreground">{horizon.definition}</p>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {BUSINESS_SURVIVAL_METADATA.geographyNote} {BUSINESS_SURVIVAL_METADATA.unitNote} {BUSINESS_SURVIVAL_METADATA.classificationNote}
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <a href={BUSINESS_SURVIVAL_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2">
+              Statbel · bedrijfsoverleving <ArrowUpRight className="size-3" aria-hidden />
             </a>
           </p>
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
