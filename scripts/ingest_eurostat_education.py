@@ -196,7 +196,7 @@ def sum_age_band(raw_age: dict[str, list[dict]], codes: list[str]) -> list[dict]
 
 
 def map_categories(raw: dict[str, list[dict]], mapping: dict[str, str]) -> dict[str, list[dict]]:
-    return {output: raw.get(source, []) for source, output in mapping.items()}
+    return {output: raw.get(source, []) for output, source in mapping.items()}
 
 
 def build_geography(code: str, meta: dict, responses: dict) -> dict:
