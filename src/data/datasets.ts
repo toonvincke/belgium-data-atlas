@@ -11,6 +11,7 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
+  { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken" },
 ];
 
 export const DATASET_STATUS = "30 datasets ingeladen en gevalideerd";
