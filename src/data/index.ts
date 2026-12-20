@@ -11,6 +11,8 @@ export * from "./labour-market";
 export * from "./business-survival";
 export * from "./regional-wages";
 export * from "./poverty-inequality";
+export * from "./regional-wages";
+export * from "./poverty-inequality";
 export * from "./demography";
 export * from "./households";
 export * from "./income-aggregates";
