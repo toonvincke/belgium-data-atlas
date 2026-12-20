@@ -307,26 +307,37 @@ def main():
             ):
                 target[field].append(value)
 
-        # The three region aggregates use stable boundaries throughout.
-        for region, aggregate_code in REGION_CODES.items():
-            source_aggregate = aggregate_rows.get(int(aggregate_code))
-            members = [code for code, item in municipality_by_id.items() if item["region"] == region]
+        def reconcile_geography(label, members, source_aggregate):
             if source_aggregate is None or not members:
-                raise RuntimeError(f"{year}: missing region aggregate or membership for {region}.")
+                raise RuntimeError(f"{year}: missing aggregate or municipality membership for {label}.")
             calculated = [sum(aggregated[code][i] for code in members) for i in range(22)]
-            if calculated != source_aggregate:
-                raise RuntimeError(f"{year}: {region} aggregate does not reconcile.")
+            # Inflow/outflow and total-change-in/out at an aggregate geography
+            # exclude moves that stay inside that geography. Net balances remain additive.
+            excluded = {4, 5, 14, 15}
+            mismatches = [
+                (SOURCE_FIELDS[i], calculated[i], source_aggregate[i])
+                for i in range(22)
+                if i not in excluded and calculated[i] != source_aggregate[i]
+            ]
+            if mismatches:
+                raise RuntimeError(f"{year}: {label} aggregate does not reconcile: {mismatches[:8]}")
+            internal_in_difference = calculated[4] - source_aggregate[4]
+            internal_out_difference = calculated[5] - source_aggregate[5]
+            if internal_in_difference != internal_out_difference:
+                raise RuntimeError(f"{year}: {label} internal movements do not cancel within the aggregate.")
+            if calculated[14] - source_aggregate[14] != internal_in_difference:
+                raise RuntimeError(f"{year}: {label} total inflow difference is inconsistent with internal migration.")
+            if calculated[15] - source_aggregate[15] != internal_out_difference:
+                raise RuntimeError(f"{year}: {label} total outflow difference is inconsistent with internal migration.")
 
-        # Source province rows use current municipality boundaries only in 2024–2025.
-        if year >= 2024:
-            for province, aggregate_code in PROVINCE_CODES.items():
-                source_aggregate = aggregate_rows.get(int(aggregate_code))
-                members = [code for code, item in municipality_by_id.items() if item["province"] == province]
-                if source_aggregate is None or not members:
-                    raise RuntimeError(f"{year}: missing province aggregate or membership for {province}.")
-                calculated = [sum(aggregated[code][i] for code in members) for i in range(22)]
-                if calculated != source_aggregate:
-                    raise RuntimeError(f"{year}: {province} aggregate does not reconcile.")
+        # Official region and province aggregates are compared with municipal sums.
+        for region, aggregate_code in REGION_CODES.items():
+            members = [code for code, item in municipality_by_id.items() if item["region"] == region]
+            reconcile_geography(region, members, aggregate_rows.get(int(aggregate_code)))
+
+        for province, aggregate_code in PROVINCE_CODES.items():
+            members = [code for code, item in municipality_by_id.items() if item["province"] == province]
+            reconcile_geography(province, members, aggregate_rows.get(int(aggregate_code)))
 
         if year == 2025:
             latest = {
