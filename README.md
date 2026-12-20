@@ -37,7 +37,7 @@ Every statistics category is planned for municipal, provincial, regional and nat
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, population density, median age, wealth-index, RVA benefit-recipient counts, RVA counts, Infrabel rail, De Lijn/MIVB/TEC stop locations and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
 | **Statistieken** (Statistics) | Compare up to four municipalities. Population and population-density trends (1992–2026), RVA-UVW-WZ counts (2017–2026), the Statbel wealth index (2024), median equivalent administrative disposable income and administrative poverty risk (2020–2024) are real. Median age (2026) is calculated from Statbel's official age distribution. National asylum applications and CGRS decision outcomes (2016–2025) are shown as Belgium-wide context only. Municipal acquisitions of Belgian nationality (1992–2025) and the count/share of residents without Belgian nationality (1992–2026) are available as selectable statistics indicators and in municipality profiles, with province/region/Belgium context and no map layers. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. The analyses use only validated official data: income versus election vote concentration. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 33 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, NGI, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 34 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, NGI, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
 
 ## What is deliberately not in it
 
@@ -52,7 +52,7 @@ All data access goes through `src/data` (imported as `@/data`):
 
 - `types.ts`: the typed contract the UI relies on.
 - `municipalities.ts`: official list of the 565 current municipalities.
-- `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income and ADI values, RVA-UVW-WZ counts.
+- `indicators.ts`: official Statbel population and density series, median age calculated from the 2026 age structure, fiscal-income and ADI values, RVA-UVW-WZ counts, nationality acquisitions and non-Belgian population counts/shares.
 - `income-aggregates.ts`: validated fiscal-income context for province, region, German-speaking Community and Belgium.
 - `adi.ts`: validated municipal ADI series and benchmark context; quality-suppressed values are never returned.
 - `infrabel.ts`: loads the real, simplified railway network and exposes station/stop counts by municipality.
