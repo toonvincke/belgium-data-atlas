@@ -66,8 +66,8 @@ export function PopulationMovementContext({ municipalities }: { municipalities: 
           const context = getPopulationMovementContext(municipality.id, municipality.province, municipality.region);
           const geographies = [
             { label: municipality.name, record: context.municipality, isMunicipality: true },
-            { label: municipality.region === "Brussel" ? "Provincie (n.v.t.)" : \`Provincie \${municipality.province}\`, record: context.province, isMunicipality: false },
-            { label: \`Gewest \${municipality.region}\`, record: context.region, isMunicipality: false },
+            { label: municipality.region === "Brussel" ? "Provincie (n.v.t.)" : `Provincie ${municipality.province}`, record: context.province, isMunicipality: false },
+            { label: `Gewest ${municipality.region}`, record: context.region, isMunicipality: false },
             ...(context.community ? [{ label: "Duitstalige Gemeenschap", record: context.community, isMunicipality: false }] : []),
             { label: "België", record: context.belgium, isMunicipality: false },
           ];
