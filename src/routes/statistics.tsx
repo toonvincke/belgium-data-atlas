@@ -31,6 +31,14 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getRegionalWageSeries,
+  getRegionalWageLatest,
+  REGIONAL_WAGE_METADATA,
+  getPovertyContext,
+  getPovertySeries,
+  getPovertyLatest,
+  POVERTY_INDICATORS,
+  POVERTY_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -94,6 +102,12 @@ function StatisticsPage() {
     const context = getBusinessSurvivalContext(municipality.province, municipality.region);
     const geography = context.province ?? context.region;
     return [geography.id, { geography, region: context.region }] as const;
+  })).values()];
+  const wageRegions = [...new Set(compared.map((municipality) => municipality.region))];
+  const povertyGeographies = [...new Map(compared.map((municipality) => {
+    const context = getPovertyContext(municipality.province, municipality.region);
+    const geography = context.province ?? context.region;
+    return [geography.id, { geography, region: context.region, belgium: context.belgium }] as const;
   })).values()];
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
@@ -493,6 +507,68 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {BUSINESS_SURVIVAL_METADATA.geographyNote} {BUSINESS_SURVIVAL_METADATA.unitNote} {BUSINESS_SURVIVAL_METADATA.classificationNote}
+            </p>
+          </Panel>
+
+          <Panel title="Gemiddeld bruto maandloon per gewest" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Gemiddeld bruto maandloon van voltijdse werknemers; laatste beschikbare cohortjaar 2022.
+            </p>
+            <div className="grid gap-3 md:grid-cols-3">
+              {wageRegions.map((region) => {
+                const series = getRegionalWageSeries(region);
+                const latest = getRegionalWageLatest(region);
+                return (
+                  <div key={region} className="rounded-sm border border-border bg-card p-3">
+                    <p className="text-xs font-semibold">{region}</p>
+                    <p className="mt-1 text-xl font-extrabold tabular-nums">€{formatValue({ decimals: 0 }, latest?.value)}</p>
+                    <p className="text-[0.6875rem] text-muted-foreground">bruto per maand · {latest?.year}</p>
+                    <div className="mt-2"><Sparkline series={series} /></div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {REGIONAL_WAGE_METADATA.populationNote} {REGIONAL_WAGE_METADATA.nominalNote} {REGIONAL_WAGE_METADATA.geographyNote}
+            </p>
+          </Panel>
+
+          <Panel title="Armoede en ongelijkheid" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Rechtstreeks gepubliceerde EU-SILC-waarden voor de provincies en gewesten van de geselecteerde gemeenten. Gini en S80/S20 zijn alleen op gewestniveau beschikbaar.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {povertyGeographies.map(({ geography, region, belgium }) => (
+                <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
+                  <p className="mb-2 text-xs font-semibold">{geography.name}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {POVERTY_INDICATORS.map((indicator) => {
+                      const target = indicator.provinceAvailable && geography.level === "province" ? geography : region;
+                      const series = getPovertySeries(indicator.id, target);
+                      const latest = series.at(-1);
+                      const regionLatest = getPovertyLatest(indicator.id, region);
+                      const belgiumLatest = getPovertyLatest(indicator.id, belgium);
+                      const suffix = indicator.unit === "%" ? "%" : indicator.unit === "×" ? "×" : " pt";
+                      return (
+                        <div key={indicator.id} className="rounded-sm border border-border bg-background p-2">
+                          <p className="text-[0.625rem] leading-snug text-muted-foreground">{indicator.label}</p>
+                          <p className="mt-1 text-base font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}{suffix}</p>
+                          {target.level === "province" && regionLatest && (
+                            <p className="text-[0.5625rem] text-muted-foreground">{region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}{suffix}</p>
+                          )}
+                          {belgiumLatest && (
+                            <p className="text-[0.5625rem] text-muted-foreground">België: {formatValue({ decimals: 1 }, belgiumLatest.value)}{suffix}</p>
+                          )}
+                          <div className="mt-1"><Sparkline series={series} /></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {POVERTY_METADATA.surveyNote} {POVERTY_METADATA.methodologyNote} {POVERTY_METADATA.aggregationNote} {POVERTY_METADATA.geographyNote}
             </p>
           </Panel>
         </>

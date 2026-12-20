@@ -41,6 +41,14 @@ import {
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
+  getRegionalWageSeries,
+  getRegionalWageLatest,
+  REGIONAL_WAGE_METADATA,
+  getPovertyContext,
+  getPovertySeries,
+  getPovertyLatest,
+  POVERTY_INDICATORS,
+  POVERTY_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
   type LayerId,
@@ -176,6 +184,9 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
   const adiContext = getADIProfileContext(m.id);
   const labourMarketContext = getLabourMarketContext(m.region);
   const businessSurvivalContext = getBusinessSurvivalContext(m.province, m.region);
+  const regionalWageSeries = getRegionalWageSeries(m.region);
+  const regionalWageLatest = getRegionalWageLatest(m.region);
+  const povertyContext = getPovertyContext(m.province, m.region);
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -333,6 +344,86 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
       )}
+
+      {regionalWageLatest && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <SectionLabel>Gemiddeld bruto maandloon</SectionLabel>
+            <span className="text-[0.625rem] tabular-nums text-subtle">Laatste jaar: {regionalWageLatest.year}</span>
+          </div>
+          <div className="rounded-sm border border-border bg-card p-3">
+            <p className="text-xs text-muted-foreground">{m.region} · voltijdse werknemers</p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums">€{formatValue({ decimals: 0 }, regionalWageLatest.value)}</p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <Sparkline series={regionalWageSeries} />
+              <span className="text-[0.5625rem] tabular-nums text-subtle">1999–2022</span>
+            </div>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {REGIONAL_WAGE_METADATA.definition} {REGIONAL_WAGE_METADATA.populationNote} {REGIONAL_WAGE_METADATA.wageNote} {REGIONAL_WAGE_METADATA.nominalNote} {REGIONAL_WAGE_METADATA.geographyNote}
+          </p>
+          <a href={REGIONAL_WAGE_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+            Statbel · lonen <ArrowUpRight className="size-3" aria-hidden />
+          </a>
+          <SourceTag source="statbel" status="actual" className="mt-2 block" />
+        </section>
+      )}
+
+      <section>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <SectionLabel>Armoede en ongelijkheid</SectionLabel>
+          <span className="text-[0.625rem] tabular-nums text-subtle">EU-SILC · 2025</span>
+        </div>
+        <details className="group rounded-sm border border-border bg-card">
+          <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-primary">
+            Bekijk de 6 indicatoren en de tijdreeksen
+          </summary>
+          <div className="grid grid-cols-2 gap-2 border-t border-border p-2">
+            {POVERTY_INDICATORS.map((indicator) => {
+              const geography = indicator.provinceAvailable && povertyContext.province
+                ? povertyContext.province
+                : povertyContext.region;
+              const series = getPovertySeries(indicator.id, geography);
+              const latest = series.at(-1);
+              const regionLatest = getPovertyLatest(indicator.id, povertyContext.region);
+              const belgiumLatest = getPovertyLatest(indicator.id, povertyContext.belgium);
+              const suffix = indicator.unit === "%" ? "%" : indicator.unit === "×" ? "×" : " pt";
+              return (
+                <div key={indicator.id} className="rounded-sm border border-border bg-background p-2.5">
+                  <p className="text-[0.6875rem] leading-snug text-muted-foreground">{indicator.label}</p>
+                  <p className="mt-1 text-lg font-extrabold tabular-nums">
+                    {formatValue({ decimals: 1 }, latest?.value)}{suffix}
+                  </p>
+                  <p className="text-[0.625rem] text-muted-foreground">
+                    {geography.name} · {latest?.year}
+                  </p>
+                  {geography.level === "province" && regionLatest && (
+                    <p className="mt-0.5 text-[0.625rem] text-muted-foreground">
+                      Gewest: {formatValue({ decimals: 1 }, regionLatest.value)}{suffix}
+                    </p>
+                  )}
+                  {belgiumLatest && (
+                    <p className="mt-0.5 text-[0.625rem] text-muted-foreground">
+                      België: {formatValue({ decimals: 1 }, belgiumLatest.value)}{suffix}
+                    </p>
+                  )}
+                  <div className="mt-2">
+                    <Sparkline series={series} />
+                  </div>
+                  <p className="mt-1 text-[0.5625rem] leading-relaxed text-muted-foreground">{indicator.definition}</p>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+        <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+          {POVERTY_METADATA.surveyNote} {POVERTY_METADATA.methodologyNote} {POVERTY_METADATA.aggregationNote} {POVERTY_METADATA.geographyNote}
+        </p>
+        <a href={POVERTY_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2">
+          Statbel · EU-SILC <ArrowUpRight className="size-3" aria-hidden />
+        </a>
+        <SourceTag source="statbel" status="actual" className="mt-2 block" />
+      </section>
 
       {fiscalIncomeContext && (
         <section>
