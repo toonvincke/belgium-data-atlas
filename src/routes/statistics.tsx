@@ -7,6 +7,7 @@ import { AsylumNationalContext } from "@/components/common/AsylumNationalContext
 import { NationalityAcquisitionContext } from "@/components/common/NationalityAcquisitionContext";
 import { NationalityPopulationContext } from "@/components/common/NationalityPopulationContext";
 import { PopulationOriginContext } from "@/components/common/PopulationOriginContext";
+import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
 import { SourceTag } from "@/components/common/SourceTag";
@@ -908,6 +909,7 @@ function StatisticsPage() {
         {indicator.id === "nationalityAcquisitions" && <NationalityAcquisitionContext municipalities={compared} />}
         {(indicator.id === "nonBelgianResidents" || indicator.id === "nonBelgianShare") && <NationalityPopulationContext municipalities={compared} />}
         {(["belgianBackgroundResidents", "belgianBackgroundShare", "belgianForeignBackgroundResidents", "belgianForeignBackgroundShare", "bornAbroadResidents", "bornAbroadShare"] as const).includes(indicator.id as "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare") && <PopulationOriginContext municipalities={compared} />}
+        {(["internalMigrationIn", "internalMigrationOut", "internalMigrationBalance", "internationalImmigration", "internationalEmigration", "internationalMigrationBalance"] as const).includes(indicator.id as "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance") && <PopulationMovementContext municipalities={compared} />}
 
         <AsylumNationalContext />
 
