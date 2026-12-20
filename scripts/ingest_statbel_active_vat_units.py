@@ -176,7 +176,7 @@ def main() -> None:
         raise SystemExit(f"Expected 565 current municipalities, found {len(current_ids)}")
 
     municipality_series = {code: [] for code in current_ids}
-    province_names = sorted({item["province"] for item in municipalities if item.get("province")})
+    province_names = sorted({item["province"] for item in municipalities if item.get("province") and item["region"] != "Brussel"})
     province_series: dict[str, list[int]] = {name: [] for name in province_names}
     region_series: dict[str, list[int]] = defaultdict(list)
     national_series = []
@@ -214,7 +214,7 @@ def main() -> None:
                 municipality = municipality_by_id[code]
                 region_totals[municipality["region"]] += count
                 province = municipality.get("province")
-                if province:
+                if province and municipality["region"] != "Brussel":
                     province_totals[province] += count
                 municipality_series[code].append(count)
 
