@@ -25,6 +25,25 @@ permissions:
   contents: read
 
 jobs:
+  statbel-population-nationality-probe:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/probe/statbel-population-nationality') || (github.event_name == 'pull_request' && github.head_ref == 'probe/statbel-population-nationality')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install workbook reader
+        run: python -m pip install --disable-pip-version-check openpyxl
+      - name: Download and inspect Statbel files
+        run: python scripts/probe_statbel_population_nationality.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: statbel-population-nationality-probe
+          path: artifacts/*
+          if-no-files-found: error
+
   verify:
     runs-on: ubuntu-latest
     steps:
