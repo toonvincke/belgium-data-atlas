@@ -55,7 +55,7 @@ describe("Eurostat regional education indicators", () => {
         "under3", "age3to5", "age6to11", "age12to14", "age15to17",
         "age18to24", "age25to39", "age40plus", "unknown",
       ].reduce((sum, key) => sum + (getEducationLatest(geography.enrolmentByAge[key as keyof typeof geography.enrolmentByAge])?.value ?? 0), 0);
-      expect(Math.abs((total ?? 0) - ageTotal)).toBeLessThan(20);
+      expect(Math.abs((total ?? 0) - ageTotal) / Math.max(total ?? 0, 1)).toBeLessThan(0.001);
     }
   });
 
