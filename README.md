@@ -67,6 +67,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `generated/statbel-adi-2020-2024.json`: Statbel DataLab municipal median equivalent administrative disposable income and administrative poverty risk for 2020–2024, quality flags and higher-level benchmark values.
 - `generated/dofi-cgrs-asylum-2016-2025.json`: curated national DVZ application and CGVS decision totals, with separate person-count units and source links.
 - `generated/statbel-nationality-acquisitions-1992-2025.json`: Statbel annual municipal acquisitions of Belgian nationality for all 565 current municipality codes, plus reconciled province, region and Belgium totals.
+- `scripts/import_statbel_nationality_acquisitions.py`: reproducible Statbel workbook importer and full geographic reconciliation checks (install `requirements-data-import.txt` first).
 - `generated/statbel-fiscal-income-aggregates-2024.json`: directly published Statbel province, region, Belgium and German-speaking Community fiscal-income aggregates, reconciled against municipal totals (income year 2024).
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
 - `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
