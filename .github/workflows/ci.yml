@@ -40,6 +40,9 @@ jobs:
         run: bun run build
 
   probe-statbel-population-movement:
+    permissions:
+      actions: read
+      contents: read
     if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'probe/statbel-population-movement'
     runs-on: ubuntu-latest
     steps:
@@ -49,6 +52,14 @@ jobs:
           python-version: "3.12"
       - name: Install source inspection tools
         run: python -m pip install openpyxl pypdf
+      - name: Reuse the previously captured official workbook
+        uses: actions/download-artifact@v4
+        with:
+          name: statbel-population-movement-audit
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 50674723095
+          path: artifacts/statbel-population-movement
       - name: Download and inspect official Statbel population movement attachment
         run: python scripts/probe_statbel_population_movement.py
       - name: Upload source audit artifacts
