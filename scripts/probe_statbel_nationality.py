@@ -68,6 +68,9 @@ def main() -> None:
 
     if file_url:
         payload = request_bytes(file_url)
+        raw_workbook = Path("artifacts/pop-naturalisation_NL.xlsx")
+        raw_workbook.parent.mkdir(parents=True, exist_ok=True)
+        raw_workbook.write_bytes(payload)
         with NamedTemporaryFile(suffix=".xlsx") as source_file:
             source_file.write(payload)
             source_file.flush()
