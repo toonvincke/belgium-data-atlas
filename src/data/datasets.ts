@@ -13,7 +13,7 @@ const SOURCES: DataSource[] = [
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
 ];
 
-export const DATASET_STATUS = "29 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "30 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -124,6 +124,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2008–2024 (1 jaar); 2008–2020 (5 jaar)",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/en/open-data/survivals-vat-registered-enterprises",
+  },
+  {
+    id: "statbel-road-safety-100km",
+    title: "Verkeersongevallen en ernstige slachtoffers per 100 km weg",
+    source: "statbel",
+    theme: "Veiligheid",
+    description: "Jaarlijkse gemeentelijke cijfers over verkeersongevallen met lichamelijke letsels waarbij minstens één motorvoertuig betrokken was, en over doden en zwaargewonden. Bevat absolute aantallen en bronratio's per 100 km weg; die ratio is geen maat voor verkeersvolume of voertuigkilometers.",
+    granularity: "565 gemeenten, provincies, 3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Verkeersveiligheid", "Statistieken · Verkeersveiligheid"],
+    status: "validated",
+    referencePeriod: "2017–2025",
+    license: "Statbel Open Data; vrij hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/nl/themas/mobiliteit/verkeer/verkeersongevallen",
   },
   {
     id: "statbel-average-gross-monthly-wage",
