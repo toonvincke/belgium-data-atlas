@@ -588,10 +588,10 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
               {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote}
             </p>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
-              {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.orientationNote} {EDUCATION_METADATA.participationNote}
+              {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.levelNote} {EDUCATION_METADATA.orientationNote} {EDUCATION_METADATA.participationNote}
             </p>
             <p className="text-[0.625rem] leading-relaxed text-muted-foreground">
-              {EDUCATION_METADATA.flagLabels.b} · {EDUCATION_METADATA.flagLabels.d} {EDUCATION_METADATA.capacityNote}
+              {EDUCATION_METADATA.flagLabels.b} · {EDUCATION_METADATA.flagLabels.d} {EDUCATION_METADATA.concentrationNote} {EDUCATION_METADATA.capacityNote}
             </p>
           </div>
         </details>
