@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/generated/statbel-active-vat-units-2008-2024.json
+          git add src/data/generated/statbel-active-vat-units-2008-2025.json
           if git diff --cached --quiet; then
             echo "Statbel active VAT data is unchanged."
           else
