@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-YEARS=(2008,2016,2020,2024)
+YEARS=(2025,)
 BASE="https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/"
 
 MAP_2018_TO_2019={}
@@ -47,7 +47,7 @@ report={"currentMunicipalityCount":len(current),"years":{}}
 with tempfile.TemporaryDirectory() as tmp:
  tmp=Path(tmp)
  for year in YEARS:
-  url=BASE+f"TF_VAT_NACE_MDB_{year}.zip"
+  url=BASE+"TF_VAT_NACE_MDB_Nace2008_2025.zip" if year==2025 else BASE+f"TF_VAT_NACE_MDB_{year}.zip"
   req=urllib.request.Request(url,headers={"User-Agent":"BelgiumDataAtlas/1.0"})
   with urllib.request.urlopen(req,timeout=120) as response: payload=response.read()
   with zipfile.ZipFile(io.BytesIO(payload)) as archive:
