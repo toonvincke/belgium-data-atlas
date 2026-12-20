@@ -177,7 +177,7 @@ def main():
 
         source_municipalities = []
         aggregate_rows = {}
-        for row in rows[header_index + 4:]:
+        for row in rows[header_index + 3:]:
             if not row or not row[0] or not str(row[0]).strip().isdigit():
                 continue
             source_code = str(row[0]).zfill(5)
