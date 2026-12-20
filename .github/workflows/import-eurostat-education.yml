@@ -1,0 +1,33 @@
+name: Import Eurostat education indicators
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-eurostat-education.yml"
+      - "scripts/ingest_eurostat_education.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-education:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, harmonise and validate Eurostat education data
+        run: python scripts/ingest_eurostat_education.py
+      - name: Commit processed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/eurostat-education.json
+          if git diff --cached --quiet; then
+            echo "Processed Eurostat education data is unchanged."
+          else
+            git commit -m "data: import Eurostat education indicators"
+            git push origin HEAD:main
+          fi
