@@ -26,7 +26,6 @@ const MUNICIPALITIES = generated.municipalities;
 const BY_MUNICIPALITY = new Map(MUNICIPALITIES.map((row) => [row.id, row] as const));
 const PROVINCES = new Map(generated.provinces.map((row) => [row.name, row] as const));
 const REGIONS = new Map(generated.regions.map((row) => [row.name, row] as const));
-const MUNICIPALITY_METADATA = new Map(getMunicipalities().map((row) => [row.id, row] as const));
 
 export const ACTIVE_VAT_METADATA = generated.metadata;
 export const ACTIVE_VAT_YEARS = [...generated.metadata.years];
