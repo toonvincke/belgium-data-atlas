@@ -21,10 +21,35 @@ for key,url in SOURCES.items():
   item["sheets"]=[]
   for ws in wb.worksheets:
    rows=list(ws.iter_rows(values_only=True))
-   item["sheets"].append({
+   sheet_info={
     "name":ws.title,"rows":len(rows),"columns":max((len(r) for r in rows),default=0),
     "preview":[list(r) for r in rows[:15]],
-   })
+   }
+   if ws.title.endswith(("_2021","_2023")):
+    current_code=None
+    current_name=None
+    total_rows=[]
+    for row in rows:
+     if row and row[0] is not None and str(row[0]).strip():
+      current_code=str(row[0]).strip().zfill(5)
+      current_name=str(row[1]).strip() if len(row)>1 and row[1] is not None else ""
+     if len(row)>2 and str(row[2]).strip().lower()=="totaal" and current_code:
+      total_rows.append({
+       "code":current_code,"name":current_name,
+       "low":row[3],"lowerSecondary":row[4],"upperSecondary":row[5],
+       "higher":row[6],"unknown":row[7],"total":row[8],
+      })
+    sheet_info["totalGeographyRows"]=len(total_rows)
+    sheet_info["geographyCodeCount"]=len({r["code"] for r in total_rows})
+    sheet_info["totalRowsSample"]=total_rows[:20]
+    sheet_info["municipalityCodeRows"]=[
+     r for r in total_rows
+     if len(r["code"])==5 and r["code"].isdigit()
+     and (r["code"] not in {"01000","02000","03000","04000"})
+     and r["code"] not in {"10000","20001","20002","30000","40000","50000","60000","70000","80000","90000"}
+    ][:10]
+    sheet_info["allCodes"]=sorted({r["code"] for r in total_rows})
+   item["sheets"].append(sheet_info)
  else:
   with zipfile.ZipFile(io.BytesIO(payload)) as archive:
    item["files"]=[]
