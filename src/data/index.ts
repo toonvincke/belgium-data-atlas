@@ -16,6 +16,7 @@ export * from "./statbel-education";
 export * from "./road-safety";
 export * from "./safety-monitor";
 export * from "./asylum";
+export * from "./nationality-acquisitions";
 export * from "./demography";
 export * from "./households";
 export * from "./income-aggregates";

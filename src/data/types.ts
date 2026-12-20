@@ -1,8 +1,8 @@
 /**
  * Shared data types for Belgium Insight.
  *
- * Data is a mix of processed public datasets and clearly labelled illustrative
- * demo values. These types form the contract between ingestion and the UI.
+ * Data consists of processed public datasets and documented derived indicators.
+ * These types form the contract between ingestion and the UI.
  */
 
 export type Region = "Vlaanderen" | "Wallonië" | "Brussel";
@@ -24,7 +24,7 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions";
 export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {

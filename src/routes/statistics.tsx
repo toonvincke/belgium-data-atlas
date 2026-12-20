@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Tooltip, XAxis, YA
 import { z } from "zod";
 
 import { AsylumNationalContext } from "@/components/common/AsylumNationalContext";
+import { NationalityAcquisitionContext } from "@/components/common/NationalityAcquisitionContext";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
 import { SourceTag } from "@/components/common/SourceTag";
@@ -901,6 +902,8 @@ function StatisticsPage() {
             {SAFETY_MONITOR_METADATA.methodologyNote} {SAFETY_MONITOR_METADATA.geographyNote}
           </p>
         </Panel>
+
+        {indicator.id === "nationalityAcquisitions" && <NationalityAcquisitionContext municipalities={compared} />}
 
         <AsylumNationalContext />
 

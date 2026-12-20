@@ -2,7 +2,7 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Thirty-two official dataset entries are imported and validated:
+> **Data status:** Thirty-three official dataset entries are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population density on 1 January, 1992–2026, including annual municipal surface area, harmonised to all 565 current municipalities.
 > - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level age figures are not derived where the source has no valid Community classification.
@@ -19,6 +19,7 @@ A **frontend-only Belgian public-data exploration app**.
 > - GTFS stop locations for De Lijn, MIVB/STIB and TEC, mapped to current municipalities. Only stop/station locations are imported; no timetables or journey-planning data.
 > - Additional validated entries cover Statbel education, poverty/inequality, business survival and regional wages, plus road-safety and Safety Monitor statistics from official Belgian sources.
 > - DVZ/CGRS national asylum statistics: persons filing first/subsequent applications (2016–2025) and persons affected by decision outcomes (2019–2025). These are national context only, not municipal estimates.
+> - Statbel acquisitions of Belgian nationality per municipality, 1992–2025, with validated province, region and Belgium aggregates. This covers several legal routes and is not synonymous with naturalisation; it is not a map layer.
 >
 > The synthetic rail-access score and illustrative correlations have been removed. The transit overlay uses only stop coordinates; no routes, trips, stop times, schedules, journey planning or accessibility calculations are included. Median age is calculated from Statbel's 2026 age distribution; the municipality totals reconcile exactly to the official population series. The map's railway geometry, Infrabel points, De Lijn/MIVB/TEC stop locations and 2019/2024 Chamber, 2024 European and regional election results are real.
 
@@ -33,9 +34,9 @@ Every statistics category is planned for municipal, provincial, regional and nat
 | Section | What it does |
 | --- | --- |
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, population density, median age, wealth-index, RVA benefit-recipient counts, RVA counts, Infrabel rail, De Lijn/MIVB/TEC stop locations and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
-| **Statistieken** (Statistics) | Compare up to four municipalities. Population and population-density trends (1992–2026), RVA-UVW-WZ counts (2017–2026), the Statbel wealth index (2024), median equivalent administrative disposable income and administrative poverty risk (2020–2024) are real. Median age (2026) is calculated from Statbel's official age distribution. National asylum applications and CGRS decision outcomes (2016–2025) are shown as Belgium-wide context only. |
+| **Statistieken** (Statistics) | Compare up to four municipalities. Population and population-density trends (1992–2026), RVA-UVW-WZ counts (2017–2026), the Statbel wealth index (2024), median equivalent administrative disposable income and administrative poverty risk (2020–2024) are real. Median age (2026) is calculated from Statbel's official age distribution. National asylum applications and CGRS decision outcomes (2016–2025) are shown as Belgium-wide context only. Municipal acquisitions of Belgian nationality (1992–2025) are available as a selectable statistics indicator and in municipality profiles, with province/region/Belgium context and no map layer. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. The analyses use only validated official data: income versus election vote concentration. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 32 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, NGI, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 33 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, NGI, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
 
 ## What is deliberately not in it
 
@@ -57,6 +58,7 @@ All data access goes through `src/data` (imported as `@/data`):
 - `transit.ts`: lazy-loads De Lijn, MIVB/STIB and TEC GTFS stop locations and exposes per-municipality operator counts.
 - `elections.ts`: official 2019/2024 Chamber results, 2024 European and regional parliament results, and deterministic party colours.
 - `asylum.ts`: national DVZ application and CGVS decision series; never attributed to municipalities.
+- `nationality-acquisitions.ts`: municipal annual acquisitions of Belgian nationality, with validated province, region and Belgium context.
 - `boundaries.ts`: loads the municipality outlines from `public/data/municipalities.geojson` and projects them.
 - `generated/municipalities.json`: names, NIS codes, provinces, regions and centre points of all 565 municipalities (2025).
 - `generated/statbel-households-2026.json`: private and collective household counts and household types for all 565 municipalities, plus official province, region and Belgium aggregates (1 January 2026).
@@ -64,6 +66,8 @@ All data access goes through `src/data` (imported as `@/data`):
 - `generated/statbel-population-density-1992-2026.json`: official density per km² and municipal surface area by year for all 565 current municipalities.
 - `generated/statbel-adi-2020-2024.json`: Statbel DataLab municipal median equivalent administrative disposable income and administrative poverty risk for 2020–2024, quality flags and higher-level benchmark values.
 - `generated/dofi-cgrs-asylum-2016-2025.json`: curated national DVZ application and CGVS decision totals, with separate person-count units and source links.
+- `generated/statbel-nationality-acquisitions-1992-2025.json`: Statbel annual municipal acquisitions of Belgian nationality for all 565 current municipality codes, plus reconciled province, region and Belgium totals.
+- `scripts/import_statbel_nationality_acquisitions.py`: reproducible Statbel workbook importer and full geographic reconciliation checks (install `requirements-data-import.txt` first).
 - `generated/statbel-fiscal-income-aggregates-2024.json`: directly published Statbel province, region, Belgium and German-speaking Community fiscal-income aggregates, reconciled against municipal totals (income year 2024).
 - `generated/statbel-fiscal-income-2024.json`: municipal fiscal-income values for income year 2024.
 - `generated/rva-unemployment-2017-2026.json`: annual average counts of job-seeking fully unemployed benefit recipients by municipality.
