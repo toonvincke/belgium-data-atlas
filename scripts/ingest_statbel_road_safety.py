@@ -270,14 +270,15 @@ def main() -> None:
         belgium_output = []
         for year in YEARS:
             selected = [point for municipality in municipalities_output for point in municipality["values"] if point["year"] == year]
-            combined = aggregate([{"count": p["accidents"], "roadKm": p["roadKm"]} for p in selected])
-            casualty = aggregate([{"count": p["seriousCasualties"], "roadKm": p["roadKm"]} for p in selected])
+            combined = aggregate([{"count": p["accidents"], "roadKm": p["accidentsRoadKm"]} for p in selected])
+            casualty = aggregate([{"count": p["seriousCasualties"], "roadKm": p["seriousCasualtiesRoadKm"]} for p in selected])
             belgium_output.append({
                 "year": year,
                 "accidents": combined["count"],
-                "roadKm": combined["roadKm"],
+                "accidentsRoadKm": combined["roadKm"],
                 "accidentsPer100Km": combined["per100Km"],
                 "seriousCasualties": casualty["count"],
+                "seriousCasualtiesRoadKm": casualty["roadKm"],
                 "seriousCasualtiesPer100Km": casualty["per100Km"],
             })
 
@@ -309,11 +310,11 @@ def main() -> None:
         for province in province_output:
             validate_summary(
                 accident_official, f"province:{province['name']}", province["values"],
-                "accidents", "accidentsPer100Km",
+                "accidents", "accidentsRoadKm", "accidentsPer100Km",
             )
             validate_summary(
                 casualty_official, f"province:{province['name']}", province["values"],
-                "seriousCasualties", "seriousCasualtiesPer100Km",
+                "seriousCasualties", "seriousCasualtiesRoadKm", "seriousCasualtiesPer100Km",
             )
         validate_summary(accident_official, "belgium:België", belgium_output, "accidents", "accidentsRoadKm", "accidentsPer100Km")
         validate_summary(casualty_official, "belgium:België", belgium_output, "seriousCasualties", "seriousCasualtiesRoadKm", "seriousCasualtiesPer100Km")
