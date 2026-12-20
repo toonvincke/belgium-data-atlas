@@ -67,12 +67,12 @@ export const Route = createFileRoute("/statistics")({
       { title: "Statistieken · Belgium Insight" },
       {
         name: "description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids- en leeftijdsgegevens, de welvaartsindex en RVA-werkzoekenden.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:title", content: "Statistieken · Belgium Insight" },
       {
         property: "og:description",
-        content: "Vergelijk Belgische gemeenten met officiële Statbel-bevolkings-, dichtheids-, leeftijds- en inkomensgegevens en RVA-werkloosheidsstatistieken.",
+        content: "Vergelijk Belgische gemeenten met officiële bevolkings-, arbeidsmarkt-, onderwijs-, inkomens-, armoede- en ondernemingscijfers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -700,9 +700,20 @@ function StatisticsPage() {
                   </div>
                 ))}
               </div>
+              <p className="mb-1 mt-3 text-[0.625rem] font-semibold">Participatiegraad naar onderwijsniveau</p>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  { id: "prePrimaryToTertiary", label: "Preprimair–tertiair" },
+                  { id: "primaryLowerSecondary", label: "Primair + lager secundair" },
+                  { id: "tertiary", label: "Tertiair" },
+                ] as const).map(({ id, label }) => {
+                  const latest = getEducationLatest(region.participationByLevel[id]);
+                  return <div key={id}><p className="text-[0.5625rem] text-muted-foreground">{label}</p><p className="text-xs font-semibold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p></div>;
+                })}
+              </div>
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
-              {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote} {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.capacityNote}
+              {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote} {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.levelNote} {EDUCATION_METADATA.concentrationNote} {EDUCATION_METADATA.capacityNote}
             </p>
           </Panel>
         </>
