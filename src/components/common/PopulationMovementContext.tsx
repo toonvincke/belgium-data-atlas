@@ -111,7 +111,7 @@ export function PopulationMovementContext({ municipalities }: { municipalities: 
       </p>
       <p className="mt-1 text-[0.625rem] leading-relaxed text-muted-foreground">
         Provinciale bronreeksen vóór 2024 volgen de historische provinciegrenzen. De gegevens voor 2024–2025 volgen de huidige gemeentegrenzen.
-        In 2025 bevat de bron een beperkte afwijking van twee bewegingen tussen gemeentelijke totalen en de nationale aggregaten; deze is niet gecorrigeerd.
+        In 2025 bevat de bron kleine afwijkingen van één à twee bewegingen tussen gemeentelijke totalen en sommige gewestelijke, provinciale en nationale aggregaten. De gepubliceerde waarden zijn zonder correctie overgenomen.
       </p>
       <a
         href={POPULATION_MOVEMENT_METADATA.sourceUrl}
