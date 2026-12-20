@@ -91,7 +91,7 @@ const DATASETS: Dataset[] = [
     feeds: ["Gemeenteprofiel · Gewestelijke arbeidsmarktcontext", "Statistieken · Gewestelijke arbeidsmarktcontext"],
     status: "validated",
     referencePeriod: "2021–2025",
-    license: "Statbel-statistieken; hergebruik volgens de Statbel-voorwaarden, met bronvermelding.",
+    license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
     sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=1a757232-67e0-46e0-b6d0-6c9a7e0b8ef1",
   },
   {
@@ -106,7 +106,7 @@ const DATASETS: Dataset[] = [
     feeds: ["Gemeenteprofiel · Gewestelijke arbeidsmarktcontext", "Statistieken · Gewestelijke arbeidsmarktcontext"],
     status: "validated",
     referencePeriod: "2021–2025",
-    license: "Statbel-statistieken; hergebruik volgens de Statbel-voorwaarden, met bronvermelding.",
+    license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
     sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
   },
   {
