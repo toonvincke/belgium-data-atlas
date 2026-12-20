@@ -59,7 +59,7 @@ def year_value(value) -> int | None:
         return None
 
 
-def parse_detail_sheet(worksheet, municipality_by_id: dict[str, dict]) -> dict[tuple[str, int], dict]:
+def parse_detail_sheet(worksheet, municipality_by_id: dict[str, dict], expected_years: tuple[int, ...]) -> dict[tuple[str, int], dict]:
     header_row = None
     for row_index, row in enumerate(worksheet.iter_rows(values_only=True), start=1):
         if len(row) >= 9 and str(row[0]).strip() == "Gewest" and "REFNIS-code" in str(row[2]):
@@ -108,7 +108,7 @@ def parse_detail_sheet(worksheet, municipality_by_id: dict[str, dict]) -> dict[t
         }
 
     expected_ids = set(municipality_by_id)
-    for year in YEARS:
+    for year in expected_years:
         actual_ids = {nis for (nis, record_year) in result if record_year == year}
         if actual_ids != expected_ids:
             missing = sorted(expected_ids - actual_ids)
@@ -186,10 +186,8 @@ def main() -> None:
         for suffix, years in DETAIL_SHEETS.items():
             accident_sheet = "ACC_3_2017_2023" if suffix == "2017-2023" else f"ACC_{4 if suffix == '2024' else 5}_{suffix}"
             casualty_sheet = "VICT_3_2017_2023" if suffix == "2017-2023" else f"VICT_{4 if suffix == '2024' else 5}_{suffix}"
-            for source in (accident_book[accident_sheet], casualty_book[casualty_sheet]):
-                pass
-            accident_detail.update(parse_detail_sheet(accident_book[accident_sheet], municipality_by_id))
-            casualty_detail.update(parse_detail_sheet(casualty_book[casualty_sheet], municipality_by_id))
+            accident_detail.update(parse_detail_sheet(accident_book[accident_sheet], municipality_by_id, years))
+            casualty_detail.update(parse_detail_sheet(casualty_book[casualty_sheet], municipality_by_id, years))
 
         if set(accident_detail) != set(casualty_detail):
             raise RuntimeError("Accident and casualty files do not cover the same municipality/year keys")
@@ -267,7 +265,7 @@ def main() -> None:
                 "name": region,
                 "values": build_geography("region", region, "region"),
             })
-        belgium_output = build_geography("region", "__all__", "belgium")
+        belgium_output = []
         for year in YEARS:
             selected = [point for municipality in municipalities_output for point in municipality["values"] if point["year"] == year]
             combined = aggregate([{"count": p["accidents"], "roadKm": p["roadKm"]} for p in selected])
