@@ -212,7 +212,6 @@ def main() -> None:
             source_aggregates: dict[str, dict[str, Any]] = {}
             aggregated: dict[str, dict[str, int]] = {}
             source_municipality_codes: set[str] = set()
-            source_municipality_codes: set[str] = set()
 
             for row in sheet.iter_rows(
                 min_row=header_row_index + 1,
@@ -241,7 +240,6 @@ def main() -> None:
                     continue
 
                 source_municipality_codes.add(source_code)
-                source_municipality_codes.add(source_code)
                 target_code = current_code(source_code, year)
                 if target_code not in current_ids:
                     raise SystemExit(
@@ -258,6 +256,13 @@ def main() -> None:
                 raise SystemExit(
                     f"{year}: expected 565 harmonised municipalities; got {len(aggregated)}. "
                     f"Missing: {missing[:20]}; unexpected: {extra[:20]}"
+                )
+            raw_municipality_counts[str(year)] = len(source_municipality_codes)
+            expected_raw_count = 589 if year <= 2018 else 581 if year <= 2024 else 565
+            if len(source_municipality_codes) != expected_raw_count:
+                raise SystemExit(
+                    f"{year}: expected {expected_raw_count} raw municipalities, "
+                    f"found {len(source_municipality_codes)}"
                 )
             raw_municipality_counts[str(year)] = len(source_municipality_codes)
             expected_raw_count = 589 if year <= 2018 else 581 if year <= 2024 else 565
