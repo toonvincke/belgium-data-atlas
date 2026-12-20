@@ -5,6 +5,7 @@ import {
   getStatbelEducationContext,
   getStatbelEducationMunicipality,
   getStatbelNeetSeries,
+  getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
 } from "@/data";
 
@@ -61,6 +62,14 @@ describe("Statbel municipal educational attainment", () => {
     for (const region of ["Vlaanderen", "Wallonië", "Brussel"] as const) {
       const series = getStatbelNeetSeries(region);
       expect(series.map((point) => point.year)).toEqual([2021, 2022, 2023, 2024, 2025]);
+      expect(series.every((point) => point.value >= 0 && point.value <= 100)).toBe(true);
+    }
+  });
+
+  it("keeps the Statbel 12-month lifelong-learning series on the 2024+ side of its methodology break", () => {
+    for (const region of ["Vlaanderen", "Wallonië", "Brussel"] as const) {
+      const series = getStatbelLifelongLearningSeries(region);
+      expect(series.map((point) => point.year)).toEqual([2024, 2025]);
       expect(series.every((point) => point.value >= 0 && point.value <= 100)).toBe(true);
     }
   });
