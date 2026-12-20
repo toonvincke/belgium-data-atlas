@@ -1,4 +1,4 @@
-import generated from "./generated/statbel-active-vat-units-2008-2024.json";
+import generated from "./generated/statbel-active-vat-units-2008-2025.json";
 import { getPopulation } from "./indicators";
 import { getMunicipalities } from "./municipalities";
 import type { Region, SeriesPoint } from "./types";
