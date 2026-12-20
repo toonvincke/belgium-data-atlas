@@ -2,6 +2,7 @@
 """Inspect Statbel Census 2021 municipal educational-attainment sources."""
 from __future__ import annotations
 import csv, io, json, urllib.request, zipfile
+from html.parser import HTMLParser
 from pathlib import Path
 from openpyxl import load_workbook
 
@@ -9,6 +10,8 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCES={
  "municipality_25_64_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Census2021/T01_EDU4_BE_2564_NL.XLSX",
  "statistical_sector_txt_zip":"https://statbel.fgov.be/sites/default/files/files/opendata/TF_CENSUS_2021/TF_CENSUS_2021_S11.zip",
+ "lifelong_learning_xlsx":"https://statbel.fgov.be/sites/default/files/files/documents/Werk%20%26%20opleiding/9.3%20Opleidingen%20onderwijs/9.3.6%20Levenslang%20leren/LLL_nl.xlsx",
+ "early_school_leavers_page":"https://statbel.fgov.be/nl/themas/werk-opleiding/opleidingen-en-onderwijs/vroegtijdige-schoolverlaters",
 }
 report={"sources":{}}
 for key,url in SOURCES.items():
@@ -52,7 +55,7 @@ for key,url in SOURCES.items():
     sheet_info["municipalityLastRows"]=municipality_rows[-5:]
     sheet_info["allCodes"]=sorted({r["code"] for r in total_rows})
    item["sheets"].append(sheet_info)
- else:
+ elif key.endswith("zip"):
   with zipfile.ZipFile(io.BytesIO(payload)) as archive:
    item["files"]=[]
    for name in archive.namelist():
@@ -69,6 +72,20 @@ for key,url in SOURCES.items():
       values=sorted({str(row.get(col,"")) for row in rows})
       if len(values)<=40: entry.setdefault("distinct",{})[col]=values
     item["files"].append(entry)
+ else:
+  class LinkParser(HTMLParser):
+   def __init__(self):
+    super().__init__(); self.links=[]; self.current=None
+   def handle_starttag(self,tag,attrs):
+    if tag.lower()=="a" and dict(attrs).get("href"):
+     self.current={"href":dict(attrs)["href"],"text":""}
+   def handle_data(self,data):
+    if self.current is not None: self.current["text"]+=data.strip()+" "
+   def handle_endtag(self,tag):
+    if tag.lower()=="a" and self.current is not None:
+     self.links.append(self.current); self.current=None
+  parser=LinkParser(); parser.feed(payload.decode("utf-8",errors="replace"))
+  item["links"]=[link for link in parser.links if any(term in (link["href"]+" "+link["text"]).lower() for term in ("eak","school","onderwijs","xlsx","xls","csv"))]
  report["sources"][key]=item
  print(key, json.dumps(item,ensure_ascii=False)[:5000])
 (ROOT/"statbel-education-source-probe.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
