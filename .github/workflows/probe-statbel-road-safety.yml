@@ -1,0 +1,34 @@
+name: Probe Statbel road-safety workbooks
+
+on:
+  push:
+    branches:
+      - feature/crime-road-safety
+    paths:
+      - "scripts/probe_statbel_road_safety.py"
+      - ".github/workflows/probe-statbel-road-safety.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: pip install openpyxl
+      - name: Download and inspect official Statbel workbooks
+        run: python scripts/probe_statbel_road_safety.py
+      - name: Upload source probe and raw workbooks
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-road-safety-probe
+          path: |
+            statbel-road-safety-probe.json
+            statbel-road-safety-raw/
+          if-no-files-found: error
