@@ -46,6 +46,8 @@ import {
   EDUCATION_LEVELS,
   EDUCATION_METADATA,
   EDUCATION_ORIENTATION_LABELS,
+  getStatbelEducationMunicipality,
+  STATBEL_EDUCATION_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -585,6 +587,48 @@ function StatisticsPage() {
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {POVERTY_METADATA.surveyNote} {POVERTY_METADATA.methodologyNote} {POVERTY_METADATA.aggregationNote} {POVERTY_METADATA.geographyNote}
+            </p>
+          </Panel>
+
+          <Panel title="Opleidingsniveau per gemeente" aside={<SourceTag source="statbel" status="actual" />}>
+            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+              Statbel-registerstatistiek over 25–64-jarigen, rechtstreeks beschikbaar per gemeente. Aandelen laag, gemiddeld en hoog zijn berekend op inwoners met een gekend onderwijsniveau.
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              {compared.map((municipality) => {
+                const record = getStatbelEducationMunicipality(municipality.id);
+                const latest = record?.values.at(-1);
+                const highSeries = (record?.values ?? []).map((point) => ({ year: point.year, value: point.highShare }));
+                return (
+                  <div key={municipality.id} className="rounded-sm border border-border bg-card p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold">{municipality.name}</p>
+                      <span className="text-[0.5625rem] text-subtle">{latest?.year}</span>
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {([
+                        { key: "lowShare", label: "Laag" },
+                        { key: "mediumShare", label: "Gemiddeld" },
+                        { key: "highShare", label: "Hoog" },
+                      ] as const).map(({ key, label }) => (
+                        <div key={key}>
+                          <p className="text-[0.5625rem] text-muted-foreground">{label}</p>
+                          <p className="text-sm font-bold tabular-nums">
+                            {latest ? `${formatValue({ decimals: 1 }, latest[key])}%` : "n.b."}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2"><Sparkline series={highSeries} /></div>
+                    <p className="mt-1 text-[0.5625rem] text-muted-foreground">
+                      {record?.province ?? "Brussels Hoofdstedelijk Gewest"} · hoogopgeleid 2011–{latest?.year}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+              {STATBEL_EDUCATION_METADATA.attainmentGeography} {STATBEL_EDUCATION_METADATA.attainmentDenominator}
             </p>
           </Panel>
 
