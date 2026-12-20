@@ -36,12 +36,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Verken een kaart van alle Belgische steden en gemeenten met lagen voor bevolking, werkloosheid, spoor en verkiezingen. Illustratieve voorbeeldwaarden.",
+          "Verken alle Belgische steden en gemeenten met officiële gegevens over bevolking, werkloosheid, inkomen, spoor, openbaar vervoer en verkiezingen.",
       },
       { property: "og:title", content: "Verkennen · Belgium Insight" },
       {
         property: "og:description",
-        content: "Verken een kaart van alle Belgische steden en gemeenten met schakelbare lagen. Prototype met illustratieve voorbeeldwaarden.",
+        content: "Verken een kaart van alle Belgische steden en gemeenten met schakelbare lagen op basis van officiële Belgische gegevens.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

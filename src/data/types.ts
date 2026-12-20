@@ -97,7 +97,7 @@ export interface Insight {
   referencePeriod: string;
 }
 
-export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections" | "mobility" | "eurostat" | "federalPolice";
+export type SourceId = "statbel" | "rva" | "infrabel" | "ngi" | "elections" | "mobility" | "eurostat" | "federalPolice" | "asylum";
 
 export interface DataSource {
   id: SourceId;

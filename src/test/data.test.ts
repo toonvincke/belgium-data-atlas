@@ -216,15 +216,15 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirty-one validated datasets", () => {
+  it("has unique dataset identifiers and exactly thirty-two validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(31);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(32);
   });
 
-  it("covers all eight sources in the catalogue", () => {
-    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility", "eurostat", "federalPolice"]));
+  it("covers all nine sources in the catalogue", () => {
+    expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility", "eurostat", "federalPolice", "asylum"]));
   });
 
   it("filters municipalities by region and by province", () => {
