@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "17 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "18 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -108,6 +108,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2021–2025",
     license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
     sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
+  },
+  {
+    id: "statbel-active-vat-units",
+    title: "Actieve btw-plichtige ondernemingen per gemeente",
+    source: "statbel",
+    theme: "Economie",
+    description: "Jaarlijkse telling van actieve btw-plichtige eenheden op 31 december, 2008–2024. Alle NACE-activiteiten en rechtsvormen zijn samengevoegd. Historische REFNIS-codes zijn geharmoniseerd naar de huidige 565 gemeenten; provinciale en gewestelijke totalen zijn opnieuw uit de gemeentelijke aantallen opgebouwd. Buitenlandse en onbekende locaties worden niet aan een gemeente toegewezen.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten en België",
+    expectedFormat: "MDB (ZIP) → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Actieve ondernemingen", "Statistieken · Actieve ondernemingen"],
+    status: "validated",
+    referencePeriod: "31 december 2008–2024",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
   },
   {
     id: "statbel-vat-business-survival",
