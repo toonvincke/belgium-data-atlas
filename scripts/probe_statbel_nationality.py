@@ -47,17 +47,11 @@ def main() -> None:
                 [clean(value) for value in row]
                 for row in worksheet.iter_rows(min_row=1, max_row=min(20, worksheet.max_row or 20), values_only=True)
             ]
-            last_start = max(1, (worksheet.max_row or 1) - 9)
-            last_rows = [
-                [clean(value) for value in row]
-                for row in worksheet.iter_rows(min_row=last_start, max_row=worksheet.max_row or last_start, values_only=True)
-            ]
             sheets.append({
                 "name": worksheet.title,
                 "max_row": worksheet.max_row,
                 "max_column": worksheet.max_column,
                 "first_rows": first_rows,
-                "last_rows": last_rows,
             })
         workbook.close()
 
@@ -72,7 +66,7 @@ def main() -> None:
     print(f"Workbook contains {len(sheets)} sheets")
     for sheet in sheets:
         print(f"- {sheet['name']}: {sheet['max_row']} rows × {sheet['max_column']} columns")
-        for row in sheet["first_rows"][:8]:
+        for row in sheet["first_rows"][:12]:
             print("  ", row)
 
 
