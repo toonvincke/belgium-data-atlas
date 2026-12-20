@@ -146,6 +146,8 @@ def main() -> None:
     current_ids = set(municipality_by_id)
     if len(current_ids) != 565:
         raise SystemExit(f"Expected 565 current municipalities, found {len(current_ids)}")
+    if not GERMAN_SPEAKING_COMMUNITY_CODES.issubset(current_ids):
+        raise SystemExit("German-speaking Community municipality codes do not match the current catalogue.")
 
     population_data = json.loads(POPULATION_PATH.read_text(encoding="utf-8"))
     population_years = population_data["metadata"]["years"]
@@ -210,6 +212,7 @@ def main() -> None:
             source_aggregates: dict[str, dict[str, Any]] = {}
             aggregated: dict[str, dict[str, int]] = {}
             source_municipality_codes: set[str] = set()
+            source_municipality_codes: set[str] = set()
 
             for row in sheet.iter_rows(
                 min_row=header_row_index + 1,
@@ -222,8 +225,10 @@ def main() -> None:
                 source_code = as_code(row[columns["code"]])
                 if not source_code:
                     continue
-                total = int(row[columns["total"]] or 0)
-                belgian = int(row[columns["belgian"]] or 0)
+                if row[columns["total"]] is None or row[columns["belgian"]] is None:
+                    raise SystemExit(f"Missing nationality population value for NIS {source_code} in {year}")
+                total = int(row[columns["total"]])
+                belgian = int(row[columns["belgian"]])
                 if total < 0 or belgian < 0 or belgian > total:
                     raise SystemExit(f"Invalid population values for NIS {source_code} in {year}")
                 record = {"total": total, "belgian": belgian}
@@ -235,6 +240,7 @@ def main() -> None:
                     }
                     continue
 
+                source_municipality_codes.add(source_code)
                 source_municipality_codes.add(source_code)
                 target_code = current_code(source_code, year)
                 if target_code not in current_ids:
@@ -254,6 +260,12 @@ def main() -> None:
                     f"Missing: {missing[:20]}; unexpected: {extra[:20]}"
                 )
             raw_municipality_counts[str(year)] = len(source_municipality_codes)
+            expected_raw_count = 589 if year <= 2018 else 581 if year <= 2024 else 565
+            if len(source_municipality_codes) != expected_raw_count:
+                raise SystemExit(
+                    f"{year}: expected {expected_raw_count} raw municipalities, "
+                    f"found {len(source_municipality_codes)}"
+                )
 
             if "01000" not in source_aggregates:
                 raise SystemExit(f"Belgium aggregate missing in {year}")
