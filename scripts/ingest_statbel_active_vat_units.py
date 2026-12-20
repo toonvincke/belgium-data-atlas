@@ -10,7 +10,6 @@ import tempfile
 import urllib.request
 import zipfile
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -177,7 +176,8 @@ def main() -> None:
         raise SystemExit(f"Expected 565 current municipalities, found {len(current_ids)}")
 
     municipality_series = {code: [] for code in current_ids}
-    province_series: dict[str, list[int]] = defaultdict(list)
+    province_names = sorted({item["province"] for item in municipalities if item.get("province")})
+    province_series: dict[str, list[int]] = {name: [] for name in province_names}
     region_series: dict[str, list[int]] = defaultdict(list)
     national_series = []
     foreign_series = []
@@ -261,7 +261,6 @@ def main() -> None:
             "aggregationNote": "Alle NACE-activiteiten en rechtsvormen worden opgeteld. Provincie- en gewesttotalen zijn sommen van de huidige gemeentelijke waarden. Buitenland en onbekende locatie worden niet aan een gemeente, provincie of gewest toegewezen; ze blijven apart opgenomen voor de Belgische totaalaansluiting.",
             "crosswalkNote": "Historische REFNIS-codes worden omgezet naar de huidige gemeentelijke codes met de 2019- en 2025-gemeentewijzigingen. Aantallen van voorgangers worden opgeteld; er worden geen waarden geschat of geïnterpoleerd.",
             "nationalValidation": "Voor elk jaar is de som van de 565 gemeentelijke totalen, buitenland en onbekende locatie exact vergeleken met het officiële Belgische totaal in de Statbel be.STAT-tabel.",
-            "retrievedAt": datetime.now(timezone.utc).isoformat(),
         },
         "municipalities": [
             {
