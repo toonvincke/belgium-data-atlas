@@ -13,7 +13,7 @@ import {
 const count = (value: number | undefined) => value === undefined ? "–" : value.toLocaleString("nl-BE");
 const share = (value: number | undefined) => value === undefined
   ? "–"
-  : \`${value.toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%\`;
+  : `${value.toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
 const metrics: {
   label: string;
@@ -37,8 +37,8 @@ export function PopulationOriginContext({ municipalities }: { municipalities: Mu
         {municipalities.map((municipality) => {
           const context = getPopulationOriginContext(municipality.id, municipality.province, municipality.region);
           const comparisonGeographies = [
-            { label: municipality.region === "Brussel" ? "Provincie (n.v.t.)" : \`Provincie \${municipality.province}\`, record: context.province },
-            { label: \`Gewest \${municipality.region}\`, record: context.region },
+            { label: municipality.region === "Brussel" ? "Provincie (n.v.t.)" : `Provincie \${municipality.province}`, record: context.province },
+            { label: `Gewest \${municipality.region}`, record: context.region },
             ...(context.community ? [{ label: "Duitstalige Gemeenschap", record: context.community }] : []),
             { label: "België", record: context.belgium },
           ];
