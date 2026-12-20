@@ -15,7 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MUNICIPALITIES_PATH = ROOT / "src/data/generated/municipalities.json"
-OUTPUT_PATH = ROOT / "src/data/generated/statbel-active-vat-units-2008-2024.json"
+OUTPUT_PATH = ROOT / "src/data/generated/statbel-active-vat-units-2008-2025.json"
 BASE_URL = "https://statbel.fgov.be/sites/default/files/files/opendata/btw-plichtige/rechtsvorm/"
 
 YEARS = list(range(2008, 2026))
@@ -285,7 +285,7 @@ def main() -> None:
 
     output = {
         "metadata": {
-            "datasetId": "statbel-active-vat-units-municipality-2008-2024",
+            "datasetId": "statbel-active-vat-units-municipality-2008-2025",
             "title": "Actieve btw-plichtige ondernemingen per gemeente",
             "publisher": "Statbel (Algemene Directie Statistiek - Statistics Belgium)",
             "sourcePage": SOURCE_PAGE,
