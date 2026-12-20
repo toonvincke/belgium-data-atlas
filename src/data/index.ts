@@ -20,6 +20,7 @@ export * from "./nationality-acquisitions";
 export * from "./nationality-population";
 export * from "./population-origin";
 export * from "./fedasil-reception";
+export * from "./population-movement";
 export * from "./demography";
 export * from "./households";
 export * from "./income-aggregates";
