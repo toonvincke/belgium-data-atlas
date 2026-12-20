@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { AsylumNationalContext } from "@/components/common/AsylumNationalContext";
 import { NationalityAcquisitionContext } from "@/components/common/NationalityAcquisitionContext";
+import { NationalityPopulationContext } from "@/components/common/NationalityPopulationContext";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
 import { SourceTag } from "@/components/common/SourceTag";
@@ -904,6 +905,7 @@ function StatisticsPage() {
         </Panel>
 
         {indicator.id === "nationalityAcquisitions" && <NationalityAcquisitionContext municipalities={compared} />}
+        {(indicator.id === "nonBelgianResidents" || indicator.id === "nonBelgianShare") && <NationalityPopulationContext municipalities={compared} />}
 
         <AsylumNationalContext />
 
