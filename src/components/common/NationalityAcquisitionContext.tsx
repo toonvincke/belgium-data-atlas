@@ -40,11 +40,11 @@ export function NationalityAcquisitionContext({ municipalities }: { municipaliti
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-2">
                 <div>
-                  <p className="text-[0.5625rem] text-muted-foreground">Provincie</p>
+                  <p className="text-[0.5625rem] text-muted-foreground">{municipality.region === "Brussel" ? "Provincie (n.v.t.)" : `Provincie ${municipality.province}`}</p>
                   <p className="text-xs font-semibold tabular-nums">{count(provinceLatest?.value)}</p>
                 </div>
                 <div>
-                  <p className="text-[0.5625rem] text-muted-foreground">Gewest</p>
+                  <p className="text-[0.5625rem] text-muted-foreground">Gewest {municipality.region}</p>
                   <p className="text-xs font-semibold tabular-nums">{count(regionLatest?.value)}</p>
                 </div>
                 <div>
