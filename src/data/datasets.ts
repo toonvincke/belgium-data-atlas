@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
 ];
 
-export const DATASET_STATUS = "16 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "17 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -108,6 +108,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2021–2025",
     license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
     sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
+  },
+  {
+    id: "statbel-vat-business-survival",
+    title: "Overlevingsgraad btw-plichtige ondernemingen",
+    source: "statbel",
+    theme: "Economie",
+    description: "Jaarlijkse cohortoverlevingsgraad van btw-plichtige juridische eenheden na één en vijf jaar, op basis van Statbel-bedrijfsdemografie. De bron publiceert provinciale en gewestelijke cijfers; de waarden zijn context voor gemeenten en geen gemeentelijke cijfers.",
+    granularity: "Provincie en gewest",
+    expectedFormat: "Statbel TXT (ZIP) → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Provinciale en gewestelijke bedrijfscontext", "Statistieken · Bedrijfsoverleving"],
+    status: "validated",
+    referencePeriod: "2008–2024 (1 jaar); 2008–2020 (5 jaar)",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
+    sourceUrl: "https://statbel.fgov.be/en/open-data/survivals-vat-registered-enterprises",
   },
   {
     id: "rva-full-unemployment",
