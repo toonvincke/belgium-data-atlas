@@ -58,6 +58,7 @@ import {
   EDUCATION_ORIENTATION_LABELS,
   getStatbelEducationContext,
   getStatbelNeetSeries,
+  getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
   AGE_COMPOSITION_METADATA,
   getValue,
@@ -454,7 +455,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       <section>
         <div className="mb-2 flex items-center justify-between gap-2">
           <SectionLabel>Onderwijs</SectionLabel>
-          <span className="text-[0.625rem] tabular-nums text-subtle">EU-LFS · 2025 / UOE · 2024</span>
+          <span className="text-[0.625rem] tabular-nums text-subtle">Statbel · 2023–2025 / Eurostat · 2024–2025</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="col-span-2 rounded-sm border border-border bg-card p-3">
@@ -495,6 +496,11 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             {
               label: "NEET · 15–29 jaar (geen werk of opleiding)",
               selected: { series: neetSeries, geography: "region" as const },
+              unit: "%",
+            },
+            {
+              label: "Levenslang leren · afgelopen 12 maanden · 25–64 jaar",
+              selected: { series: getStatbelLifelongLearningSeries(m.region), geography: "region" as const },
               unit: "%",
             },
           ].map(({ label, selected, unit }) => {
