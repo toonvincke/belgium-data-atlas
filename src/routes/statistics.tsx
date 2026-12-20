@@ -47,6 +47,8 @@ import {
   EDUCATION_METADATA,
   EDUCATION_ORIENTATION_LABELS,
   getStatbelEducationMunicipality,
+  getStatbelNeetSeries,
+  getStatbelLifelongLearningSeries,
   STATBEL_EDUCATION_METADATA,
   type Municipality,
 } from "@/data";
@@ -127,6 +129,11 @@ function StatisticsPage() {
     const context = getEducationContext(municipality.province, municipality.region);
     return [context.region.id, context.region] as const;
   })).values()];
+  const statbelEducationRegions = labourRegions.map((region) => ({
+    name: region,
+    neet: getStatbelNeetSeries(region).at(-1),
+    lifelongLearning: getStatbelLifelongLearningSeries(region).at(-1),
+  }));
   const available = getMunicipalities()
     .filter((m) => !comparedIds.includes(m.id))
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
@@ -770,6 +777,31 @@ function StatisticsPage() {
                   </div>
                 ))}
               </div>
+            </div>
+            <div className="mt-3 rounded-sm border border-border bg-card p-3">
+              <p className="mb-2 text-xs font-semibold">Statbel · NEET en levenslang leren</p>
+              <div className="grid gap-3 md:grid-cols-3">
+                {statbelEducationRegions.map((region) => (
+                  <div key={region.name}>
+                    <p className="mb-1 text-xs font-semibold">{region.name}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <p className="text-[0.5625rem] text-muted-foreground">NEET · 15–29 jaar</p>
+                        <p className="text-xs font-semibold tabular-nums">{region.neet ? `${formatValue({ decimals: 1 }, region.neet.value)}%` : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{region.neet?.year}</p>
+                      </div>
+                      <div>
+                        <p className="text-[0.5625rem] text-muted-foreground">Levenslang leren · 12 maanden</p>
+                        <p className="text-xs font-semibold tabular-nums">{region.lifelongLearning ? `${formatValue({ decimals: 1 }, region.lifelongLearning.value)}%` : "n.b."}</p>
+                        <p className="text-[0.5625rem] text-muted-foreground">{region.lifelongLearning?.year}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[0.5625rem] leading-relaxed text-muted-foreground">
+                NEET-reeks vanaf 2021; levenslang leren toont alleen 2024–2025 wegens een methodologische breuk in 2024.
+              </p>
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
               {EDUCATION_METADATA.residenceNote} {EDUCATION_METADATA.lfsNote} {EDUCATION_METADATA.uoeNote} {EDUCATION_METADATA.ageBandNote} {EDUCATION_METADATA.levelNote} {EDUCATION_METADATA.concentrationNote} {EDUCATION_METADATA.capacityNote}
