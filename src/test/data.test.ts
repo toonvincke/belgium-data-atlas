@@ -57,6 +57,9 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") {
           expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
           expect(actualYears).toEqual(expectedYears.filter((year) => getADIRecord(m.id, year)?.qualityStatus !== undefined && getADIRecord(m.id, year)?.qualityStatus !== "suppressed"));
+        } else if (ind.id === "nationalityAcquisitions") {
+          expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
+          expect(actualYears).toEqual(expectedYears);
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
@@ -68,6 +71,7 @@ describe("Belgium Insight data modules", () => {
           expect(getRvaUnemployment(m.id)?.jobSeekingFullUnemployedByYear).toHaveLength(10);
         } else if (ind.id === "medianAge") expect(expectedYears).toEqual([2026]);
         else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
+        else if (ind.id === "nationalityAcquisitions") expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -119,7 +123,7 @@ describe("Belgium Insight data modules", () => {
 
   it("has validated Infrabel and official 2019/2024 Chamber results for all current municipalities", () => {
     const datasets = getDatasets();
-    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "statbel-education-attainment", "statbel-neet-15-29", "statbel-lifelong-learning-12-months", "statbel-road-safety-100km", "federal-police-safety-monitor-2024", "statbel-average-gross-monthly-wage", "statbel-silc-poverty-inequality", "eurostat-education-attainment", "eurostat-early-leavers", "eurostat-lifelong-learning", "eurostat-student-enrolments", "eurostat-study-orientation", "eurostat-education-participation", "eurostat-tertiary-student-concentration", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
+    for (const id of ["statbel-population", "statbel-age-structure", "statbel-fiscal-income", "statbel-adi-income-2024", "statbel-lfs-employment-20-64", "statbel-lfs-unemployment-activity-15-64", "statbel-vat-business-survival", "statbel-education-attainment", "statbel-neet-15-29", "statbel-lifelong-learning-12-months", "statbel-road-safety-100km", "federal-police-safety-monitor-2024", "statbel-average-gross-monthly-wage", "statbel-silc-poverty-inequality", "statbel-nationality-acquisitions", "eurostat-education-attainment", "eurostat-early-leavers", "eurostat-lifelong-learning", "eurostat-student-enrolments", "eurostat-study-orientation", "eurostat-education-participation", "eurostat-tertiary-student-concentration", "rva-full-unemployment", "ngi-municipal-boundaries", "infrabel-lines", "infrabel-stations", "elections-chamber-2019-2024", "elections-european-2024", "elections-regional", "belgian-transit-stops"]) {
       expect(datasets.find((item) => item.id === id)?.status).toBe("validated");
     }
     const municipalities = getMunicipalities();
@@ -216,11 +220,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirty-two validated datasets", () => {
+  it("has unique dataset identifiers and exactly thirty-three validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(32);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(33);
   });
 
   it("covers all nine sources in the catalogue", () => {
