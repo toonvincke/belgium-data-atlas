@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
 import { z } from "zod";
 
+import { AsylumNationalContext } from "@/components/common/AsylumNationalContext";
 import { AXIS_TICK, ChartFrame, GRID_STROKE, SERIES_COLORS, TOOLTIP_STYLE } from "@/components/charts/ChartFrame";
 import { Chip } from "@/components/common/Chip";
 import { SourceTag } from "@/components/common/SourceTag";
@@ -900,6 +901,8 @@ function StatisticsPage() {
             {SAFETY_MONITOR_METADATA.methodologyNote} {SAFETY_MONITOR_METADATA.geographyNote}
           </p>
         </Panel>
+
+        <AsylumNationalContext />
 
         <div className="flex flex-wrap items-center gap-1.5 pb-2">
           <span className="label-caps mr-1">Snelle keuzes</span>
