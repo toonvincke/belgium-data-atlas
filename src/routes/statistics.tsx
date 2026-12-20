@@ -697,19 +697,19 @@ function StatisticsPage() {
                         return <div key={id}><p className="text-[0.5625rem] text-muted-foreground">{label}</p><p className="text-xs font-semibold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p></div>;
                       })}
                     </div>
+                    <p className="mb-1 mt-3 text-[0.625rem] font-semibold">Participatiegraad naar onderwijsniveau</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {([
+                        { id: "prePrimaryToTertiary", label: "Preprimair–tertiair" },
+                        { id: "primaryLowerSecondary", label: "Primair + lager secundair" },
+                        { id: "tertiary", label: "Tertiair" },
+                      ] as const).map(({ id, label }) => {
+                        const latest = getEducationLatest(region.participationByLevel[id]);
+                        return <div key={id}><p className="text-[0.5625rem] text-muted-foreground">{label}</p><p className="text-xs font-semibold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p></div>;
+                      })}
+                    </div>
                   </div>
                 ))}
-              </div>
-              <p className="mb-1 mt-3 text-[0.625rem] font-semibold">Participatiegraad naar onderwijsniveau</p>
-              <div className="grid grid-cols-3 gap-2">
-                {([
-                  { id: "prePrimaryToTertiary", label: "Preprimair–tertiair" },
-                  { id: "primaryLowerSecondary", label: "Primair + lager secundair" },
-                  { id: "tertiary", label: "Tertiair" },
-                ] as const).map(({ id, label }) => {
-                  const latest = getEducationLatest(region.participationByLevel[id]);
-                  return <div key={id}><p className="text-[0.5625rem] text-muted-foreground">{label}</p><p className="text-xs font-semibold tabular-nums">{latest ? `${formatValue({ decimals: 1 }, latest.value)}%` : "n.b."}</p></div>;
-                })}
               </div>
             </div>
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
