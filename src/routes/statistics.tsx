@@ -54,6 +54,9 @@ import {
   getRoadSafetySeries,
   getRoadSafetyLatest,
   ROAD_SAFETY_METADATA,
+  getSafetyMonitorContext,
+  getSafetyMonitorLatest,
+  SAFETY_MONITOR_METADATA,
   type Municipality,
 } from "@/data";
 import { cn } from "@/lib/utils";
@@ -117,6 +120,10 @@ function StatisticsPage() {
     const context = getBusinessSurvivalContext(municipality.province, municipality.region);
     const geography = context.province ?? context.region;
     return [geography.id, { geography, region: context.region }] as const;
+  })).values()];
+  const safetyMonitorGeographies = [...new Map(compared.map((municipality) => {
+    const context = getSafetyMonitorContext(municipality.province, municipality.region);
+    return [`${context.geographyLevel}:${context.geography.name}`, { context }] as const;
   })).values()];
   const wageRegions = [...new Set(compared.map((municipality) => municipality.region))];
   const povertyGeographies = [...new Map(compared.map((municipality) => {
@@ -857,6 +864,40 @@ function StatisticsPage() {
           </p>
           <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
             {ROAD_SAFETY_METADATA.denominatorDefinition} {ROAD_SAFETY_METADATA.methodologyNote}
+          </p>
+        </Panel>
+
+        <Panel title="Veiligheidsbeleving per provincie en gewest" aside={<SourceTag source="federalPolice" status="actual" />}>
+          <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+            Gewogen resultaten uit de Veiligheidsmonitor 2024. De provincie- of gewestwaarde is context voor de geselecteerde gemeenten, geen gemeentelijke meting.
+          </p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {safetyMonitorGeographies.map(({ context }) => {
+              const feeling = getSafetyMonitorLatest(context, "feelingUnsafe");
+              const avoiding = getSafetyMonitorLatest(context, "avoidPlaces");
+              return (
+                <div key={`${context.geographyLevel}:${context.geography.name}`} className="rounded-sm border border-border bg-card p-3">
+                  <p className="mb-2 text-xs font-semibold">
+                    {context.geographyLevel === "province" ? "Provincie" : "Gewest"} {context.geography.name}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-[0.5625rem] text-muted-foreground">Voelt zich vaak/altijd onveilig</p>
+                      <p className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, feeling?.oftenOrAlways)}%</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">n = {feeling?.sampleN.toLocaleString("nl-BE")}</p>
+                    </div>
+                    <div>
+                      <p className="text-[0.5625rem] text-muted-foreground">Mijdt vaak/altijd bepaalde plekken</p>
+                      <p className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, avoiding?.oftenOrAlways)}%</p>
+                      <p className="text-[0.5625rem] text-muted-foreground">n = {avoiding?.sampleN.toLocaleString("nl-BE")}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {SAFETY_MONITOR_METADATA.methodologyNote} {SAFETY_MONITOR_METADATA.geographyNote}
           </p>
         </Panel>
 

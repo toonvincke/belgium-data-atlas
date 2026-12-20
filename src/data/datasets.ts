@@ -11,9 +11,10 @@ const SOURCES: DataSource[] = [
   { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
+  { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken" },
 ];
 
-export const DATASET_STATUS = "30 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "31 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -124,6 +125,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2008–2024 (1 jaar); 2008–2020 (5 jaar)",
     license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)",
     sourceUrl: "https://statbel.fgov.be/en/open-data/survivals-vat-registered-enterprises",
+  },
+  {
+    id: "federal-police-safety-monitor-2024",
+    title: "Veiligheidsbeleving en mijdingsgedrag (Veiligheidsmonitor)",
+    source: "federalPolice",
+    theme: "Veiligheid",
+    description: "Periodieke, gewogen enquête-indicatoren voor het aandeel inwoners dat zich vaak/altijd onveilig voelt en het aandeel dat vaak/altijd bepaalde plaatsen in de gemeente mijdt. Regionale golven 2018, 2021 en 2024; provinciale uitsplitsing voor 2024. Geen gemeentelijke waarden.",
+    granularity: "3 gewesten en 10 provincies",
+    expectedFormat: "PDF-tabellen → handmatig gevalideerde JSON",
+    expectedCadence: "Periodiek (survey waves; geen jaarlijkse reeks)",
+    feeds: ["Gemeenteprofiel · Provinciale/gewestelijke veiligheidscontext", "Statistieken · Veiligheidsbeleving"],
+    status: "validated",
+    referencePeriod: "2018, 2021 en 2024 (provincies: 2024)",
+    license: "Publiek beschikbaar politierapport; geen afzonderlijke open-data-licentie vastgesteld. Bron en rapport vermelden.",
+    sourceUrl: "https://www.politie.be/statistieken/nl/veiligheidsmonitor/veiligheidsmonitor-2024",
   },
   {
     id: "statbel-road-safety-100km",

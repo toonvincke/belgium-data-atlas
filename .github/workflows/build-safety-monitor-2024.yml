@@ -1,0 +1,38 @@
+name: Build curated Safety Monitor 2024 dataset
+
+on:
+  push:
+    branches:
+      - feature/safety-monitor-2024
+    paths:
+      - "scripts/build_safety_monitor_2024.py"
+      - ".github/workflows/build-safety-monitor-2024.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build curated official table dataset
+        run: python scripts/build_safety_monitor_2024.py
+      - name: Commit generated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/federal-police-safety-monitor-2024.json
+          if git diff --cached --quiet; then
+            echo "Safety Monitor dataset is unchanged."
+          else
+            git commit -m "data: build curated Safety Monitor 2024 data"
+            git push
+          fi
