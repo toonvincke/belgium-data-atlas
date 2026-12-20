@@ -10,19 +10,15 @@ VIEWS = {
         "url": "https://bestat.statbel.fgov.be/bestat/api/views/1a757232-67e0-46e0-b6d0-6c9a7e0b8ef1/result/JSON",
         "year": "Année",
         "gender": "Sexe",
-        "total_gender": None,
         "geography": "Région",
-        "value": "Taux d'emploi",
-        "age_key": "Classe d'âge (15-19 / 20-64)",
+        "age_key": "Classe d’âge (15-19 / 20-64)",
         "age_value": "De 20 à 64 ans",
     },
     "unemployment15to64_and_activity15to64": {
         "url": "https://bestat.statbel.fgov.be/bestat/api/views/16151038-f5d2-4435-96bd-85add60a006d/result/JSON",
         "year": "Year",
         "gender": "Gender",
-        "total_gender": None,
         "geography": "Region",
-        "value": None,
     },
 }
 YEARS = {str(year) for year in range(2021, 2026)}
@@ -42,7 +38,7 @@ def main():
         for row in facts:
             if row.get(spec["year"]) not in YEARS:
                 continue
-            if row.get(spec["gender"]) is not spec["total_gender"]:
+            if row.get(spec["gender"]) is not None:
                 continue
             if row.get("Total") != "Total":
                 continue
