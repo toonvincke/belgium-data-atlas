@@ -68,6 +68,18 @@ describe("Statbel active VAT-registered units", () => {
     }
   });
 
+  it("reconciles all provincial aggregates to their corresponding regional totals", () => {
+    for (let index = 0; index < ACTIVE_VAT_YEARS.length; index += 1) {
+      for (const region of ["Vlaanderen", "Wallonië"] as const) {
+        const provincialTotal = ACTIVE_VAT_PROVINCES
+          .filter((province) => province.region === region)
+          .reduce((sum, province) => sum + getActiveVatSeries(province)[index].activeUnits, 0);
+        const regionalTotal = getActiveVatSeries(ACTIVE_VAT_REGIONS.find((item) => item.name === region)!)[index].activeUnits;
+        expect(provincialTotal).toBe(regionalTotal);
+      }
+    }
+  });
+
   it("calculates per-1,000-resident rates from aggregated population denominators", () => {
     const antwerp = getActiveVatContext("11002");
     expect(antwerp?.province?.name).toBe("Antwerpen");
