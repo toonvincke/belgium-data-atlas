@@ -1,0 +1,303 @@
+{
+  "metadata": {
+    "referenceYears": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "latestYear": 2025,
+    "employmentAge": "20–64 jaar",
+    "unemploymentAge": "15–64 jaar",
+    "activityAge": "15–64 jaar",
+    "methodologyBreakYear": 2021,
+    "geographyNote": "Statbel publiceert in deze tabellen België en de drie gewesten. Er zijn geen gemeentelijke, provinciale of gemeenschapswaarden; er wordt niet naar lagere niveaus omgerekend.",
+    "surveyNote": "De Enquête naar de Arbeidskrachten (EAK/LFS) is een steekproefenquête. Schattingen hebben steekproef- en niet-steekproeffouten. De vergelijkbare reeks is beperkt tot 2021–2025 omdat de vragenlijst en IAO-definities in 2021 wijzigden.",
+    "employmentSourceUrl": "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=1a757232-67e0-46e0-b6d0-6c9a7e0b8ef1",
+    "unemploymentActivitySourceUrl": "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
+    "methodologySourceUrl": "https://statbel.fgov.be/en/themes/work-training/labour-market/employment-and-unemployment"
+  },
+  "geographies": {
+    "BE": {
+      "name": "België",
+      "level": "country",
+      "employment20to64": [
+        {
+          "year": 2021,
+          "value": 70.6
+        },
+        {
+          "year": 2022,
+          "value": 71.9
+        },
+        {
+          "year": 2023,
+          "value": 72.1
+        },
+        {
+          "year": 2024,
+          "value": 72.3
+        },
+        {
+          "year": 2025,
+          "value": 72.8
+        }
+      ],
+      "unemployment15to64": [
+        {
+          "year": 2021,
+          "value": 6.3
+        },
+        {
+          "year": 2022,
+          "value": 5.6
+        },
+        {
+          "year": 2023,
+          "value": 5.6
+        },
+        {
+          "year": 2024,
+          "value": 5.8
+        },
+        {
+          "year": 2025,
+          "value": 6.2
+        }
+      ],
+      "activity15to64": [
+        {
+          "year": 2021,
+          "value": 69.7
+        },
+        {
+          "year": 2022,
+          "value": 70.5
+        },
+        {
+          "year": 2023,
+          "value": 70.5
+        },
+        {
+          "year": 2024,
+          "value": 70.8
+        },
+        {
+          "year": 2025,
+          "value": 71.9
+        }
+      ]
+    },
+    "BE10": {
+      "name": "Brussel",
+      "level": "region",
+      "employment20to64": [
+        {
+          "year": 2021,
+          "value": 62.2
+        },
+        {
+          "year": 2022,
+          "value": 65.2
+        },
+        {
+          "year": 2023,
+          "value": 66.5
+        },
+        {
+          "year": 2024,
+          "value": 64.1
+        },
+        {
+          "year": 2025,
+          "value": 63.9
+        }
+      ],
+      "unemployment15to64": [
+        {
+          "year": 2021,
+          "value": 12.5
+        },
+        {
+          "year": 2022,
+          "value": 11.5
+        },
+        {
+          "year": 2023,
+          "value": 10.7
+        },
+        {
+          "year": 2024,
+          "value": 11.9
+        },
+        {
+          "year": 2025,
+          "value": 12.7
+        }
+      ],
+      "activity15to64": [
+        {
+          "year": 2021,
+          "value": 65.5
+        },
+        {
+          "year": 2022,
+          "value": 67.7
+        },
+        {
+          "year": 2023,
+          "value": 68.3
+        },
+        {
+          "year": 2024,
+          "value": 66.8
+        },
+        {
+          "year": 2025,
+          "value": 67.1
+        }
+      ]
+    },
+    "BE2": {
+      "name": "Vlaanderen",
+      "level": "region",
+      "employment20to64": [
+        {
+          "year": 2021,
+          "value": 75.3
+        },
+        {
+          "year": 2022,
+          "value": 76.7
+        },
+        {
+          "year": 2023,
+          "value": 76.8
+        },
+        {
+          "year": 2024,
+          "value": 76.9
+        },
+        {
+          "year": 2025,
+          "value": 77.3
+        }
+      ],
+      "unemployment15to64": [
+        {
+          "year": 2021,
+          "value": 3.9
+        },
+        {
+          "year": 2022,
+          "value": 3.2
+        },
+        {
+          "year": 2023,
+          "value": 3.3
+        },
+        {
+          "year": 2024,
+          "value": 3.8
+        },
+        {
+          "year": 2025,
+          "value": 4.3
+        }
+      ],
+      "activity15to64": [
+        {
+          "year": 2021,
+          "value": 72.8
+        },
+        {
+          "year": 2022,
+          "value": 73.8
+        },
+        {
+          "year": 2023,
+          "value": 73.8
+        },
+        {
+          "year": 2024,
+          "value": 74.1
+        },
+        {
+          "year": 2025,
+          "value": 75.1
+        }
+      ]
+    },
+    "BE3": {
+      "name": "Wallonië",
+      "level": "region",
+      "employment20to64": [
+        {
+          "year": 2021,
+          "value": 65.2
+        },
+        {
+          "year": 2022,
+          "value": 65.7
+        },
+        {
+          "year": 2023,
+          "value": 65.5
+        },
+        {
+          "year": 2024,
+          "value": 67.1
+        },
+        {
+          "year": 2025,
+          "value": 67.9
+        }
+      ],
+      "unemployment15to64": [
+        {
+          "year": 2021,
+          "value": 8.9
+        },
+        {
+          "year": 2022,
+          "value": 8.4
+        },
+        {
+          "year": 2023,
+          "value": 8.2
+        },
+        {
+          "year": 2024,
+          "value": 7.5
+        },
+        {
+          "year": 2025,
+          "value": 7.9
+        }
+      ],
+      "activity15to64": [
+        {
+          "year": 2021,
+          "value": 65.5
+        },
+        {
+          "year": 2022,
+          "value": 65.5
+        },
+        {
+          "year": 2023,
+          "value": 65.3
+        },
+        {
+          "year": 2024,
+          "value": 66.3
+        },
+        {
+          "year": 2025,
+          "value": 67.7
+        }
+      ]
+    }
+  }
+}
