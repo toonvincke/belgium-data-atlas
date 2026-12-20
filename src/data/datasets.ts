@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "33 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "34 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -516,6 +516,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1992–2025",
     license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.7%20Nationaliteitswijzigingen/pop-naturalisation_NL.xlsx",
+  },
+  {
+    id: "statbel-nationality-population",
+    title: "Bevolking naar nationaliteit per gemeente",
+    source: "statbel",
+    theme: "Migratie en asiel",
+    description: "Aantal inwoners met en zonder Belgische nationaliteit en het aandeel niet-Belgische inwoners. Historische gemeentelijke waarden zijn met de officiële Statbel-REFNIS-wijzigingen geharmoniseerd naar de huidige 565 gemeenten; de bron bevat ook provincie-, gewest-, Duitstalige Gemeenschap- en België-context.",
+    granularity: "565 gemeenten, 10 huidige provincies, 3 gewesten, Duitstalige Gemeenschap en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks; update na Statbel-publicatie",
+    feeds: ["Statistieken · Migratie en asiel", "Gemeenteprofiel · Migratie"],
+    status: "validated",
+    referencePeriod: "1992–2026",
+    license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.1%20Structuur%20van%20de%20bevolking/popstranger-1992-nl.xlsx",
   },
 ];
 
