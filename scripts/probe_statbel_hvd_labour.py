@@ -3,49 +3,51 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
 import urllib.request
-from collections import Counter
 
 BASE = "https://opendata-api.statbel.fgov.be"
-TABLES = ["tf_hvd_lfs_employment", "tf_hvd_lfs_unemployment"]
+TABLES = {
+    "tf_hvd_lfs_employment": "MS_EMPMT_RATE",
+    "tf_hvd_lfs_unemployment": "MS_UNEMPMT_RATE",
+}
+SELECT = "ID_CUBE,CD_YEAR,CD_QUARTER,CD_SEX,CD_EMPMT_AGE,CD_NUTS_LVL2,CD_ISCED_2011,CD_PROPERTY,MS_VALUE,TX_NUTS_LVL2_DESCR_NL"
 
 
 def get_json(url: str):
     request = urllib.request.Request(url, headers={"User-Agent": "BelgiumDataAtlas/1.0"})
     with urllib.request.urlopen(request, timeout=90) as response:
-        payload = response.read()
-        return json.loads(payload), response.headers
+        return json.loads(response.read()), response.headers
 
 
 def main():
     root, _ = get_json(BASE + "/")
-    paths = sorted(root.get("paths", {}).keys())
-    report = {"apiPaths": paths, "tables": {}}
-    for table in TABLES:
-        rows, headers = get_json(f"{BASE}/{table}?limit=1000")
+    report = {"apiPaths": sorted(root.get("paths", {}).keys()), "tables": {}}
+    for table, property_code in TABLES.items():
+        params = {
+            "select": SELECT,
+            "CD_QUARTER": "eq.TOTAL",
+            "CD_SEX": "eq.TOTAL",
+            "CD_EMPMT_AGE": "eq.TOTAL",
+            "CD_ISCED_2011": "eq.TOTAL",
+            "CD_PROPERTY": f"eq.{property_code}",
+            "order": "CD_YEAR.desc,CD_NUTS_LVL2.asc",
+            "limit": "1000",
+        }
+        url = f"{BASE}/{table}?{urllib.parse.urlencode(params)}"
+        rows, headers = get_json(url)
         if not isinstance(rows, list):
             raise SystemExit(f"{table}: expected JSON array, got {type(rows).__name__}: {rows!r}")
-        keys = sorted({key for row in rows for key in row})
         table_report = {
             "rowCountFetched": len(rows),
             "contentRange": headers.get("Content-Range"),
-            "columns": keys,
-            "sample": rows[:8],
-            "distinct": {},
+            "columns": sorted({key for row in rows for key in row}),
+            "rows": rows,
         }
-        for key in keys:
-            values = [row.get(key) for row in rows]
-            unique = list(dict.fromkeys(values))
-            if len(unique) <= 80:
-                table_report["distinct"][key] = unique
-            elif key in ("ID_CUBE", "CD_PROPERTY", "CD_YEAR", "CD_QUARTER", "CD_NUTS_LVL2"):
-                table_report["distinct"][key] = {
-                    "count": len(unique),
-                    "first": unique[:30],
-                }
         report["tables"][table] = table_report
         print(f"\n=== {table} ===")
-        print(json.dumps(table_report, ensure_ascii=False, indent=2))
+        print(f"Fetched {len(rows)} rows; Content-Range={headers.get('Content-Range')}")
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
     with open("statbel-labour-api-probe.json", "w", encoding="utf-8") as file:
         json.dump(report, file, ensure_ascii=False, indent=2)
 
