@@ -37,6 +37,7 @@ SOURCES = {
     "real_estate_apartment_prices": "https://bestat.statbel.fgov.be/bestat/api/views/cdca21fd-2a16-44d8-ba60-7cd8f160defc/result/CSV",
     "real_estate_open_data_2010_2024": "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
     "real_estate_transactions_quarterly_municipality": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.1%20Vastgoedprijzen/NM/FR_immo_statbel_trimestre_par_commune.xlsx",
+    "cadastral_building_stock_2025": "https://statbel.fgov.be/sites/default/files/files/opendata/Buildstock/building_stock_open_data_2025.xlsx",
 }
 EXCLUDED_NON_MUNICIPAL_CODES = {"03001", "20001", "20002"}
 
