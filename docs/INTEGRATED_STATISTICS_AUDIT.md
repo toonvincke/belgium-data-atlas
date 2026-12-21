@@ -10,12 +10,12 @@ This audit follows the geographic, denominator, source-attribution and methodolo
 
 **Completed**
 
-- The runtime catalogue contains **41 dataset records** with 41 unique identifiers.
-- All 41 records are marked `validated`; the existing catalogue test asserts this count and identifier uniqueness.
-- All 41 records have a title, source, theme, description, geographic granularity, expected format/cadence, at least one product feed, reference period, licence statement and HTTPS source URL.
+- The runtime catalogue contains **42 dataset records** with 42 unique identifiers.
+- All 42 records are marked `validated`; the existing catalogue test asserts this count and identifier uniqueness.
+- All 42 records have a title, source, theme, description, geographic granularity, expected format/cadence, at least one product feed, reference period, licence statement and HTTPS source URL.
 - Every dataset references one of the nine registered source records.
 - Added a regression test that checks the completeness of each catalogue record and resolves its source metadata.
-- Corrected the README, which still said 37 datasets after the housing implementation brought the catalogue to 41.
+- Corrected the README, which still said 37 datasets after the housing implementation brought the catalogue to 41; PR #57 later brought it to 42.
 
 ## Pass 2 — domain regression coverage
 
