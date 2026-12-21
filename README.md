@@ -2,7 +2,7 @@
 
 A **frontend-only Belgian public-data exploration app**.
 
-> **Data status:** Thirty-seven official dataset entries are imported and validated:
+> **Data status:** Forty-one official dataset entries are imported and validated:
 > - Statbel population on 1 January, 1992–2026, harmonised to 565 current municipalities.
 > - Statbel population density on 1 January, 1992–2026, including annual municipal surface area, harmonised to all 565 current municipalities.
 > - Statbel population age structure for 2026, with median age and broad age composition for all 565 municipalities. Provincial, regional and national age totals are calculated from complete municipal records; community-level age figures are not derived where the source has no valid Community classification.
@@ -21,6 +21,7 @@ A **frontend-only Belgian public-data exploration app**.
 > - DVZ/CGRS national asylum statistics: persons filing first/subsequent applications (2016–2025) and persons affected by decision outcomes (2019–2025). Fedasil reception capacity and occupancy are also shown as national-only context (2022–2026); none of these are municipal estimates.
 > - Statbel acquisitions of Belgian nationality per municipality, 1992–2025, with validated province, region and Belgium aggregates. This covers several legal routes and is not synonymous with naturalisation; it is not a map layer.
 > - Statbel residents without Belgian nationality and their share, 1992–2026, harmonised to the current 565 municipalities using official REFNIS changes. Includes current province, region, German-speaking Community and Belgium context.
+> - Statbel housing and real-estate data: building stock (2023–2026), building permits (1996–2025 plus 2026 year-to-date), transactions and median prices (2010–2026 latest quarter), and Census housing tenure/occupancy snapshots (2011 and 2021). Municipal coverage and valid higher-level aggregates are retained; suppressed prices remain unavailable.
 >
 > The synthetic rail-access score and illustrative correlations have been removed. The transit overlay uses only stop coordinates; no routes, trips, stop times, schedules, journey planning or accessibility calculations are included. Median age is calculated from Statbel's 2026 age distribution; the municipality totals reconcile exactly to the official population series. The map's railway geometry, Infrabel points, De Lijn/MIVB/TEC stop locations and 2019/2024 Chamber, 2024 European and regional election results are real.
 
@@ -37,7 +38,7 @@ Every statistics category is planned for municipal, provincial, regional and nat
 | **Verkennen** (Explore) | Map of all 565 Belgian municipalities with switchable population, population density, median age, wealth-index, RVA benefit-recipient counts, RVA counts, Infrabel rail, De Lijn/MIVB/TEC stop locations and Chamber, European and regional election layers; filters by region and province, a full-list screen and a collapsible detail panel. |
 | **Statistieken** (Statistics) | Compare up to four municipalities. Population and population-density trends (1992–2026), RVA-UVW-WZ counts (2017–2026), the Statbel wealth index (2024), median equivalent administrative disposable income and administrative poverty risk (2020–2024) are real. Median age (2026) is calculated from Statbel's official age distribution. National asylum applications and CGRS decision outcomes (2016–2025) are shown as Belgium-wide context only. Municipal acquisitions of Belgian nationality (1992–2025), residents without Belgian nationality (1992–2026), population by origin/country of birth (2000–2026), and internal/international migration flows (1992–2025) are available as selectable statistics indicators and in municipality profiles, with geographic context and no new map layers. |
 | **Inzichten** (Intelligence) | Exploratory relationships, including a real comparison between income and 2024 election vote concentration. The analyses use only validated official data: income versus election vote concentration. Correlation does not prove causation. |
-| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 37 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, NGI, Infrabel, IBZ and Belgian Mobility are validated and integrated. |
+| **Databank** (Database) | Searchable catalogue with source, licence and ingestion status; 41 dataset entries from Statbel, RVA, Federal Police, DVZ/CGVS, Fedasil, Eurostat, NGI, Infrabel, elections and Belgian Mobility are validated and integrated. |
 
 ## What is deliberately not in it
 
