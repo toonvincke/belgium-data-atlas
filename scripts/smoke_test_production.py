@@ -101,6 +101,10 @@ async def main():
                             "selectedButtonPressed": await page.get_by_role("button", name=re.compile("^Antwerpen")).first.get_attribute("aria-pressed"),
                             "url": page.url,
                         }
+                        if not item["municipalitySelection"]["urlContainsNis"]:
+                            item.setdefault("findings", []).append("municipality_search_selection_not_reflected_in_url")
+                        if item["municipalitySelection"]["selectedButtonPressed"] not in {"true", None}:
+                            item.setdefault("findings", []).append("municipality_selection_state_not_confirmed")
                         population_switch = page.get_by_role("switch", name="Bevolking")
                         initial_switch_state = await population_switch.is_checked()
                         await population_switch.click()
@@ -112,6 +116,8 @@ async def main():
                             "turnsOff": switched_off,
                             "turnsOn": switched_on,
                         }
+                        if not switched_off or not switched_on:
+                            item.setdefault("findings", []).append("layer_toggle_did_not_round_trip")
                         await page.get_by_role("button", name="Inzoomen").click()
                         await page.get_by_role("button", name="Uitzoomen").click()
                         await page.get_by_role("button", name="Beeld herstellen").click()
@@ -126,6 +132,8 @@ async def main():
                       horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
                       bodyHeight: document.body.scrollHeight
                     })""")
+                    if item["mobile"]["horizontalOverflow"]:
+                        item.setdefault("findings", []).append("mobile_horizontal_overflow")
 
                     # Keyboard focus smoke check.
                     await page.keyboard.press("Tab")
@@ -144,6 +152,8 @@ async def main():
                         outlineWidth: style.outlineWidth
                       };
                     }""")
+                    if not item["keyboardFirstFocus"] or not item["keyboardFirstFocus"]["visible"]:
+                        item.setdefault("findings", []).append("keyboard_first_focus_not_visible")
 
                     # Accessibility scan; violations are reported for manual triage.
                     try:
@@ -169,14 +179,26 @@ async def main():
                     item["consoleErrors"] = console_errors[:20]
                     item["pageErrors"] = page_errors[:20]
                     item["failedRequests"] = failed_requests[:20]
+                    if console_errors:
+                        item.setdefault("findings", []).append("browser_console_errors")
+                    if page_errors:
+                        item.setdefault("findings", []).append("uncaught_page_errors")
+                    if failed_requests:
+                        item.setdefault("findings", []).append("failed_network_requests")
                     page_text = body.casefold()
                     item["sourceAttributionVisible"] = any(token in page_text for token in ("statbel", "bron:", "source:"))
                     item["vatSnapshotVisible"] = "actieve btw-plichtige ondernemingen" in page_text
+                    if route in {"/statistics", "/database", "/layers/population"} and not item["sourceAttributionVisible"]:
+                        item.setdefault("findings", []).append("source_attribution_not_visible_on_key_route")
+                    if item.get("axe", {}).get("violationCount", 0):
+                        item.setdefault("findings", []).append("axe_accessibility_violations")
                 else:
                     item["status"] = "http_or_content_failure"
                     item["manualReviewRequired"] = True
             except Exception as exc:
                 item.update({"status": "navigation_error", "error": repr(exc), "manualReviewRequired": True})
+            if item.get("findings"):
+                item["manualReviewRequired"] = True
             report["routes"].append(item)
             if item.get("manualReviewRequired"):
                 report["manualReviewRequired"].append(route)
@@ -185,6 +207,9 @@ async def main():
 
     loaded = [item for item in report["routes"] if item.get("status") == "loaded"]
     blocked = [item for item in report["routes"] if item.get("status") == "blocked_by_edge_or_browser_integrity"]
+    report["vatSnapshotVisibleInProduction"] = any(item.get("vatSnapshotVisible") for item in report["routes"])
+    if not report["vatSnapshotVisibleInProduction"]:
+        report["manualReviewRequired"].append("production_deployment_version_not_confirmed")
     if loaded:
         report["overall"] = "browser_accessible_with_findings" if report["manualReviewRequired"] else "browser_accessible"
     elif blocked:
