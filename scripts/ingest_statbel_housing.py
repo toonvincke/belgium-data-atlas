@@ -574,11 +574,18 @@ def classify_census_geo(code, label, province_codes, current_ids, year, map_2018
         return "belgium", code
     if code in {"02000", "03000", "04000"}:
         return "region", code
+    if code in province_codes:
+        return "province", code
+    label_norm = normalise(label)
+    if "duitstalige gemeenschap" in label_norm or "communaute germanophone" in label_norm:
+        return "community", "germanSpeaking"
+    if "vlaamse gemeenschap" in label_norm or "communaute flamande" in label_norm:
+        return "community", "flemish"
+    if "franse gemeenschap" in label_norm or "communaute francaise" in label_norm:
+        return "community", "french"
     community_codes = {"03001": "germanSpeaking", "20001": "flemish", "20002": "french"}
     if code in community_codes:
         return "community", community_codes[code]
-    if code in province_codes:
-        return "province", code
     if len(code) == 5 and not code.endswith("000"):
         mapped = canonical_code(code, year, map_2018_to_2019, map_2019_to_2025)
         if mapped in current_ids:
