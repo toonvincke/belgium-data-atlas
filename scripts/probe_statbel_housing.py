@@ -248,14 +248,14 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
     empty_streak = 0
     rows_seen = 0
     for row in iterator:
-        if not any(value is not None for value in row):
+        year_value = row[year_col] if len(row) > year_col else None
+        if year_value is None:
             empty_streak += 1
-            if empty_streak >= 10:
+            if empty_streak >= 3:
                 break
             continue
         empty_streak = 0
         rows_seen += 1
-        year_value = row[year_col] if len(row) > year_col else None
         try:
             year = int(year_value)
         except (TypeError, ValueError):
