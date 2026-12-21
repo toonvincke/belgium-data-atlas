@@ -262,8 +262,8 @@ describe("Belgium Insight data modules", () => {
       expect(dataset.expectedFormat.trim()).not.toBe("");
       expect(dataset.expectedCadence.trim()).not.toBe("");
       expect(dataset.feeds.length).toBeGreaterThan(0);
-      expect(dataset.referencePeriod?.trim()).not.toBe("");
-      expect(dataset.license?.trim()).not.toBe("");
+      expect(dataset.referencePeriod?.trim()).toBeTruthy();
+      expect(dataset.license?.trim()).toBeTruthy();
       expect(new URL(dataset.sourceUrl).protocol).toBe("https:");
       expect(getSource(dataset.source).portal.trim()).not.toBe("");
     }
