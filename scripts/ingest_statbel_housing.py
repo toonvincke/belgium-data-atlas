@@ -325,7 +325,8 @@ def parse_permits(municipalities, current_ids, municipality_geo):
     monthly_wb = load_workbook(monthly_path, read_only=True, data_only=True)
     annual = {}
     annual_municipality_codes = defaultdict(set)
-    annual_sums = defaultdict(lambda: [0] * len(PERMIT_METRICS))
+    annual_sums = defaultdict(int)
+    annual_missing = defaultdict(int)
     annual_belgium = {}
     for sheet_name, level in (("Belgium", 1), ("Regions", 2), ("Provinces", 3), ("Municipalities", 5)):
         if sheet_name not in annual_wb.sheetnames:
@@ -351,26 +352,58 @@ def parse_permits(municipalities, current_ids, municipality_geo):
                 if code not in current_ids:
                     raise RuntimeError(f"Unexpected municipality code {code} in annual permits {year}")
                 annual_municipality_codes[year].add(code)
-                for i, metric in enumerate(PERMIT_METRICS):
-                    annual_sums[(year, metric)][0] += metrics[metric] or 0
+                for metric in PERMIT_METRICS:
+                    if metrics[metric] is None:
+                        annual_missing[(year, metric)] += 1
+                    else:
+                        annual_sums[(year, metric)] += metrics[metric]
             elif level == 1 and code == "01000":
                 annual_belgium[year] = metrics
     annual_wb.close()
     annual_years = sorted(annual_municipality_codes)
     if annual_years != list(range(1996, 2026)):
         raise RuntimeError(f"Unexpected annual permit years: {annual_years}")
+    annual_reconciliation = {}
+    province_codes = sorted({value["provinceCode"] for value in municipality_geo.values() if value.get("provinceCode")})
     for year in annual_years:
         if annual_municipality_codes[year] != current_ids:
             raise RuntimeError(f"Annual permits {year} do not cover all 565 current municipalities")
+        annual_reconciliation[str(year)] = {}
         for metric in PERMIT_METRICS:
-            municipal_sum = annual_sums[(year, metric)][0]
+            municipal_sum = annual_sums[(year, metric)]
+            missing = annual_missing[(year, metric)]
             official = annual_belgium.get(year, {}).get(metric)
             tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
-            if official is not None and abs(municipal_sum - official) > tolerance:
-                raise RuntimeError(f"Annual permits {year} {metric} mismatch: {municipal_sum} != {official} (tolerance {tolerance})")
+            if official is None:
+                raise RuntimeError(f"Missing Belgium annual permit aggregate for {year} {metric}")
+            municipal_difference = official - municipal_sum
+            if missing == 0 and abs(municipal_difference) > tolerance:
+                raise RuntimeError(f"Annual permits {year} {metric} mismatch without missing values: {municipal_sum} != {official}")
+            region_values = [annual.get(code, {}).get(str(year), {}).get(metric) for code in ("02000", "03000", "04000")]
+            region_difference = None
+            if all(value is not None for value in region_values):
+                region_difference = official - sum(region_values)
+                if abs(region_difference) > tolerance:
+                    raise RuntimeError(f"Annual permit regional aggregates do not reconcile for {year} {metric}: {region_difference}")
+            province_values = [annual.get(code, {}).get(str(year), {}).get(metric) for code in province_codes]
+            brussels_value = annual.get("04000", {}).get(str(year), {}).get(metric)
+            province_difference = None
+            if all(value is not None for value in province_values) and brussels_value is not None:
+                province_difference = official - sum(province_values) - brussels_value
+                if abs(province_difference) > tolerance:
+                    raise RuntimeError(f"Annual permit provincial aggregates do not reconcile for {year} {metric}: {province_difference}")
+            annual_reconciliation[str(year)][metric] = {
+                "municipalityMissingValues": missing,
+                "municipalityPublishedSum": municipal_sum,
+                "belgiumTotal": official,
+                "municipalityDifference": municipal_difference,
+                "regionDifference": region_difference,
+                "provincePlusBrusselsDifference": province_difference,
+            }
     monthly = {}
     monthly_codes = defaultdict(set)
-    monthly_sums = defaultdict(lambda: [0] * len(PERMIT_METRICS))
+    monthly_sums = defaultdict(int)
+    monthly_missing = defaultdict(int)
     monthly_belgium = {}
     for sheet_name, level in (("Belgium", 1), ("Regions", 2), ("Provinces", 3), ("Municipalities", 5)):
         if sheet_name not in monthly_wb.sheetnames:
@@ -399,8 +432,11 @@ def parse_permits(municipalities, current_ids, municipality_geo):
                     raise RuntimeError(f"Unexpected municipality code {code} in monthly permits 2026")
                 monthly.setdefault(code, {})[str(month)] = metrics
                 monthly_codes[month].add(code)
-                for i, metric in enumerate(PERMIT_METRICS):
-                    monthly_sums[(month, metric)][0] += metrics[metric] or 0
+                for metric in PERMIT_METRICS:
+                    if metrics[metric] is None:
+                        monthly_missing[(month, metric)] += 1
+                    else:
+                        monthly_sums[(month, metric)] += metrics[metric]
             elif level == 1 and code == "01000":
                 monthly_belgium[month] = metrics
                 monthly.setdefault(code, {})[str(month)] = metrics
@@ -410,34 +446,60 @@ def parse_permits(municipalities, current_ids, municipality_geo):
     available_months = sorted(monthly_codes)
     if not available_months:
         raise RuntimeError("No 2026 monthly building-permit data found")
+    monthly_reconciliation = {}
     for month in available_months:
         if monthly_codes[month] != current_ids:
             raise RuntimeError(f"Monthly permits 2026-{month:02d} do not cover all 565 municipalities")
+        monthly_reconciliation[str(month)] = {}
         for metric in PERMIT_METRICS:
-            municipal_sum = monthly_sums[(month, metric)][0]
+            municipal_sum = monthly_sums[(month, metric)]
+            missing = monthly_missing[(month, metric)]
             official = monthly_belgium.get(month, {}).get(metric)
             tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
-            if official is not None and abs(municipal_sum - official) > tolerance:
-                raise RuntimeError(f"Monthly permits 2026-{month:02d} {metric} mismatch: {municipal_sum} != {official} (tolerance {tolerance})")
+            if official is None:
+                raise RuntimeError(f"Missing Belgium monthly permit aggregate for 2026-{month:02d} {metric}")
+            municipal_difference = official - municipal_sum
+            if missing == 0 and abs(municipal_difference) > tolerance:
+                raise RuntimeError(f"Monthly permits 2026-{month:02d} {metric} mismatch without missing values: {municipal_sum} != {official}")
+            region_values = [monthly.get(code, {}).get(str(month), {}).get(metric) for code in ("02000", "03000", "04000")]
+            region_difference = None
+            if all(value is not None for value in region_values):
+                region_difference = official - sum(region_values)
+                if abs(region_difference) > tolerance:
+                    raise RuntimeError(f"Monthly permit regional aggregates do not reconcile for 2026-{month:02d} {metric}: {region_difference}")
+            province_values = [monthly.get(code, {}).get(str(month), {}).get(metric) for code in province_codes]
+            brussels_value = monthly.get("04000", {}).get(str(month), {}).get(metric)
+            province_difference = None
+            if all(value is not None for value in province_values) and brussels_value is not None:
+                province_difference = official - sum(province_values) - brussels_value
+                if abs(province_difference) > tolerance:
+                    raise RuntimeError(f"Monthly permit provincial aggregates do not reconcile for 2026-{month:02d} {metric}: {province_difference}")
+            monthly_reconciliation[str(month)][metric] = {
+                "municipalityMissingValues": missing,
+                "municipalityPublishedSum": municipal_sum,
+                "belgiumTotal": official,
+                "municipalityDifference": municipal_difference,
+                "regionDifference": region_difference,
+                "provincePlusBrusselsDifference": province_difference,
+            }
     community_annual = {}
     for year in annual_years:
         community_annual[str(year)] = {}
         for metric in PERMIT_METRICS:
-            community_annual[str(year)][metric] = sum(
-                annual[code][str(year)].get(metric) or 0 for code in GERMAN_COMMUNITY_CODES
-            )
+            values = [annual[code][str(year)].get(metric) for code in GERMAN_COMMUNITY_CODES]
+            community_annual[str(year)][metric] = sum(values) if all(value is not None for value in values) else None
     community_monthly = {}
     for month in available_months:
         community_monthly[str(month)] = {}
         for metric in PERMIT_METRICS:
-            community_monthly[str(month)][metric] = sum(
-                monthly[code][str(month)].get(metric) or 0 for code in GERMAN_COMMUNITY_CODES
-            )
+            values = [monthly[code][str(month)].get(metric) for code in GERMAN_COMMUNITY_CODES]
+            community_monthly[str(month)][metric] = sum(values) if all(value is not None for value in values) else None
     ytd = {}
     for code, month_data in monthly.items():
         totals = {}
         for metric in PERMIT_METRICS:
-            totals[metric] = sum(month_data.get(str(month), {}).get(metric) or 0 for month in available_months)
+            values = [month_data.get(str(month), {}).get(metric) for month in available_months]
+            totals[metric] = sum(values) if all(value is not None for value in values) else None
         ytd[code] = totals
     for month in available_months:
         for code in current_ids:
@@ -451,6 +513,8 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             "monthlySourceUrl": PERMITS_MONTHLY_URL,
             "annualYears": annual_years,
             "monthly2026Months": available_months,
+            "annualReconciliation": annual_reconciliation,
+            "monthly2026Reconciliation": monthly_reconciliation,
             "license": "Statbel Open Data",
             "retrievedAt": time.strftime("%Y-%m-%d", time.gmtime()),
         },
@@ -477,7 +541,11 @@ def parse_permits(municipalities, current_ids, municipality_geo):
                     "name": "Duitstalige Gemeenschap",
                     "months": community_monthly,
                     "ytd": {
-                        metric: sum(community_monthly[str(month)][metric] for month in available_months)
+                        metric: (
+                            sum(community_monthly[str(month)][metric] for month in available_months)
+                            if all(community_monthly[str(month)][metric] is not None for month in available_months)
+                            else None
+                        )
                         for metric in PERMIT_METRICS
                     },
                 }
