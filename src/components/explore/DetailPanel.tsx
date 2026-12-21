@@ -6,6 +6,7 @@ import { NationalityAcquisitionContext } from "@/components/common/NationalityAc
 import { NationalityPopulationContext } from "@/components/common/NationalityPopulationContext";
 import { PopulationOriginContext } from "@/components/common/PopulationOriginContext";
 import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
+import HousingContext from "@/components/explore/HousingContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
@@ -1006,6 +1007,8 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
           <SourceTag source="statbel" status="actual" className="mt-2 block" />
         </section>
       )}
+
+      <HousingContext municipality={m} />
 
       <section>
         <SectionLabel className="mb-2">Spoorwegpunten</SectionLabel>
