@@ -154,21 +154,25 @@ export default function HousingContext({ municipality }: { municipality: Municip
         </div>
         {census ? (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <div>
                 <div className="text-lg font-semibold tabular-nums">{percent(census.ownerShare)}</div>
-                <div className="text-[11px] text-muted-foreground">Eigenaar-bewoonde woningen</div>
+                <div className="text-[11px] text-muted-foreground">Eigenaar-bewoond</div>
+              </div>
+              <div>
+                <div className="text-lg font-semibold tabular-nums">{percent(census.renterShare)}</div>
+                <div className="text-[11px] text-muted-foreground">Huurwoning</div>
               </div>
               <div>
                 <div className="text-lg font-semibold tabular-nums">{percent(census.unoccupiedShare)}</div>
-                <div className="text-[11px] text-muted-foreground">Niet-bewoonde conventionele woningen</div>
+                <div className="text-[11px] text-muted-foreground">Niet-bewoond</div>
               </div>
             </div>
             <ComparisonRows
               rows={censusComparison}
               renderValue={(code) => {
                 const value = getHousingCensusSummary(code, 2021);
-                return value ? `${percent(value.ownerShare)} eigenaar · ${percent(value.unoccupiedShare)} niet-bewoond` : "—";
+                return value ? `${percent(value.ownerShare)} eigenaar · ${percent(value.renterShare)} huur · ${percent(value.unoccupiedShare)} niet-bewoond` : "—";
               }}
             />
             {census2011 && (
@@ -179,7 +183,7 @@ export default function HousingContext({ municipality }: { municipality: Municip
           </>
         ) : <p className="text-xs text-muted-foreground">Geen Census-gegevens beschikbaar.</p>}
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Niet-bewoonde conventionele woningen zijn geen zuivere leegstandscijfers: tweede verblijven en seizoenswoningen kunnen meetellen.
+          Eigenaar- en huurpercentages hebben betrekking op bewoonde conventionele woningen. Niet-bewoonde conventionele woningen zijn geen zuivere leegstandscijfers: tweede verblijven en seizoenswoningen kunnen meetellen.
         </p>
       </div>
 
