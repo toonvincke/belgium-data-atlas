@@ -32,10 +32,11 @@ SOURCES = {
     "building_permits_monthly_2012_latest": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabmaand_EN.xlsx",
     "building_permits_annual_1996_latest": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabjaar_EN.xlsx",
     "building_permits_monthly_1996_2011_context": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabmaand_EN_1996-2011_BE-GW.xlsx",
-    "real_estate_attached_semi_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/8b645a91-0bd8-468b-88f4-4430e923a579/result/CSV",
-    "real_estate_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/801850ba-6f0b-4ca0-81fe-271f531babfa/result/CSV",
-    "real_estate_apartment_prices": "https://bestat.statbel.fgov.be/bestat/api/views/39f7426f-93b8-43f7-ad2f-6877c492abfc/result/CSV",
+    "real_estate_attached_semi_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/ebb1c75a-bad0-4794-b5da-698c5c950103/result/CSV",
+    "real_estate_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/fa9b51ee-1887-43a7-8954-96a5c73425b5/result/CSV",
+    "real_estate_apartment_prices": "https://bestat.statbel.fgov.be/bestat/api/views/cdca21fd-2a16-44d8-ba60-7cd8f160defc/result/CSV",
     "real_estate_open_data_2010_2024": "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
+    "real_estate_transactions_quarterly_municipality": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.1%20Vastgoedprijzen/NM/FR_immo_statbel_trimestre_par_commune.xlsx",
 }
 EXCLUDED_NON_MUNICIPAL_CODES = {"03001", "20001", "20002"}
 
@@ -235,7 +236,7 @@ def main():
     successes = 0
     for key, url in SOURCES.items():
         record = {"url": url}
-        extension = ".csv" if key.startswith("real_estate_") else ".xlsx"
+        extension = ".csv" if key in {"real_estate_attached_semi_detached_prices", "real_estate_detached_prices", "real_estate_apartment_prices"} else ".xlsx"
         target = download_dir / f"{key}{extension}"
         try:
             request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-Statbel-Source-Audit/1.0"})
