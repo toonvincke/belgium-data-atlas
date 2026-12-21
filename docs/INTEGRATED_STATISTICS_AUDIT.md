@@ -1,7 +1,7 @@
 # Integrated statistics quality audit
 
 **Status:** In progress  
-**Audit baseline:** `main` at `63a825cc38a6e9d83a491bc8f6ed4546f75af131` (21 December 2026; refreshed transit feeds and final audit status)  
+**Audit baseline:** `main` at `a67d6e5d2b8fbc819d2b13100e13922b4459d4a0` (21 December 2026; PR #57 merged, 42 catalogue records)  
 **Scope:** the five completed implementation domains: economy and prosperity, education, crime and public safety, migration and asylum, and housing and real estate.
 
 This audit follows the geographic, denominator, source-attribution and methodology rules in [the statistics roadmap](./STATISTICS_ROADMAP.md). It does not redesign the interface, add map layers, or replace source-specific validation with a single superficial check.
@@ -87,3 +87,8 @@ PR [#57](https://github.com/toonvincke/belgium-data-atlas/pull/57) adds the 31 D
 ## Source inventory count after PR #57
 
 The catalogue now contains **42 dataset records and 41 distinct `sourceUrl` values** (one election XML endpoint is shared by two records). The route-by-route source audit must cover each distinct URL once and keep dataset-level definitions/licences separate where a portal is shared.
+
+
+## Audit automation staged — PR #61
+
+PR [#61](https://github.com/toonvincke/belgium-data-atlas/pull/61) adds a reproducible 41-URL source audit with Chromium fallback, an indicator metadata report, and a production Playwright smoke/accessibility workflow. PR validation runs the source and metadata audits; the production-browser job runs only after merge against the deployed Worker. Its report will determine which URLs and routes are verified, blocked by Cloudflare Browser Integrity Check, or still require manual review. This PR does not change application behaviour.
