@@ -426,6 +426,12 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Feeddownload 2026",
     license: "Creative Commons Attribution 4.0 International (CC BY 4.0). Elke vervoersoperator is licentiegever; vermeld per operator de feed-update-datum volgens de portaalvoorwaarden.",
     sourceUrl: "https://data.belgianmobility.io/",
+    retrievedAt: "2026-12-21T14:58:42.586739+00:00",
+    sourceUpdateDetails: [
+      { source: "De Lijn", updatedAt: "2026-12-20" },
+      { source: "MIVB/STIB", updatedAt: "2026-12-07" },
+      { source: "TEC", updatedAt: "2026-12-15" },
+    ],
   },
   {
     id: "elections-chamber-2019-2024",
