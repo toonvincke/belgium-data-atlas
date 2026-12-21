@@ -38,12 +38,14 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 
 ## Remaining audit work
 
-- [ ] Review each dataset's current official source URL, licence/reuse wording, publisher and retrieval/update date against the source record.
+- [x] Review current publisher-level reuse terms for Statbel, NGI-IGN, Infrabel and Belgian Mobility; confirm the NGI boundary attribution and clarify the transit feed's daily source cadence versus the app's manual snapshot refresh. Dataset-specific source links remain in the catalogue. [Detailed evidence](./data-source-audit.md).
+- [ ] Complete structured per-dataset retrieval and source-update timestamps. The current catalogue schema does not store both fields consistently; do not infer them.
 - [ ] Cross-check municipal coverage, current NIS-code uniqueness and missing-value/suppression handling across each of the five domains.
 - [ ] Verify province, region, Community and Belgium aggregates with the correct source-specific geographic semantics; explicitly retain documented exceptions and non-comparable levels.
 - [ ] Review units, statistical populations, denominators, reference periods, methodology breaks and partial-year/quarter labels in profile and comparison presentation.
-- [ ] Confirm every displayed indicator links to its source and exposes a readable definition and limitation.
+- [x] Compact source-attribution labels now link to the relevant official publisher portal; dataset fiche links remain dataset-specific. Domain views expose definitions and key limitations where relevant. Source-link contract is regression-tested.
+- [ ] Finish a route-by-route manual review of all indicator-specific definitions and limitations, especially any context-only or non-municipal series.
 - [ ] Run the complete test suite and Worker-compatible production build on the final audit PR head.
-- [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI.
+- [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI. This requires a real browser session against the deployed Worker; GitHub CI alone is not evidence.
 
 **Exit rule:** do not close the integrated audit or unblock issue #31 merely because the catalogue count and CI are green. Close only after every remaining item is evidenced or explicitly recorded as a verified source limitation/deferred item.
