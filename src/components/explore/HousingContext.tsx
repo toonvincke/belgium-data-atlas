@@ -146,7 +146,11 @@ export default function HousingContext({ municipality }: { municipality: Municip
       <div className="rounded-lg border border-border/60 bg-card/40 p-3">
         <div className="flex items-baseline justify-between gap-2">
           <Subheading>Eigendom en bewoning · Census 2021</Subheading>
-          <SourceLink href={HOUSING_SOURCE_METADATA.census.ownershipSourceUrl}>Bron</SourceLink>
+          <div className="flex items-center gap-2 text-[11px]">
+            <SourceLink href={HOUSING_SOURCE_METADATA.census.ownershipSourceUrl}>Woningbezit</SourceLink>
+            <span className="text-muted-foreground">·</span>
+            <SourceLink href={HOUSING_SOURCE_METADATA.census.occupancySourceUrl}>Bewoning</SourceLink>
+          </div>
         </div>
         {census ? (
           <>
@@ -182,7 +186,11 @@ export default function HousingContext({ municipality }: { municipality: Municip
       <div className="rounded-lg border border-border/60 bg-card/40 p-3">
         <div className="flex items-baseline justify-between gap-2">
           <Subheading>Bouwvergunningen</Subheading>
-          <SourceLink href={HOUSING_SOURCE_METADATA.buildingPermits.annualSourceUrl}>Bron</SourceLink>
+          <div className="flex items-center gap-2 text-[11px]">
+            <SourceLink href={HOUSING_SOURCE_METADATA.buildingPermits.annualSourceUrl}>Jaarbron</SourceLink>
+            <span className="text-muted-foreground">·</span>
+            <SourceLink href={HOUSING_SOURCE_METADATA.buildingPermits.monthlySourceUrl}>Maandbron</SourceLink>
+          </div>
         </div>
         {permits2025 ? (
           <>
