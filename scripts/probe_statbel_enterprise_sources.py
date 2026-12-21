@@ -86,7 +86,7 @@ for key, view_id in VIEWS.items():
             break
         match = re.search(
             r'<a[^>]+onclick="[^"]*PrimeFaces\.ab\(\{s:&quot;([^&]+)&quot;[^"]*?'
-            r'EXPAND_ALL[^"]*?level&quot;,value:&quot;([^&]+)&quot;[^"]*?\}\);return false;"',
+            r'EXPAND_ALL[^"]*?&quot;level&quot;,value:&quot;([^&]+)&quot;[^"]*?\}\);return false;"',
             working_html,
             re.I,
         )
