@@ -36,6 +36,11 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Audit every distinct catalogue source URL
         run: python scripts/audit_dataset_source_urls.py
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install application dependencies for indicator metadata audit
+        run: bun install --frozen-lockfile
       - name: Audit indicator definitions, units and reference periods
         run: bun run scripts/audit_indicator_metadata.ts
       - name: Upload source URL audit report
