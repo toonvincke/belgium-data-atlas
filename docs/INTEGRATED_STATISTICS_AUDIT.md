@@ -38,12 +38,14 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 
 ## Remaining audit work
 
-- [ ] Review each dataset's current official source URL, licence/reuse wording, publisher and retrieval/update date against the source record.
-- [ ] Cross-check municipal coverage, current NIS-code uniqueness and missing-value/suppression handling across each of the five domains.
-- [ ] Verify province, region, Community and Belgium aggregates with the correct source-specific geographic semantics; explicitly retain documented exceptions and non-comparable levels.
-- [ ] Review units, statistical populations, denominators, reference periods, methodology breaks and partial-year/quarter labels in profile and comparison presentation.
-- [ ] Confirm every displayed indicator links to its source and exposes a readable definition and limitation.
+- [x] Review official publisher-level reuse terms for all nine registered sources. The review distinguishes Statbel/NGI CC BY 4.0, Infrabel CC0, Belgian Mobility CC BY 4.0, Eurostat reuse with source/third-party exceptions, RVA reuse with source/date conditions, IBZ election open-data terms, and Federal Police/DVZ-CGRS reports for which no separate blanket open licence was identified. NGI boundary attribution and the transit feed's daily source cadence versus the app's manual snapshot refresh are clarified. [Detailed evidence](./data-source-audit.md).
+- [ ] Validate all 41 dataset-specific source URLs against their exact current source pages/downloads, and add structured per-dataset retrieval/source-update timestamps where available. The current catalogue schema does not store both fields consistently; do not infer them.
+- [x] Cross-check current 565-municipality/NIS-code uniqueness and domain coverage/suppression rules. Evidence includes domain tests for 565 coverage in education, road safety, nationality/origin/movement and household series; the housing importer fails on missing/extra municipal codes for building stock, permits, real estate and Census, with an additional runtime regression test for stock/Census coverage. Source-suppressed values remain null.
+- [x] Verify geographic aggregation semantics and documented exceptions: income and demographic aggregates are reconciled; migration and nationality tests distinguish province, region, Belgium and valid German-speaking Community coverage; housing importers preserve directly published aggregates and explicitly report source differences; real-estate medians are never derived from municipal medians; Brussels is not assigned to a Community. Evidence is in the domain test suites and import scripts.
+- [ ] Finish a route-by-route presentation review of units, statistical populations, denominators, reference periods, methodology breaks and partial-year/quarter labels, including the comparison view.
+- [x] Compact source-attribution labels now link to the relevant official publisher portal; dataset fiche links remain dataset-specific. Domain views expose definitions and key limitations where relevant. Source-link contract is regression-tested.
+- [ ] Finish a route-by-route manual review of all indicator-specific definitions and limitations, especially any context-only or non-municipal series.
 - [ ] Run the complete test suite and Worker-compatible production build on the final audit PR head.
-- [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI.
+- [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI. This requires a real browser session against the deployed Worker; GitHub CI alone is not evidence.
 
 **Exit rule:** do not close the integrated audit or unblock issue #31 merely because the catalogue count and CI are green. Close only after every remaining item is evidenced or explicitly recorded as a verified source limitation/deferred item.

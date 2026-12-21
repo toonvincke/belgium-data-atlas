@@ -104,6 +104,8 @@ export interface DataSource {
   name: string;
   publisher: string;
   portal: string;
+  /** Canonical official portal URL used by compact source-attribution links. */
+  url: string;
 }
 
 export interface Dataset {

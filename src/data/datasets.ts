@@ -4,15 +4,15 @@ import type { DataSource, Dataset, SourceId } from "./types";
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
  */
 const SOURCES: DataSource[] = [
-  { id: "statbel", name: "Statbel", publisher: "Statbel, het Belgische statistiekbureau", portal: "statbel.fgov.be" },
-  { id: "rva", name: "RVA", publisher: "Rijksdienst voor Arbeidsvoorziening", portal: "rva.be" },
-  { id: "infrabel", name: "Infrabel", publisher: "Infrabel, de Belgische spoorweginfrastructuurbeheerder", portal: "opendata.infrabel.be" },
-  { id: "ngi", name: "NGI-IGN", publisher: "Nationaal Geografisch Instituut", portal: "ngi.be" },
-  { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be" },
-  { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io" },
-  { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat" },
-  { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken" },
-  { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
+  { id: "statbel", name: "Statbel", publisher: "Statbel, het Belgische statistiekbureau", portal: "statbel.fgov.be", url: "https://statbel.fgov.be/nl/open-data" },
+  { id: "rva", name: "RVA", publisher: "Rijksdienst voor Arbeidsvoorziening", portal: "rva.be", url: "https://www.rva.be/statistieken" },
+  { id: "infrabel", name: "Infrabel", publisher: "Infrabel, de Belgische spoorweginfrastructuurbeheerder", portal: "opendata.infrabel.be", url: "https://opendata.infrabel.be/" },
+  { id: "ngi", name: "NGI-IGN", publisher: "Nationaal Geografisch Instituut", portal: "ngi.be", url: "https://ngi.be/faq-open-data-nl/" },
+  { id: "elections", name: "Verkiezingsuitslagen", publisher: "Officiële Belgische verkiezingsuitslagen (FOD Binnenlandse Zaken)", portal: "elections.fgov.be", url: "https://verkiezingsresultaten.belgium.be/nl/open-data" },
+  { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io", url: "https://data.belgianmobility.io/nl/data.html" },
+  { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat", url: "https://ec.europa.eu/eurostat" },
+  { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken", url: "https://www.politie.be/statistieken/nl" },
+  { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
 export const DATASET_STATUS = "41 datasets ingeladen en gevalideerd";

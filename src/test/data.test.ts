@@ -253,6 +253,16 @@ describe("Belgium Insight data modules", () => {
     expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility", "eurostat", "federalPolice", "asylum"]));
   });
 
+  it("provides an official HTTPS portal link for every source attribution", () => {
+    const sourceIds = new Set(getDatasets().map((dataset) => dataset.source));
+    expect(sourceIds.size).toBe(9);
+    for (const sourceId of sourceIds) {
+      const source = getSource(sourceId);
+      expect(source.url).toMatch(/^https:\/\//);
+      expect(new URL(source.url).hostname).not.toBe("");
+    }
+  });
+
   it("keeps every validated dataset catalogue record complete and linked to registered source metadata", () => {
     for (const dataset of getDatasets()) {
       expect(dataset.title.trim()).not.toBe("");

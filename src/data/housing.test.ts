@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getMunicipalities } from "./municipalities";
 import {
   getBuildingPermitAnnual,
   getBuildingPermitYtd,
@@ -12,6 +13,18 @@ import {
 } from "./housing";
 
 describe("Statbel housing datasets", () => {
+  it("covers every current municipality in the 2026 building stock and 2021 housing Census", () => {
+    const municipalities = getMunicipalities();
+    expect(municipalities).toHaveLength(565);
+    expect(new Set(municipalities.map((municipality) => municipality.id)).size).toBe(565);
+
+    for (const municipality of municipalities) {
+      expect(getBuildingStockSummary(municipality.id, 2026), municipality.name).toBeDefined();
+      expect(getHousingCensusSummary(municipality.id, 2021), municipality.name).toBeDefined();
+      expect(getHousingGeoCodes(municipality.id).municipality).toBe(municipality.id);
+    }
+  });
+
   it("provides the 2023–2026 cadastral dwelling stock", () => {
     const belgium = getBuildingStockSummary("01000", 2026);
     expect(belgium?.dwellings).toBeGreaterThan(0);
