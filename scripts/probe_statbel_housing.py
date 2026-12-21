@@ -38,6 +38,9 @@ SOURCES = {
     "real_estate_open_data_2010_2024": "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
     "real_estate_transactions_quarterly_municipality": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.1%20Vastgoedprijzen/NM/FR_immo_statbel_trimestre_par_commune.xlsx",
     "cadastral_building_stock_2025": "https://statbel.fgov.be/sites/default/files/files/opendata/Buildstock/building_stock_open_data_2025.xlsx",
+    "bestat_views_catalogue": "https://bestat.statbel.fgov.be/bestat/api/views/",
+    "bestat_datasources_catalogue": "https://bestat.statbel.fgov.be/bestat/api/datasources/",
+    "bestat_attached_house_view_metadata": "https://bestat.statbel.fgov.be/bestat/api/views/ebb1c75a-bad0-4794-b5da-698c5c950103",
 }
 EXCLUDED_NON_MUNICIPAL_CODES = {"03001", "20001", "20002"}
 
@@ -163,6 +166,31 @@ def inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025):
         "years": year_summary,
     }
 
+def inspect_json(path: Path, key: str):
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    def find_records(value):
+        if isinstance(value, list):
+            return value
+        if isinstance(value, dict):
+            for item in value.values():
+                found = find_records(item)
+                if found is not None:
+                    return found
+        return None
+    records = find_records(data)
+    if records is not None:
+        terms = ("real estate", "vastgoed", "immo", "median price", "median price", "immobilier", "maison", "appartement")
+        matches = [item for item in records if any(term in json.dumps(item, ensure_ascii=False).lower() for term in terms)]
+        return {
+            "top_level_type": type(data).__name__,
+            "record_count": len(records),
+            "record_keys": sorted(records[0].keys()) if records and isinstance(records[0], dict) else [],
+            "matching_records": matches[:100],
+        }
+    if isinstance(data, dict):
+        return {"top_level_type": "object", "keys": sorted(data.keys()), "preview": str(data)[:12000]}
+    return {"top_level_type": type(data).__name__, "preview": str(data)[:12000]}
+
 def inspect_csv(path: Path):
     raw = path.read_text(encoding="utf-8-sig")
     sample = raw[:8192]
@@ -237,7 +265,7 @@ def main():
     successes = 0
     for key, url in SOURCES.items():
         record = {"url": url}
-        extension = ".csv" if key in {"real_estate_attached_semi_detached_prices", "real_estate_detached_prices", "real_estate_apartment_prices"} else ".xlsx"
+        extension = ".json" if key.startswith("bestat_") else ".csv" if key in {"real_estate_attached_semi_detached_prices", "real_estate_detached_prices", "real_estate_apartment_prices"} else ".xlsx"
         target = download_dir / f"{key}{extension}"
         try:
             request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-Statbel-Source-Audit/1.0"})
@@ -249,6 +277,8 @@ def main():
                 raise ValueError(f"download unexpectedly small ({target.stat().st_size} bytes)")
             if extension == ".csv":
                 record.update(inspect_csv(target))
+            elif extension == ".json":
+                record.update(inspect_json(target, key))
             else:
                 record.update(inspect_workbook(target, key, current_ids, map_2018_to_2019, map_2019_to_2025))
             record["status"] = "inspected"
