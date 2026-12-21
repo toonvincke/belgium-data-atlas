@@ -122,6 +122,12 @@ export interface Dataset {
   referencePeriod?: string;
   license?: string;
   sourceUrl: string;
+  /** Exact retrieval timestamp from the importer/source snapshot; never inferred from reference period or commit date. */
+  retrievedAt?: string;
+  /** Single-source update date/time supplied by the publisher, when available. */
+  sourceUpdatedAt?: string;
+  /** Per-publisher update dates for datasets assembled from multiple feeds. */
+  sourceUpdateDetails?: { source: string; updatedAt: string }[];
 }
 
 /** One line of a layer's full list: a municipality and what the layer says about it. */
