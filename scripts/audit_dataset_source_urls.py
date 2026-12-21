@@ -120,8 +120,8 @@ def request_source(url: str, entries: list[dict]) -> dict:
         "User-Agent": request_user_agent,
         "Accept": "text/html,application/xhtml+xml,application/pdf,application/json,*/*",
     })
-    result["requestUserAgent"] = request_user_agent
     result = {
+        "requestUserAgent": request_user_agent,
         "url": url,
         "datasets": entries,
         "kind": "file" if is_file else "page-or-api",
@@ -130,7 +130,6 @@ def request_source(url: str, entries: list[dict]) -> dict:
     try:
         response = session.get(
             url,
-            headers={"Range": "bytes=0-8191"} if is_file else {},
             timeout=(10, 30),
             stream=is_file,
             allow_redirects=True,
