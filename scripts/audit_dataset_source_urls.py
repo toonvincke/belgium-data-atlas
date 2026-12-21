@@ -181,9 +181,9 @@ async def browser_fallback(results: list[dict]) -> None:
                     extension = Path(urlparse(item["url"]).path).suffix.casefold()
                     browser_response = None
                     try:
-                        async with page.expect_download(timeout=45000) as download_info:
+                        async with page.expect_download(timeout=15000) as download_info:
                             try:
-                                browser_response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
+                                browser_response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=20000)
                             except Exception:
                                 # Chromium reports ERR_ABORTED when navigation becomes a download.
                                 pass
