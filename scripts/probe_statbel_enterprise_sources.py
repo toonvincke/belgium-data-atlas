@@ -177,19 +177,20 @@ for key, view_id in VIEWS.items():
         municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
         by_name = {item["name"]: item for item in municipalities}
         source_aliases = {
-            "brussels": "Brussel",
-            "auderghem": "Oudergem",
-            "berchemsainteagathe": "Sint-Agatha-Berchem",
-            "forest": "Vorst",
-            "ixelles": "Elsene",
-            "molenbeeksaintjean": "Sint-Jans-Molenbeek",
-            "saintgilles": "Sint-Gillis",
-            "saintjossetennoode": "Sint-Joost-ten-Node",
-            "schaerbeek": "Schaarbeek",
-            "uccle": "Ukkel",
-            "watermaelboitsfort": "Watermaal-Bosvoorde",
-            "woluwesaintlambert": "Sint-Lambrechts-Woluwe",
-            "woluwesaintpierre": "Sint-Pieters-Woluwe",
+            "brussels": "Brussel / Bruxelles",
+            "auderghem": "Oudergem / Auderghem",
+            "berchemsainteagathe": "Sint-Agatha-Berchem / Berchem-Sainte-Agathe",
+            "forest": "Vorst / Forest",
+            "ixelles": "Elsene / Ixelles",
+            "molenbeeksaintjean": "Sint-Jans-Molenbeek / Molenbeek-Saint-Jean",
+            "saintgilles": "Sint-Gillis / Saint-Gilles",
+            "saintjossetennoode": "Sint-Joost-ten-Node / Saint-Josse-ten-Noode",
+            "schaerbeek": "Schaarbeek / Schaerbeek",
+            "uccle": "Ukkel / Uccle",
+            "watermaelboitsfort": "Watermaal-Bosvoorde / Watermael-Boitsfort",
+            "weismes": "Waimes",
+            "woluwesaintlambert": "Sint-Lambrechts-Woluwe / Woluwe-Saint-Lambert",
+            "woluwesaintpierre": "Sint-Pieters-Woluwe / Woluwe-Saint-Pierre",
         }
         def normalize_name(value):
             normalized = unicodedata.normalize("NFKD", str(value)).casefold()
@@ -311,7 +312,7 @@ for key, view_id in VIEWS.items():
                         "sum_of_municipalities_present": municipal_sum,
                         "difference": None if published is None else published - municipal_sum,
                     })
-            source_names = {str(value) for value in municipality_rows.iloc[:, 4].tolist()}
+            source_names = {resolve_municipality(value)["name"] for value in municipality_rows.iloc[:, 4].tolist()}
             record["municipal_validation"] = {
                 "table_shape": list(table.shape),
                 "municipality_rows": int(len(municipality_rows)),
