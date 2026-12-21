@@ -52,6 +52,7 @@ interface PermitData {
     monthly2026Months: number[];
     annualReconciliation?: Record<string, unknown>;
     monthly2026Reconciliation?: Record<string, unknown>;
+    municipalityReconciliationNote?: string;
     license: string;
     retrievedAt: string;
   };
@@ -444,6 +445,7 @@ export const HOUSING_SOURCE_METADATA = {
     monthlySourceUrl: buildingPermits.metadata.monthlySourceUrl,
     annualYears: buildingPermits.metadata.annualYears,
     monthly2026Months: buildingPermits.metadata.monthly2026Months,
+    municipalityReconciliationNote: buildingPermits.metadata.municipalityReconciliationNote,
   },
   realEstate: {
     title: "Vastgoedtransacties en prijzen",
