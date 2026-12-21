@@ -24,7 +24,7 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice" | "activeVatEnterprises";
 export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {

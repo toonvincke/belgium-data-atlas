@@ -45,6 +45,7 @@ import {
   LABOUR_MARKET_METADATA,
   LABOUR_MARKET_METRICS,
   getBusinessSurvivalContext,
+  ACTIVE_VAT_ENTERPRISES_METADATA,
   getBusinessSurvivalSeries,
   BUSINESS_SURVIVAL_HORIZONS,
   BUSINESS_SURVIVAL_METADATA,
@@ -299,6 +300,12 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         <p className="mt-3 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
+        {getValue(m.id, "activeVatEnterprises") !== undefined && (
+          <p className="mt-2 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+            <span className="font-medium text-primary">Over de ondernemingscijfers.</span> Dit is een momentopname van actieve btw-plichtige eenheden op 31 december 2025, ingedeeld naar de locatie van de hoofdzetel. Het telt geen afzonderlijke vestigingen of werkplekken en is geen jaarlijkse tijdreeks. De Belgische totalen bevatten ook buitenlandse en onbekende hoofdzetels die niet aan gemeenten worden toegewezen.{" "}
+            <a href={ACTIVE_VAT_ENTERPRISES_METADATA.sourceUrl} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-2">Statbel · btw-plichtige ondernemingen</a>
+          </p>
+        )}
       </section>
 
       {labourMarketContext && (

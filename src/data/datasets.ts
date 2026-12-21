@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "41 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "42 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -111,6 +111,22 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2021–2025",
     license: "Statbel Open Data-licentie (22 oktober 2015): kosteloos, niet-exclusief en wereldwijd hergebruik; vermeld Statbel als bron en de datum van laatste bijwerking. https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
     sourceUrl: "https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=16151038-f5d2-4435-96bd-85add60a006d",
+  },
+  {
+    id: "statbel-active-vat-enterprises-2025",
+    title: "Actieve btw-plichtige ondernemingen per gemeente",
+    source: "statbel",
+    theme: "Economie",
+    description: "Aantal actieve btw-plichtige ondernemingen op 31 december 2025 naar locatie van de hoofdzetel. De gemeentelijke cijfers sluiten exact aan op de gepubliceerde gewesttotalen; buitenlandse en onbekende locaties blijven buiten de gemeentelijke toewijzing. Momentopname, geen jaarlijkse tijdreeks.",
+    granularity: "565 gemeenten, 3 gewesten en België (Belgium total includes foreign/unknown locations)",
+    expectedFormat: "beSTAT hiërarchie → JSON",
+    expectedCadence: "Momentopname; nieuwe referentieperiode zodra Statbel publiceert",
+    feeds: ["Gemeenteprofiel · Ondernemingen", "Statistieken · Ondernemingen"],
+    status: "validated",
+    referencePeriod: "31 december 2025",
+    license: "Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0); bronvermelding, licentielink en wijzigingen vermelden.",
+    sourceUrl: "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
+    sourceUpdatedAt: "2026-10-19T08:55:55.895Z",
   },
   {
     id: "statbel-vat-business-survival",
