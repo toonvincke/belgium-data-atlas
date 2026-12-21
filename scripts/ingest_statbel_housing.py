@@ -253,7 +253,11 @@ def parse_building_stock(municipalities, current_ids):
             raise RuntimeError(f"Building stock {year}: municipality coverage mismatch; missing={missing[:10]}, extra={extra[:10]}")
         for key, municipal_sum in sums.items():
             official = belgium.get(key)
-            if official is None or municipal_sum != official:
+            if official is None:
+                if municipal_sum != 0:
+                    raise RuntimeError(f"Building stock {year} has municipal values but no Belgium aggregate for {key}: {municipal_sum}")
+                continue
+            if municipal_sum != official:
                 raise RuntimeError(f"Building stock {year} reconciliation failed for {key}: municipalities={municipal_sum}, Belgium={official}")
         years_present.append(year)
         print(f"Building stock {year}: {len(municipality_codes)} municipalities; {len(sums)} reconciled measures")
@@ -265,7 +269,7 @@ def parse_building_stock(municipalities, current_ids):
             year_values[stat_type] = {}
             for building_type in BUILDING_TYPES:
                 year_values[stat_type][building_type] = sum(
-                    geographies[code]["years"][str(year)][stat_type][building_type] or 0
+                    geographies[code]["years"][str(year)].get(stat_type, {}).get(building_type) or 0
                     for code in GERMAN_COMMUNITY_CODES
                 )
         community[str(year)] = year_values
