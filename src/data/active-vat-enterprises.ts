@@ -4,7 +4,7 @@ export interface ActiveVatEnterpriseMetadata {
   year: number;
   referenceDate: string;
   sourceUpdatedAt: string;
-  retrievedAt: string;
+  retrievedAt?: string;
   dataUnit: string;
   definition: string;
   geographyNote: string;
