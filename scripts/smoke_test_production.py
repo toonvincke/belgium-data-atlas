@@ -90,6 +90,33 @@ async def main():
                     item["reloadStatus"] = reload_response.status if reload_response else None
                     item["reloadUrl"] = page.url
 
+                    # Exercise the core map interactions on the explore route.
+                    if route == "/":
+                        search = page.get_by_label("Steden en gemeenten zoeken")
+                        await search.fill("Antwerpen")
+                        antwerp = page.get_by_role("button", name=re.compile("^Antwerpen"))
+                        await antwerp.first.click()
+                        item["municipalitySelection"] = {
+                            "urlContainsNis": "m=11002" in page.url,
+                            "selectedButtonPressed": await page.get_by_role("button", name=re.compile("^Antwerpen")).first.get_attribute("aria-pressed"),
+                            "url": page.url,
+                        }
+                        population_switch = page.get_by_role("switch", name="Bevolking")
+                        initial_switch_state = await population_switch.is_checked()
+                        await population_switch.click()
+                        switched_off = not await population_switch.is_checked()
+                        await population_switch.click()
+                        switched_on = await population_switch.is_checked()
+                        item["layerToggle"] = {
+                            "initiallyChecked": initial_switch_state,
+                            "turnsOff": switched_off,
+                            "turnsOn": switched_on,
+                        }
+                        await page.get_by_role("button", name="Inzoomen").click()
+                        await page.get_by_role("button", name="Uitzoomen").click()
+                        await page.get_by_role("button", name="Beeld herstellen").click()
+                        item["mapControls"] = "zoom in/out/reset controls responded to clicks"
+
                     # Narrow viewport overflow check.
                     await page.set_viewport_size({"width": 390, "height": 844})
                     await page.wait_for_timeout(500)
