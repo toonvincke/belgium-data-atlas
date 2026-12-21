@@ -675,9 +675,8 @@ def classify_census_geo(code, label, province_code_by_name, province_codes, curr
         return "community", "flemish"
     if "franse gemeenschap" in label_norm or "communaute francaise" in label_norm:
         return "community", "french"
-    province_name_code = province_code_by_name.get(normalise_province(label))
-    if province_name_code:
-        return "province", province_name_code
+    if "provincie" in label_norm or "province" in label_norm:
+        return "province", province_code_by_name.get(normalise_province(label), code)
     if code in province_codes:
         return "province", code
     community_codes = {"03001": "germanSpeaking", "20001": "flemish", "20002": "french"}
