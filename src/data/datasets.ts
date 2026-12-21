@@ -12,7 +12,7 @@ const SOURCES: DataSource[] = [
   { id: "mobility", name: "Belgian Mobility Open Data", publisher: "De Lijn, MIVB/STIB en TEC via Belgian Mobility", portal: "data.belgianmobility.io", url: "https://data.belgianmobility.io/nl/data.html" },
   { id: "eurostat", name: "Eurostat", publisher: "Eurostat, het statistisch bureau van de Europese Unie", portal: "ec.europa.eu/eurostat", url: "https://ec.europa.eu/eurostat" },
   { id: "federalPolice", name: "Federale Politie", publisher: "Federale Politie, Directie Politionele Informatie en ICT", portal: "politie.be/statistieken", url: "https://www.politie.be/statistieken/nl" },
-  { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/nl/cijfers" },
+  { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
 export const DATASET_STATUS = "41 datasets ingeladen en gevalideerd";
