@@ -188,7 +188,11 @@ async def browser_fallback(results: list[dict]) -> None:
                                 pass
                         download = await download_info.value
                         downloaded_path = await download.path()
-                        payload = Path(downloaded_path).read_bytes()[:8192] if downloaded_path else b""
+                        if downloaded_path:
+                            with open(downloaded_path, "rb") as downloaded_file:
+                                payload = downloaded_file.read(8192)
+                        else:
+                            payload = b""
                         valid, signature = inspect_file_signature(extension, payload)
                         item["browserFallback"] = {
                             "result": "verified_download_in_browser" if valid else "downloaded_but_signature_invalid",
