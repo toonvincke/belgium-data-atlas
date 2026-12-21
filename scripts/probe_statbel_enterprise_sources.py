@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 import re
+import csv
+from io import StringIO
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
+import pandas as pd
 
 BASE = "https://bestat.statbel.fgov.be/bestat/"
 VIEWS = {
@@ -167,6 +170,137 @@ for key, view_id in VIEWS.items():
             record["requests"][label] = save_response(OUT / f"{key}-{label}.bin", response)
         except Exception as exc:
             record["requests"][label + "_error"] = repr(exc)
+    # Convert the fully expanded municipal table into a temporary, auditable
+    # CSV and reconcile it to the publisher's standard regional CSV export.
+    try:
+        municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
+        by_name = {item["name"]: item for item in municipalities}
+        region_names = {
+            "Flanders region": "Vlaanderen",
+            "Walloon region": "Wallonië",
+            "Brussels-Capital region": "Brussel",
+        }
+        table = pd.read_html(StringIO(working_html), thousands=".", decimal=",")[0]
+        if key == "vat_active_2025":
+            municipal_columns = [
+                (index, column) for index, column in enumerate(table.columns)
+                if len(column) > 6 and str(column[6]) in by_name
+            ]
+            total_mask = (
+                table.iloc[:, 0].astype(str).eq("All economic activities")
+                & table.iloc[:, 1].astype(str).eq("All economic activities")
+            )
+            total_rows = table[total_mask]
+            total_row = total_rows.iloc[-1] if not total_rows.empty else table.iloc[-1]
+            municipal_values = []
+            for index, column in municipal_columns:
+                municipality = by_name[str(column[6])]
+                raw_value = total_row.iloc[index]
+                value = None if pd.isna(raw_value) else int(raw_value)
+                municipal_values.append({
+                    "nis_code": municipality["id"],
+                    "municipality": municipality["name"],
+                    "region": municipality["region"],
+                    "source_region": str(column[3]),
+                    "active_vat_enterprises_2025": value,
+                })
+            pd.DataFrame(municipal_values).to_csv(OUT / f"{key}-municipal.csv", index=False)
+            regional_checks = []
+            for source_region, app_region in region_names.items():
+                direct = [
+                    index for index, column in enumerate(table.columns)
+                    if len(column) > 6 and column[3] == source_region
+                    and column[4] == source_region and column[5] == source_region
+                    and column[6] == source_region
+                ]
+                published = int(total_row.iloc[direct[0]]) if direct else None
+                municipal_sum = sum(
+                    row["active_vat_enterprises_2025"] or 0
+                    for row in municipal_values if row["source_region"] == source_region
+                )
+                regional_checks.append({
+                    "region": app_region,
+                    "published_regional_total": published,
+                    "sum_of_municipalities_present": municipal_sum,
+                    "difference": None if published is None else published - municipal_sum,
+                })
+            source_names = {row["municipality"] for row in municipal_values}
+            record["municipal_validation"] = {
+                "table_shape": list(table.shape),
+                "municipality_rows": len(municipal_values),
+                "unique_municipalities": len(source_names),
+                "missing_municipalities": sorted(set(by_name) - source_names),
+                "regional_reconciliation": regional_checks,
+                "note": "The source table is based on location of head office; missing municipality values are not imputed.",
+            }
+        else:
+            name_column = table.iloc[:, 4].astype(str)
+            municipality_rows = table[name_column.isin(by_name)].copy()
+            period_columns = list(range(6, len(table.columns)))
+            output_rows = []
+            for _, row in municipality_rows.iterrows():
+                municipality = by_name[str(row.iloc[4])]
+                for index in period_columns:
+                    raw_value = row.iloc[index]
+                    is_dot = str(raw_value).strip() == "."
+                    value = 0 if is_dot else (None if pd.isna(raw_value) else int(raw_value))
+                    output_rows.append({
+                        "nis_code": municipality["id"],
+                        "municipality": municipality["name"],
+                        "region": municipality["region"],
+                        "source_region": str(row.iloc[1]),
+                        "province": str(row.iloc[2]),
+                        "district": str(row.iloc[3]),
+                        "period": str(table.columns[index][-1]),
+                        "bankruptcies": value,
+                        "source_cell_was_dot": is_dot,
+                    })
+            pd.DataFrame(output_rows).to_csv(OUT / f"{key}-municipal.csv", index=False)
+            with (OUT / f"{key}-csv.bin").open(encoding="utf-8", newline="") as source_file:
+                source_rows = list(csv.DictReader(source_file))
+            regional_checks = []
+            for source_region, app_region in region_names.items():
+                for index in period_columns:
+                    period = str(table.columns[index][-1])
+                    municipal_sum = sum(
+                        row["bankruptcies"] or 0 for row in output_rows
+                        if row["source_region"] == source_region and row["period"] == period
+                    )
+                    if key == "bankruptcies_monthly":
+                        published_rows = [
+                            item for item in source_rows
+                            if item.get("Region") == source_region and item.get("Month") == period
+                        ]
+                    else:
+                        published_rows = [
+                            item for item in source_rows
+                            if item.get("Region") == source_region and item.get("Year") == period
+                        ]
+                    total_field = "Number of bankruptcies"
+                    published = int(published_rows[0][total_field]) if published_rows else None
+                    regional_checks.append({
+                        "region": app_region,
+                        "period": period,
+                        "published_regional_total": published,
+                        "sum_of_municipalities_present": municipal_sum,
+                        "difference": None if published is None else published - municipal_sum,
+                    })
+            source_names = {str(value) for value in municipality_rows.iloc[:, 4].tolist()}
+            record["municipal_validation"] = {
+                "table_shape": list(table.shape),
+                "municipality_rows": int(len(municipality_rows)),
+                "unique_municipalities": len(source_names),
+                "missing_municipalities": sorted(set(by_name) - source_names),
+                "period_count": len(period_columns),
+                "dot_cells_treated_as_zero_for_reconciliation": sum(bool(row["source_cell_was_dot"]) for row in output_rows),
+                "regional_reconciliation_mismatch_count": sum(
+                    1 for check in regional_checks if check["difference"] not in (0, None)
+                ),
+                "regional_reconciliation": regional_checks,
+                "note": "Dot cells are provisionally treated as zero only for count-total reconciliation; preserve the source marker in the CSV.",
+            }
+    except Exception as exc:
+        record["municipal_validation_error"] = repr(exc)
     report["views"][key] = record
 
 (OUT / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
