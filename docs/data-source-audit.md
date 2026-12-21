@@ -248,3 +248,14 @@ The catalogue type now supports optional `retrievedAt`, `sourceUpdatedAt` and `s
 - Statistical unit: active VAT-registered units by registered head-office location, not branch or workplace locations. The source uses NACE-BEL 2025.
 - Reuse: Statbel Open Data terms permit free commercial and non-commercial reuse, subject to attribution and any dataset-specific notices. Licence information is retained in the dataset catalogue and generated metadata.
 - The 2025 observation is a one-off snapshot; the separate historical annual municipal VAT series remains deferred.
+
+
+## Automated source URL audit — 21 December 2026
+
+The integrated audit workflow (run [50855440289](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50855440289)) checked all 41 distinct `sourceUrl` values across 42 catalogue records:
+
+- **30 HTML source pages** returned successfully.
+- **10 direct source files** were verified using the matching importer user agents and expected file signatures (Office Open XML, PDF, etc.). This avoids false negatives from generic browser user agents that receive an anti-bot interstitial.
+- **1 source limitation:** the Police Safety Monitor 2024 page returned HTTP 403 and a publisher maintenance notice. Keep the official URL; recheck after the announced maintenance window. This is not evidence that the underlying dataset has been withdrawn.
+
+The indicator metadata audit covered 32 unique indicators. All have labels, units, definitions, source tags and reference years. The unemployment series explicitly labels 2026 as partial through October. Percentage descriptions were clarified to state their denominators. The separate visual production route/accessibility audit remains outstanding.
