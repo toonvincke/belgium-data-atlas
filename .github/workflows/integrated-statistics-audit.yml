@@ -36,12 +36,16 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Audit every distinct catalogue source URL
         run: python scripts/audit_dataset_source_urls.py
+      - name: Audit indicator definitions, units and reference periods
+        run: bun run scripts/audit_indicator_metadata.ts
       - name: Upload source URL audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: integrated-statistics-source-url-audit
-          path: audit-artifacts/dataset-source-url-audit.json
+          path: |
+            audit-artifacts/dataset-source-url-audit.json
+            audit-artifacts/indicator-metadata-audit.json
           if-no-files-found: warn
           retention-days: 14
 
