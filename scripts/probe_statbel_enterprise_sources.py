@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import csv
+import unicodedata
 from io import StringIO
 from html.parser import HTMLParser
 from pathlib import Path
@@ -175,6 +176,31 @@ for key, view_id in VIEWS.items():
     try:
         municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
         by_name = {item["name"]: item for item in municipalities}
+        source_aliases = {
+            "brussels": "Brussel",
+            "auderghem": "Oudergem",
+            "berchemsainteagathe": "Sint-Agatha-Berchem",
+            "forest": "Vorst",
+            "ixelles": "Elsene",
+            "molenbeeksaintjean": "Sint-Jans-Molenbeek",
+            "saintgilles": "Sint-Gillis",
+            "saintjossetennoode": "Sint-Joost-ten-Node",
+            "schaerbeek": "Schaarbeek",
+            "uccle": "Ukkel",
+            "watermaelboitsfort": "Watermaal-Bosvoorde",
+            "woluwesaintlambert": "Sint-Lambrechts-Woluwe",
+            "woluwesaintpierre": "Sint-Pieters-Woluwe",
+        }
+        def normalize_name(value):
+            normalized = unicodedata.normalize("NFKD", str(value)).casefold()
+            return "".join(character for character in normalized if character.isalnum())
+        by_normalized_name = {normalize_name(name): item for name, item in by_name.items()}
+        def resolve_municipality(source_name):
+            normalized = normalize_name(source_name)
+            if normalized in by_normalized_name:
+                return by_normalized_name[normalized]
+            canonical_name = source_aliases.get(normalized)
+            return by_name.get(canonical_name) if canonical_name else None
         region_names = {
             "Flanders region": "Vlaanderen",
             "Walloon region": "Wallonië",
@@ -184,7 +210,7 @@ for key, view_id in VIEWS.items():
         if key == "vat_active_2025":
             municipal_columns = [
                 (index, column) for index, column in enumerate(table.columns)
-                if len(column) > 6 and str(column[6]) in by_name
+                if len(column) > 6 and resolve_municipality(column[6]) is not None
             ]
             total_mask = (
                 table.iloc[:, 0].astype(str).eq("All economic activities")
@@ -194,7 +220,7 @@ for key, view_id in VIEWS.items():
             total_row = total_rows.iloc[-1] if not total_rows.empty else table.iloc[-1]
             municipal_values = []
             for index, column in municipal_columns:
-                municipality = by_name[str(column[6])]
+                municipality = resolve_municipality(column[6])
                 raw_value = total_row.iloc[index]
                 value = None if pd.isna(raw_value) else int(raw_value)
                 municipal_values.append({
@@ -235,11 +261,11 @@ for key, view_id in VIEWS.items():
             }
         else:
             name_column = table.iloc[:, 4].astype(str)
-            municipality_rows = table[name_column.isin(by_name)].copy()
+            municipality_rows = table[name_column.map(lambda value: resolve_municipality(value) is not None)].copy()
             period_columns = list(range(6, len(table.columns)))
             output_rows = []
             for _, row in municipality_rows.iterrows():
-                municipality = by_name[str(row.iloc[4])]
+                municipality = resolve_municipality(row.iloc[4])
                 for index in period_columns:
                     raw_value = row.iloc[index]
                     is_dot = str(raw_value).strip() == "."
@@ -297,7 +323,7 @@ for key, view_id in VIEWS.items():
                     1 for check in regional_checks if check["difference"] not in (0, None)
                 ),
                 "regional_reconciliation": regional_checks,
-                "note": "Dot cells are provisionally treated as zero only for count-total reconciliation; preserve the source marker in the CSV.",
+                "note": "Dot cells are provisionally treated as zero only for count-total reconciliation; preserve the source marker in the CSV. A municipality absent as a source row remains missing even if regional totals reconcile.",
             }
     except Exception as exc:
         record["municipal_validation_error"] = repr(exc)
