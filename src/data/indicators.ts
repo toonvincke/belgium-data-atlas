@@ -1,6 +1,7 @@
 // Fiscal-income indicators are distinct from Statbel's equivalent disposable-income (ADI) measures.
 import { getMunicipalities } from "./municipalities";
 import { getADISeries } from "./adi";
+import { getActiveVatEnterpriseCount } from "./active-vat-enterprises";
 import {
   getMunicipalNationalityAcquisitions,
   getNationalityAcquisitionSeries,
@@ -90,6 +91,15 @@ const INDICATORS: Indicator[] = [
     unit: "index",
     decimals: 1,
     description: "Welvaartsindex op basis van het gemiddeld netto belastbaar inkomen per inwoner; België = 100. Inkomstenjaar 2024, aanslagjaar 2025. Dit is geen beschikbaar inkomen of vermogen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "activeVatEnterprises",
+    label: "Actieve btw-plichtige ondernemingen",
+    shortLabel: "Actieve ondernemingen",
+    unit: "ondernemingen",
+    decimals: 0,
+    description: "Aantal actieve btw-plichtige ondernemingen op 31 december 2025, naar locatie van de hoofdzetel. Momentopname op basis van NACE-BEL 2025; geen jaarlijkse tijdreeks en geen telling van vestigingen of werklocaties.",
     proposedSource: "statbel",
   },
   {
@@ -381,6 +391,10 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     const record = INCOME_BY_MUNICIPALITY.get(m.id);
     return record ? [{ year: 2024, value: record.wealthIndex }] : [];
   }
+  if (id === "activeVatEnterprises") {
+    const value = getActiveVatEnterpriseCount(m.id);
+    return value === undefined ? [] : [{ year: 2025, value }];
+  }
   if (id === "adiMedianIncome") return getADISeries(m.id, "medianIncome");
   if (id === "adiPovertyRisk") return getADISeries(m.id, "administrativePovertyRisk");
   if (id === "medianAge") {
@@ -498,6 +512,7 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "population" || indicator === "density") return [...POPULATION_YEARS];
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
+  if (indicator === "activeVatEnterprises") return [2025];
   if (indicator === "medianAge") return [2026];
   if (indicator === "nationalityAcquisitions") return [...NATIONALITY_ACQUISITION_YEARS];
   if (indicator === "nonBelgianResidents" || indicator === "nonBelgianShare") return [...NATIONALITY_POPULATION_YEARS];
@@ -512,7 +527,7 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice";
+  return indicator === "income" || indicator === "activeVatEnterprises" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
