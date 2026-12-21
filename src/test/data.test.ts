@@ -94,6 +94,7 @@ describe("Belgium Insight data modules", () => {
         else if (["ownerOccupiedShare", "renterShare", "unoccupiedDwellingsShare"].includes(ind.id)) expect(expectedYears).toEqual([2011, 2021]);
         else if (["newDwellingsPermitted", "residentialRenovationPermits"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 30 }, (_, index) => 1996 + index));
         else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") expect(expectedYears).toEqual(Array.from({ length: 16 }, (_, index) => 2010 + index));
+        else if (ind.id === "activeVatEnterprises") expect(expectedYears).toEqual([2025]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -255,7 +256,7 @@ describe("Belgium Insight data modules", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(41);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(42);
   });
 
   it("covers all nine sources in the catalogue", () => {
