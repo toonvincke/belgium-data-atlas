@@ -128,6 +128,7 @@ const DATASETS: Dataset[] = [
     sourceUrl: "https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises",
     sourceUpdatedAt: "2026-10-19T08:55:55.895Z",
   },
+  {
     id: "statbel-vat-business-survival",
     title: "Overlevingsgraad btw-plichtige ondernemingen",
     source: "statbel",
