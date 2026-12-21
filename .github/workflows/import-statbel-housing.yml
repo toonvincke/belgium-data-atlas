@@ -8,6 +8,8 @@ on:
       - "scripts/ingest_statbel_housing.py"
       - ".github/workflows/import-statbel-housing.yml"
       - "src/data/generated/municipalities.json"
+      - "src/data/housing.test.ts"
+      - "src/test/data.test.ts"
   workflow_dispatch:
 
 permissions:
