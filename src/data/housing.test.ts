@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import {
+  getBuildingPermitAnnual,
+  getBuildingPermitYtd,
+  getBuildingStockSummary,
+  getHousingCensusSummary,
+  getHousingComparisonGeographies,
+  getHousingGeoCodes,
+  getLatestRealEstate,
+  getRealEstateLatestPeriod,
+} from "./housing";
+
+describe("Statbel housing datasets", () => {
+  it("provides the 2023–2026 cadastral dwelling stock", () => {
+    const belgium = getBuildingStockSummary("01000", 2026);
+    expect(belgium?.dwellings).toBeGreaterThan(0);
+    expect(belgium?.buildings).toBeGreaterThan(0);
+    expect(belgium?.apartmentShare).toBeGreaterThanOrEqual(0);
+    expect(belgium?.apartmentShare).toBeLessThanOrEqual(100);
+  });
+
+  it("provides Census ownership and occupancy indicators", () => {
+    const belgium = getHousingCensusSummary("01000", 2021);
+    expect(belgium?.ownerShare).toBeGreaterThan(0);
+    expect(belgium?.ownerShare).toBeLessThan(100);
+    expect(belgium?.unoccupiedShare).toBeGreaterThanOrEqual(0);
+    expect(belgium?.unoccupiedShare).toBeLessThan(100);
+  });
+
+  it("provides annual and year-to-date building permit data", () => {
+    const annual = getBuildingPermitAnnual("01000", 2025);
+    const ytd = getBuildingPermitYtd("01000");
+    expect(annual?.residentialNewDwellings).toBeGreaterThan(0);
+    expect(ytd?.throughMonth).toBeGreaterThan(0);
+    expect(ytd?.metrics.residentialNewDwellings).toBeGreaterThan(0);
+  });
+
+  it("provides direct annual and latest-quarter real-estate aggregates", () => {
+    const annual = getLatestRealEstate("01000", "allHouses");
+    const period = getRealEstateLatestPeriod();
+    const annual2025 = getLatestRealEstate("01000", "apartments");
+    expect(annual?.transactions).toBeGreaterThan(0);
+    expect(annual?.year).toBe(period.year);
+    expect(period.period).toMatch(/^Q[1-4]$/);
+    expect(annual2025?.transactions).toBeGreaterThan(0);
+  });
+
+  it("maps Brussels and the German-speaking Community to the correct comparison geographies", () => {
+    const brussels = getHousingGeoCodes("21001");
+    expect(brussels.region).toBe("04000");
+    expect(brussels.province).toBeUndefined();
+
+    const germanSpeaking = getHousingGeoCodes("63001");
+    expect(germanSpeaking.community).toBe("germanSpeaking");
+    expect(getHousingComparisonGeographies("63001").some((geo) => geo.level === "community")).toBe(true);
+    expect(getBuildingStockSummary("germanSpeaking", 2026)?.dwellings).toBeGreaterThan(0);
+  });
+});
