@@ -35,6 +35,7 @@ SOURCES = {
     "real_estate_attached_semi_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/8b645a91-0bd8-468b-88f4-4430e923a579/result/CSV",
     "real_estate_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/801850ba-6f0b-4ca0-81fe-271f531babfa/result/CSV",
     "real_estate_apartment_prices": "https://bestat.statbel.fgov.be/bestat/api/views/39f7426f-93b8-43f7-ad2f-6877c492abfc/result/CSV",
+    "real_estate_open_data_2010_2024": "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
 }
 EXCLUDED_NON_MUNICIPAL_CODES = {"03001", "20001", "20002"}
 
@@ -250,7 +251,8 @@ def main():
                 record.update(inspect_workbook(target, key, current_ids, map_2018_to_2019, map_2019_to_2025))
             record["status"] = "inspected"
             successes += 1
-            print(f"OK {key}: {record['bytes']} bytes, {record['sheet_count']} sheets")
+            detail = f"{record['sheet_count']} sheets" if "sheet_count" in record else f"{record['row_count']} rows"
+            print(f"OK {key}: {record['bytes']} bytes, {detail}")
         except Exception as exc:
             record["status"] = "error"
             record["error"] = f"{type(exc).__name__}: {exc}"
