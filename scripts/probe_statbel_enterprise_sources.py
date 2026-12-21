@@ -82,7 +82,7 @@ for key, view_id in VIEWS.items():
     working_html = page.text if page is not None else ""
     view_state = None
     expanded_geo_levels = set()
-    for depth in range(4):
+    for depth in range(1):
         if not working_html:
             break
         matches = re.findall(
@@ -100,6 +100,8 @@ for key, view_id in VIEWS.items():
         if not next_level:
             break
         level_number, source_id, level = next_level
+        # Jump directly from Region to the lowest municipal hierarchy level.
+        level = level.replace("[HIE2]", "[HIE4]")
         table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
         state_match = re.search(
             r'<input[^>]+name="javax\.faces\.ViewState"[^>]+value="([^"]+)"',
@@ -129,6 +131,7 @@ for key, view_id in VIEWS.items():
                 headers={"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"},
                 timeout=90,
             )
+            (OUT / f"{key}-ajax-response-{depth + 1}.xml").write_text(ajax.text, encoding="utf-8")
             expansion = {
                 "level": level,
                 "status": ajax.status_code,
