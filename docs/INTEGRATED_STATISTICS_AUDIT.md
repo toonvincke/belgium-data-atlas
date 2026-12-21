@@ -1,7 +1,7 @@
 # Integrated statistics quality audit
 
 **Status:** In progress  
-**Audit baseline:** `main` at `dd3cd8e7f4d161b0bbc5296048b52b4990f1fbc3` (21 December 2026)  
+**Audit baseline:** `main` at `13e6f4c4c6440b4c8473d0f93dfde2753f7fa4de` (21 December 2026)  
 **Scope:** the five completed implementation domains: economy and prosperity, education, crime and public safety, migration and asylum, and housing and real estate.
 
 This audit follows the geographic, denominator, source-attribution and methodology rules in [the statistics roadmap](./STATISTICS_ROADMAP.md). It does not redesign the interface, add map layers, or replace source-specific validation with a single superficial check.
@@ -33,8 +33,10 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 
 ## Build evidence
 
-- The latest main-branch CI run on the audit baseline is [GitHub Actions run 50822529836](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50822529836): **success**, including tests and the Cloudflare Worker-compatible production build.
-- This is GitHub Actions validation. It must not be presented as a fresh Cloudflare-managed production deployment or as a complete browser smoke test.
+- The audit foundation PR #47 was merged in commit `9dc47b72501f1b0c9c6e6a410fb0d928b9e75a07`.
+- Provenance/source-link PR #48 was merged in commit `13e6f4c4c6440b4c8473d0f93dfde2753f7fa4de`.
+- GitHub Actions run [50826476296](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476296) completed successfully on the final PR head, including the complete tests and Worker-compatible production build. The second verification run [50826476385](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476385) also completed tests/build successfully.
+- Cloudflare's PR preview check for PR #48 reported **Failed / Not deployed**. The Cloudflare dashboard build detail was not accessible from this workflow, so this is tracked as a preview-integration result, not misreported as a failed application test or as a production deployment. A successful GitHub Worker-compatible build is not proof of a new live deployment.
 
 ## Remaining audit work
 
@@ -45,7 +47,8 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 - [ ] Finish a route-by-route presentation review of units, statistical populations, denominators, reference periods, methodology breaks and partial-year/quarter labels, including the comparison view.
 - [x] Compact source-attribution labels now link to the relevant official publisher portal; dataset fiche links remain dataset-specific. Domain views expose definitions and key limitations where relevant. Source-link contract is regression-tested.
 - [ ] Finish a route-by-route manual review of all indicator-specific definitions and limitations, especially any context-only or non-municipal series.
-- [ ] Run the complete test suite and Worker-compatible production build on the final audit PR head.
+- [x] Run the complete test suite and Worker-compatible production build on the final audit PR head; both GitHub Actions validation runs passed.
 - [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI. This requires a real browser session against the deployed Worker; GitHub CI alone is not evidence.
+- [ ] Confirm the Cloudflare PR-preview failure reason or verify the merged `main` deployment independently; the Cloudflare dashboard build detail was inaccessible during this audit.
 
 **Exit rule:** do not close the integrated audit or unblock issue #31 merely because the catalogue count and CI are green. Close only after every remaining item is evidenced or explicitly recorded as a verified source limitation/deferred item.
