@@ -23,6 +23,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 IMPORTER_USER_AGENTS = {
+    "dofi-cgrs-asylum-national": "Mozilla/5.0 (compatible; BelgiumInsightDataImport/1.0)",
     "statbel-nationality-population": "BelgiumInsight-data-ingestion/1.0",
     "statbel-population-origin": "BelgiumInsight-data-ingestion/1.0",
     "statbel-population-movement": "Belgium-Data-Atlas-data-import/1.0",
