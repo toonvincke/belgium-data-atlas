@@ -179,10 +179,11 @@ async def browser_fallback(results: list[dict]) -> None:
             try:
                 if item.get("kind") == "file":
                     extension = Path(urlparse(item["url"]).path).suffix.casefold()
+                    browser_response = None
                     try:
                         async with page.expect_download(timeout=45000) as download_info:
                             try:
-                                await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
+                                browser_response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
                             except Exception:
                                 # Chromium reports ERR_ABORTED when navigation becomes a download.
                                 pass
@@ -205,21 +206,46 @@ async def browser_fallback(results: list[dict]) -> None:
                             item["manualReviewRequired"] = False
                             item["status"] = "verified_file_in_browser"
                     except Exception as download_error:
-                        title = await page.title()
-                        try:
-                            body = await page.locator("body").inner_text(timeout=5000)
-                        except Exception:
-                            body = ""
-                        blocked = looks_blocked(body, None)
-                        item["browserFallback"] = {
-                            "result": "browser_download_not_confirmed",
-                            "title": title[:240],
-                            "bodyPreview": re.sub(r"\s+", " ", body[:1200])[:900],
-                            "blockedOrChallenged": blocked,
-                            "error": repr(download_error),
-                        }
-                        if blocked:
-                            item["status"] = "blocked_or_challenged"
+                        payload = b""
+                        content_type = None
+                        browser_status = None
+                        if browser_response is not None:
+                            browser_status = browser_response.status
+                            content_type = browser_response.headers.get("content-type")
+                            try:
+                                payload = (await browser_response.body())[:8192]
+                            except Exception:
+                                payload = b""
+                        valid, signature = inspect_file_signature(extension, payload)
+                        if browser_status and browser_status < 400 and valid:
+                            item["browserFallback"] = {
+                                "result": "verified_inline_file_in_browser",
+                                "status": browser_status,
+                                "contentType": content_type,
+                                "signatureValid": True,
+                                "signatureCheck": signature,
+                                "bytesSampled": len(payload),
+                            }
+                            item["manualReviewRequired"] = False
+                            item["status"] = "verified_file_in_browser"
+                        else:
+                            title = await page.title()
+                            try:
+                                body = await page.locator("body").inner_text(timeout=5000)
+                            except Exception:
+                                body = ""
+                            blocked = looks_blocked(body, browser_status)
+                            item["browserFallback"] = {
+                                "result": "browser_download_not_confirmed",
+                                "status": browser_status,
+                                "contentType": content_type,
+                                "title": title[:240],
+                                "bodyPreview": re.sub(r"\s+", " ", body[:1200])[:900],
+                                "blockedOrChallenged": blocked,
+                                "error": repr(download_error),
+                            }
+                            if blocked:
+                                item["status"] = "blocked_or_challenged"
                 else:
                     response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
                     await page.wait_for_timeout(2500)
