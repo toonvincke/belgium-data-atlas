@@ -1,0 +1,33 @@
+name: Probe Statbel enterprise and bankruptcy source views
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_statbel_enterprise_sources.py"
+      - ".github/workflows/probe-statbel-enterprise-sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Inspect official be.STAT pages, metadata and exports
+        run: python scripts/probe_statbel_enterprise_sources.py
+      - name: Upload source responses for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-enterprise-source-probe
+          path: statbel-enterprise-probe/
+          if-no-files-found: error
+          retention-days: 7
