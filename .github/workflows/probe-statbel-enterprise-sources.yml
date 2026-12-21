@@ -1,7 +1,7 @@
 name: Probe Statbel enterprise and bankruptcy source views
 
 # The probe is read-only and stores only short-lived CI artifacts.
-# It tests the official hierarchy down to municipal geography where supported.
+# It tests the official hierarchy down to municipal geography where supported and reconciles municipality totals.
 
 on:
   pull_request:
