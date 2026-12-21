@@ -235,7 +235,9 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
     period_col = index("CD_PERIOD")
     surface_col = index("CD_CLASS_SURFACE")
     stat_col = index("CD_STAT_TYPE")
+    stat_label_col = index("CD_STAT_TYPE_NL")
     building_col = index("CD_BUILDING_TYPE")
+    building_label_col = index("CD_BUILDING_TYPE_NL")
     value_col = index("MS_P_50_median", "MS_VALUE")
     transaction_col = index("MS_TOTAL_TRANSACTIONS")
     level_counts = defaultdict(set)
@@ -244,6 +246,8 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
     non_current_codes = defaultdict(set)
     groups = defaultdict(lambda: {"municipal_sum": 0, "belgium_total": None, "municipal_codes": set(), "median_available": 0, "median_missing": 0, "rows": 0})
     national_totals = {}
+    stat_type_labels = {}
+    building_type_labels = {}
     duplicate_keys = Counter()
     empty_streak = 0
     rows_seen = 0
@@ -275,7 +279,11 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
         if surface_col is not None and surface not in {"totaal / total", "total", "totaal"}:
             continue
         stat_type = str(row[stat_col]).strip() if stat_col is not None and len(row) > stat_col and row[stat_col] is not None else "all"
+        stat_label = str(row[stat_label_col]).strip() if stat_label_col is not None and len(row) > stat_label_col and row[stat_label_col] is not None else stat_type
         building_type = str(row[building_col]).strip() if building_col is not None and len(row) > building_col and row[building_col] is not None else "all"
+        building_label = str(row[building_label_col]).strip() if building_label_col is not None and len(row) > building_label_col and row[building_label_col] is not None else building_type
+        if stat_type != "all": stat_type_labels[stat_type] = stat_label
+        if building_type != "all": building_type_labels[building_type] = building_label
         group_key = (year, period, property_type, stat_type, building_type)
         value = row[value_col] if value_col is not None and len(row) > value_col else None
         transaction_value = row[transaction_col] if transaction_col is not None and len(row) > transaction_col else None
@@ -326,7 +334,9 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
             "period": period,
             "property_type": property_type,
             "stat_type": stat_type,
+            "stat_type_label": stat_type_labels.get(stat_type, stat_type),
             "building_type": building_type,
+            "building_type_label": building_type_labels.get(building_type, building_type),
             "municipality_rows": value["rows"],
             "municipality_codes": len(value["municipal_codes"]),
             "median_available": value["median_available"],
@@ -339,6 +349,8 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
         "headers": headers,
         "rows_scanned": rows_seen,
         "municipality_coverage_by_year": by_year,
+        "stat_type_labels": stat_type_labels,
+        "building_type_labels": building_type_labels,
         "groups": group_summary,
         "duplicate_keys": [list(key) for key, count in duplicate_keys.items() if count > 1][:30],
     }
