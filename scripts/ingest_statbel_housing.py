@@ -373,7 +373,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             municipal_sum = annual_sums[(year, metric)]
             missing = annual_missing[(year, metric)]
             official = annual_belgium.get(year, {}).get(metric)
-            tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
+            tolerance = 1
             if official is None:
                 raise RuntimeError(f"Missing Belgium annual permit aggregate for {year} {metric}")
             municipal_difference = official - municipal_sum
@@ -455,7 +455,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             municipal_sum = monthly_sums[(month, metric)]
             missing = monthly_missing[(month, metric)]
             official = monthly_belgium.get(month, {}).get(metric)
-            tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
+            tolerance = 1
             if official is None:
                 raise RuntimeError(f"Missing Belgium monthly permit aggregate for 2026-{month:02d} {metric}")
             municipal_difference = official - municipal_sum
@@ -515,6 +515,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             "monthly2026Months": available_months,
             "annualReconciliation": annual_reconciliation,
             "monthly2026Reconciliation": monthly_reconciliation,
+            "municipalityReconciliationNote": "Municipal-level values are preserved as published. In some periods their sum differs from the direct Belgium total; official province, region and Belgium aggregates are retained separately and are never recalculated from municipalities.",
             "license": "Statbel Open Data",
             "retrievedAt": time.strftime("%Y-%m-%d", time.gmtime()),
         },
