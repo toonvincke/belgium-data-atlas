@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getSource, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getSource, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, TRANSIT_SOURCE_METADATA, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -175,6 +175,15 @@ describe("Belgium Insight data modules", () => {
         expect(result?.shares.reduce((sum, item) => sum + item.share, 0)).toBeCloseTo(100, 0);
       }
     }
+  });
+
+  it("retains per-operator transit source attribution and feed update dates", () => {
+    expect(TRANSIT_SOURCE_METADATA.operators.map((operator) => operator.operator)).toEqual(["delijn", "stibmivb", "tec"]);
+    for (const operator of TRANSIT_SOURCE_METADATA.operators) {
+      expect(operator.feedUrl).toMatch(/^https:\/\//);
+      expect(operator.feedUpdateDate).toMatch(/^20\\d{2}-\\d{2}-\\d{2}$/);
+    }
+    expect(TRANSIT_SOURCE_METADATA.retrievedAt).toMatch(/^20\\d{2}-\\d{2}-\\d{2}T/);
   });
 
   it("has validated De Lijn, MIVB/STIB and TEC stop counts for all current municipalities", () => {
