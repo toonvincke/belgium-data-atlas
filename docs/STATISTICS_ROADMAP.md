@@ -40,10 +40,10 @@ The five domains below are implemented strictly one at a time. A domain is not c
 3. **Criminaliteit en veiligheid** — GitHub issue #19 (complete; domain 3/5)
    - Registered crime by broad category and time, road safety, and carefully selected justice/safety indicators.
    - Distinguish recorded offences, victimisation, suspects, prosecutions and convictions; document police-zone geography and reporting effects.
-4. **Migratie en asiel** — GitHub issue #20 (active; domain 4/5)
+4. **Migratie en asiel** — GitHub issue #20 (complete; domain 4/5)
    - Immigration/emigration, foreign population, nationality acquisitions, asylum applications/decisions/statuses and reception indicators.
    - Distinguish stocks from flows and nationality, country of birth, migration background and residence status.
-5. **Wonen en vastgoed** — GitHub issue #21 (queued; domain 5/5)
+5. **Wonen en vastgoed** — GitHub issue #21 (complete; domain 5/5)
    - Housing stock/types/tenure, robust transaction prices, rental indicators, building permits, new construction, social housing and housing quality.
    - Distinguish medians, means, asking prices and price indices; aggregate transaction data with correct weighting.
 
@@ -58,7 +58,7 @@ After these five domains, perform an integrated quality audit across definitions
 - Do not add map layers as a side effect of adding profile or comparison statistics.
 - Prefer the existing GitHub, CI and Cloudflare infrastructure. Use Lovable only if a required operation cannot be completed through the existing workflow.
 
-## Current status (20 December 2026)
+## Current status (21 December 2026)
 
 - Demographic age structure: implemented for all 565 municipalities, with province, region and Belgium context. The source does not support a valid Community breakdown; Brussels is not assigned to a Community.
 - Household data: Statbel 1 January 2026 workbook imported for all 565 current municipalities. Private/collective totals and all seven private household types are validated against official provincial, regional and national aggregates. Community figures are not published because the source has no Community classification.
@@ -66,10 +66,14 @@ After these five domains, perform an integrated quality audit across definitions
 - Geographic coverage: age structure and households now have validated municipal, provincial, regional and national figures. Their Statbel sources do not publish valid Community-level household/age classifications, so no Community values are inferred. The same coverage assessment remains mandatory for each subsequent category.
 
 
-### Domain hand-off and active work — 20 December 2026
+### Domain hand-off and integrated audit — 21 December 2026
 
-- Economy and prosperity (#16), Education (#18), and Crime and public safety (#19) are complete and merged. The crime/safety delivery includes road safety and the 2024 Safety Monitor; recorded-offence data remain outside scope until a reliable official municipal export is available.
-- Migration and asylum (#20) is active. The national DVZ/CGRS series is merged: applications by persons (2016–2025) and CGRS decision outcomes by persons (2019–2025), shown as Belgium-only context. Fedasil reception capacity and occupancy (2022–2026) are also included as national-only context. Municipal acquisitions of Belgian nationality (1992–2025) are merged in PR #37. PR #39 implements residents without Belgian nationality and their population share (1992–2026), harmonised to all 565 current municipalities with province, region, German-speaking Community and Belgium context. PR #41 adds Statbel origin groups and country-of-birth splits (2000–2026), with the same current-boundary harmonisation and additional cross-checks against the population and nationality datasets. PR #44 adds internal/international migration inflow, outflow and net balances (1992–2025), with explicit aggregate-boundary semantics. None of these implementations adds a map layer.
-- The Statbel population-by-nationality stock workbook is parsed and reconciled for 1992–2026 (PR #39). The municipal origin/country-of-birth workbook is parsed and reconciled for 2000–2026 (PR #41). The official municipal population-movement workbook is validated for 1992–2025 and is being implemented in PR #44, with separate internal and international movement indicators. Nationality, origin and country of birth remain distinct concepts.
-- Cloudflare Workers Builds issue #34 remains open. GitHub Actions build/tests passed for the latest merge, but Cloudflare's own preview still reports Failed / Not deployed. Do not equate the two pipelines or close the blocker until a Cloudflare-managed build/deployment is verified.
-- The new data architecture/reorganization issue #31 remains deferred until the five-domain implementation round and integrated quality audit are complete.
+- Economy and prosperity (#16), Education (#18), Crime and public safety (#19), Migration and asylum (#20), and Housing and real estate (#21) are all implemented and merged. The five-domain implementation sequence is complete.
+- Migration and asylum (#20) includes national DVZ/CGRS and Fedasil context, municipal nationality acquisitions, non-Belgian population, population origin/country of birth, and internal/international migration flows. Stocks, origin, birthplace, nationality and flows remain distinct concepts.
+- Housing and real estate (#21) is complete in PR #46, merged to `main` as `dd3cd8e7f4d161b0bbc5296048b52b4990f1fbc3` on 21 December 2026. It adds building stock, building permits, real-estate transactions/median prices, and Census tenure/occupancy. Annual and year-to-date/quarterly observations are labelled separately; suppressed price observations remain unavailable. No map layer was added.
+- The master inventory (#24) records the four housing dataset decisions and delivery evidence. It remains open for the wider Statbel theme/subtheme inventory and future dataset decisions; it is not a reason to duplicate imports or bypass the approved domain sequence.
+- Integrated quality audit (#1) is now the next active task. Its first pass checks the 41-entry dataset catalogue, source metadata, domain-specific regression coverage, geographic/aggregate semantics and the production build. See `docs/INTEGRATED_STATISTICS_AUDIT.md`.
+- The dataset catalogue contains 41 unique validated records across nine registered sources. The README count has been aligned with the catalogue and its existing regression assertion.
+- GitHub Actions workflow run [50822529836](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50822529836) passed on the housing merge commit, including the Worker-compatible build and tests. This CI result is separate from the Cloudflare-managed deployment check.
+- The production Worker deployment was previously verified under issue #12. Issue #34 was resolved after PR #44; it is not an active blocker.
+- The future Statistics navigation/data-architecture issue #31 remains deferred until the integrated audit and relevant remaining approved inventory tasks in #24 are complete. No redesign should interrupt the current validation work.
