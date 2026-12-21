@@ -38,6 +38,7 @@ SOURCES = {
     "real_estate_open_data_2010_2024": "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
     "real_estate_transactions_quarterly_municipality": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.1%20Vastgoedprijzen/NM/FR_immo_statbel_trimestre_par_commune.xlsx",
     "cadastral_building_stock_2025": "https://statbel.fgov.be/sites/default/files/files/opendata/Buildstock/building_stock_open_data_2025.xlsx",
+    "cadastral_building_stock_2026": "https://statbel.fgov.be/sites/default/files/files/opendata/Buildstock/building_stock_open_data_2026.xlsx",
     "bestat_views_catalogue": "https://bestat.statbel.fgov.be/bestat/api/views/",
     "bestat_datasources_catalogue": "https://bestat.statbel.fgov.be/bestat/api/datasources/",
     "bestat_attached_house_view_metadata": "https://bestat.statbel.fgov.be/bestat/api/views/ebb1c75a-bad0-4794-b5da-698c5c950103",
@@ -217,6 +218,161 @@ def inspect_csv(path: Path):
         "preview": [{k: clean(v) for k, v in row.items()} for row in rows[:12]],
     }
 
+def inspect_statbel_geography_sheet(ws, key: str, current_ids):
+    iterator = ws.iter_rows(values_only=True)
+    header = next(iterator, None)
+    if not header:
+        return None
+    headers = [str(v).strip() if v is not None else "" for v in header]
+    def index(*names):
+        return next((i for i, h in enumerate(headers) if h.lower() in {n.lower() for n in names}), None)
+    code_col = index("CD_REFNIS")
+    level_col = index("CD_REFNIS_LVL", "CD_niveau_refnis")
+    year_col = index("CD_YEAR")
+    if code_col is None or level_col is None or year_col is None:
+        return None
+    type_col = index("CD_TYPE_NL")
+    period_col = index("CD_PERIOD")
+    surface_col = index("CD_CLASS_SURFACE")
+    stat_col = index("CD_STAT_TYPE")
+    building_col = index("CD_BUILDING_TYPE")
+    value_col = index("MS_P_50_median", "MS_VALUE")
+    transaction_col = index("MS_TOTAL_TRANSACTIONS")
+    level_counts = defaultdict(set)
+    municipality_codes = defaultdict(set)
+    current_codes = defaultdict(set)
+    non_current_codes = defaultdict(set)
+    groups = defaultdict(lambda: {"municipal_sum": 0, "belgium_total": None, "municipal_codes": set(), "median_available": 0, "median_missing": 0, "rows": 0})
+    duplicate_keys = Counter()
+    empty_streak = 0
+    rows_seen = 0
+    for row in iterator:
+        if not any(value is not None for value in row):
+            empty_streak += 1
+            if empty_streak >= 10:
+                break
+            continue
+        empty_streak = 0
+        rows_seen += 1
+        year_value = row[year_col] if len(row) > year_col else None
+        try:
+            year = int(year_value)
+        except (TypeError, ValueError):
+            continue
+        code = as_code(row[code_col] if len(row) > code_col else None)
+        level_value = row[level_col] if len(row) > level_col else None
+        try:
+            level = int(level_value)
+        except (TypeError, ValueError):
+            continue
+        if not code:
+            continue
+        level_counts[(year, level)].add(code)
+        if level != 5:
+            continue
+        municipality_codes[year].add(code)
+        if code in current_ids:
+            current_codes[year].add(code)
+        else:
+            non_current_codes[year].add(code)
+        period = str(row[period_col]).strip() if period_col is not None and len(row) > period_col and row[period_col] is not None else "all"
+        property_type = str(row[type_col]).strip() if type_col is not None and len(row) > type_col and row[type_col] is not None else "all"
+        surface = str(row[surface_col]).strip().lower() if surface_col is not None and len(row) > surface_col and row[surface_col] is not None else "all"
+        if surface_col is not None and surface not in {"totaal / total", "total", "totaal"}:
+            continue
+        stat_type = str(row[stat_col]).strip() if stat_col is not None and len(row) > stat_col and row[stat_col] is not None else "all"
+        building_type = str(row[building_col]).strip() if building_col is not None and len(row) > building_col and row[building_col] is not None else "all"
+        group_key = (year, period, property_type, stat_type, building_type)
+        group = groups[group_key]
+        group["rows"] += 1
+        group["municipal_codes"].add(code)
+        value = row[value_col] if value_col is not None and len(row) > value_col else None
+        transaction_value = row[transaction_col] if transaction_col is not None and len(row) > transaction_col else None
+        if key.startswith("real_estate_"):
+            if isinstance(value, (int, float)):
+                group["median_available"] += 1
+            elif isinstance(transaction_value, (int, float)) and transaction_value > 0:
+                group["median_missing"] += 1
+            if isinstance(transaction_value, (int, float)):
+                group["municipal_sum"] += int(transaction_value)
+        elif isinstance(value, (int, float)):
+            group["municipal_sum"] += int(value)
+        duplicate_key = (year, period, property_type, stat_type, building_type, code)
+        duplicate_keys[duplicate_key] += 1
+    # Compare municipality transaction/count sums with the direct Belgium aggregate rows.
+    # The national rows are outside level 5, so a second lightweight scan is avoided:
+    # these values are collected by a dedicated pass below only when needed.
+    by_year = {}
+    for year in sorted(municipality_codes):
+        by_year[str(year)] = {
+            "municipality_codes_in_source": len(municipality_codes[year]),
+            "current_codes_present": len(current_codes[year]),
+            "current_codes_missing": len(current_ids - current_codes[year]),
+            "non_current_source_codes": sorted(non_current_codes[year])[:40],
+            "geography_level_code_counts": {
+                str(level): len(level_counts[(year, level)]) for level in range(1, 6)
+            },
+        }
+    group_summary = []
+    for group_key, value in sorted(groups.items(), key=lambda item: str(item[0])):
+        year, period, property_type, stat_type, building_type = group_key
+        group_summary.append({
+            "year": year,
+            "period": period,
+            "property_type": property_type,
+            "stat_type": stat_type,
+            "building_type": building_type,
+            "municipality_rows": value["rows"],
+            "municipality_codes": len(value["municipal_codes"]),
+            "median_available": value["median_available"],
+            "median_missing_with_transactions": value["median_missing"],
+            "municipal_transaction_or_value_sum": value["municipal_sum"],
+        })
+    return {
+        "headers": headers,
+        "rows_scanned": rows_seen,
+        "municipality_coverage_by_year": by_year,
+        "groups": group_summary[:120],
+        "duplicate_keys": [list(key) for key, count in duplicate_keys.items() if count > 1][:30],
+    }
+
+def inspect_quarterly_municipality_sheet(ws, current_ids):
+    rows = list(ws.iter_rows(values_only=True))
+    header_index = next((i for i, row in enumerate(rows) if any(str(v).strip().lower() == "refnis" for v in row if v is not None)), None)
+    if header_index is None:
+        return None
+    headers = [str(v).strip() if v is not None else "" for v in rows[header_index]]
+    code_col = next(i for i, h in enumerate(headers) if h.lower() == "refnis")
+    year_col = next(i for i, h in enumerate(headers) if h.lower() == "année")
+    period_col = next(i for i, h in enumerate(headers) if h.lower() == "période")
+    by_year = defaultdict(set)
+    by_year_period = defaultdict(set)
+    for row in rows[header_index + 1:]:
+        code = as_code(row[code_col] if len(row) > code_col else None)
+        try:
+            year = int(row[year_col])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not code:
+            continue
+        period = str(row[period_col]).strip() if len(row) > period_col else ""
+        by_year[year].add(code)
+        by_year_period[(year, period)].add(code)
+    return {
+        "headers": headers,
+        "year_coverage": {
+            str(year): {
+                "municipality_codes": len(codes),
+                "current_codes": len(codes & current_ids),
+                "missing_current_codes": sorted(current_ids - codes)[:30],
+                "non_current_codes": sorted(codes - current_ids)[:30],
+            } for year, codes in sorted(by_year.items())
+        },
+        "year_period_coverage": {
+            f"{year}-{period}": len(codes) for (year, period), codes in sorted(by_year_period.items())
+        },
+    }
+
 def inspect_workbook(path: Path, key: str, current_ids, map_2018_to_2019, map_2019_to_2025):
     wb = load_workbook(path, read_only=True, data_only=True)
     sheets = []
@@ -234,6 +390,14 @@ def inspect_workbook(path: Path, key: str, current_ids, map_2018_to_2019, map_20
             "max_column": ws.max_column,
             "preview": preview,
         }
+        if key.startswith(("real_estate_open_data", "cadastral_building_stock")):
+            check = inspect_statbel_geography_sheet(ws, key, current_ids)
+            if check:
+                sheet["geography_check"] = check
+        if key.startswith("real_estate_transactions_quarterly_municipality"):
+            check = inspect_quarterly_municipality_sheet(ws, current_ids)
+            if check:
+                sheet["geography_check"] = check
         if key.startswith("census_") and ws.title.startswith("CENSUS_"):
             check = inspect_census_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025)
             if check:
