@@ -14,6 +14,15 @@ interface StockGeo {
 }
 
 interface BuildingStockData {
+  metadata: {
+    title: string;
+    sourceUrls: string[];
+    referenceYears: number[];
+    geographicLevels: string[];
+    license: string;
+    retrievedAt: string;
+    communityAggregation: string;
+  };
   years: number[];
   municipalityGeo: Record<string, {
     name: string;
@@ -36,8 +45,15 @@ interface BuildingStockData {
 
 interface PermitData {
   metadata: {
+    title: string;
+    annualSourceUrl: string;
+    monthlySourceUrl: string;
     annualYears: number[];
     monthly2026Months: number[];
+    annualReconciliation?: Record<string, unknown>;
+    monthly2026Reconciliation?: Record<string, unknown>;
+    license: string;
+    retrievedAt: string;
   };
   annual: Record<string, Record<string, PermitMetrics>>;
   communities: {
@@ -75,9 +91,15 @@ type PricePropertyType = "allHouses" | "apartments" | "attachedHouses" | "detach
 
 interface RealEstateData {
   metadata: {
+    title: string;
+    sourceUrl: string;
     annualYears: number[];
     latestQuarter: { year: number; period: string };
+    geographicLevels: string[];
     medianSuppressionThreshold: number;
+    license: string;
+    retrievedAt: string;
+    methodologyNote: string;
   };
   annual: Record<string, Record<PricePropertyType, Record<string, PriceRecord>>>;
   latestQuarter: {
@@ -104,6 +126,16 @@ interface CensusGeo {
 }
 
 interface CensusData {
+  metadata: {
+    title: string;
+    ownershipSourceUrl: string;
+    occupancySourceUrl: string;
+    referenceYears: number[];
+    license: string;
+    retrievedAt: string;
+    occupancyNote: string;
+    communityAggregation: string;
+  };
   geographies: Record<string, CensusGeo>;
   communities: Record<string, {
     name: string;
