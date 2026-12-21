@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only probe of official Statbel be.STAT enterprise and bankruptcy views.
-
-The script stores the publisher's page, view metadata and any available export
-responses as short-lived CI artifacts. It never writes application data.
-"""
+"""Read-only probe of official Statbel be.STAT enterprise and bankruptcy views."""
 from __future__ import annotations
 
 import json
@@ -25,11 +21,13 @@ OUT.mkdir(exist_ok=True)
 session = requests.Session()
 session.headers.update({"User-Agent": "BelgiumInsight-Statbel-source-probe/1.0", "Accept": "*/*"})
 
+
 class FormParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.forms = []
         self.current = None
+
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "form":
@@ -41,9 +39,11 @@ class FormParser(HTMLParser):
             self.current["selects"][-1]["options"].append({"value": attrs.get("value"), "selected": "selected" in attrs})
         elif self.current is not None and tag == "input":
             self.current["inputs"].append({k: attrs.get(k) for k in ("name", "id", "type", "value")})
+
     def handle_endtag(self, tag):
         if tag == "form":
             self.current = None
+
 
 def save_response(path: Path, response: requests.Response, max_bytes: int = 20_000_000):
     data = response.content[:max_bytes]
@@ -58,8 +58,10 @@ def save_response(path: Path, response: requests.Response, max_bytes: int = 20_0
         "preview": data[:500].decode("utf-8", errors="replace"),
     }
 
+
 report = {"publisher": "Statbel be.STAT", "views": {}}
 for key, view_id in VIEWS.items():
+    page = None
     record = {"view_id": view_id, "requests": {}}
     page_url = urljoin(BASE, f"crosstable.xhtml?view={view_id}")
     try:
@@ -75,25 +77,31 @@ for key, view_id in VIEWS.items():
     except Exception as exc:
         record["requests"]["page_error"] = repr(exc)
 
-    # be.STAT initially renders the highest geographic level (Region). Its
-    # context-menu action can expand the hierarchy one level at a time. Try
-    # expanding to the lowest level exposed by the source before exporting.
-    working_html = page.text if "page" in locals() else ""
+    # The standard views render Region by default. Try the be.STAT hierarchy's
+    # expand-all action to descend through provinces to municipalities.
+    working_html = page.text if page is not None else ""
+    view_state = None
     for depth in range(3):
         if not working_html:
             break
         match = re.search(
-            r'<a[^>]+onclick="[^"]*PrimeFaces\\.ab\\(\\{s:&quot;([^&]+)&quot;[^"]*?'
-            r'EXPAND_ALL[^"]*?level&quot;,value:&quot;([^&]+)&quot;[^"]*?\\}\\);return false;"',
+            r'<a[^>]+onclick="[^"]*PrimeFaces\.ab\(\{s:&quot;([^&]+)&quot;[^"]*?'
+            r'EXPAND_ALL[^"]*?level&quot;,value:&quot;([^&]+)&quot;[^"]*?\}\);return false;"',
             working_html,
             re.I,
         )
         if not match:
             break
         source_id, level = match.groups()
-        table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
-        view_state_match = re.search(r'<input[^>]+name="javax\\.faces\\.ViewState"[^>]+value="([^"]+)"', table_match.group(0) if table_match else "")
-        if not view_state_match:
+        if view_state is None:
+            table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
+            state_match = re.search(
+                r'<input[^>]+name="javax\.faces\.ViewState"[^>]+value="([^"]+)"',
+                table_match.group(0) if table_match else "",
+            )
+            if state_match:
+                view_state = state_match.group(1)
+        if not view_state:
             record.setdefault("expansion", []).append({"level": level, "error": "table view-state not found"})
             break
         payload = {
@@ -106,7 +114,7 @@ for key, view_id in VIEWS.items():
             "action": "EXPAND_ALL",
             "level": level,
             "table_form1_SUBMIT": "1",
-            "javax.faces.ViewState": view_state_match.group(1),
+            "javax.faces.ViewState": view_state,
         }
         try:
             ajax = session.post(
@@ -115,20 +123,23 @@ for key, view_id in VIEWS.items():
                 headers={"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"},
                 timeout=90,
             )
-            record.setdefault("expansion", []).append({
+            expansion = {
                 "level": level,
                 "status": ajax.status_code,
                 "content_type": ajax.headers.get("content-type"),
                 "preview": ajax.text[:1200],
-            })
+            }
+            record.setdefault("expansion", []).append(expansion)
             if ajax.status_code != 200:
                 break
-            updated = re.search(r'<update id="crosstable"><!\\[CDATA\\[(.*?)\\]\\]></update>', ajax.text, re.S)
-            if updated:
-                working_html = updated.group(1)
-            else:
-                record["expansion"][-1]["error"] = "No crosstable update returned"
+            updated = re.search(r'<update id="crosstable"><!\[CDATA\[(.*?)\]\]></update>', ajax.text, re.S)
+            if not updated:
+                expansion["error"] = "No crosstable update returned"
                 break
+            working_html = updated.group(1)
+            state_update = re.search(r'<update id="[^"]*ViewState[^"]*">(.*?)</update>', ajax.text, re.S)
+            if state_update:
+                view_state = state_update.group(1)
             (OUT / f"{key}-expanded-{depth + 1}.html").write_text(working_html, encoding="utf-8")
         except Exception as exc:
             record.setdefault("expansion", []).append({"level": level, "error": repr(exc)})
@@ -151,7 +162,12 @@ for key, view_id in VIEWS.items():
 
 (OUT / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 print(json.dumps({
-    key: {name: {k: v for k, v in value.items() if k != "preview"} if isinstance(value, dict) else value
-          for name, value in rec["requests"].items()}
+    key: {
+        "expansion": rec.get("expansion", []),
+        "requests": {
+            name: {k: v for k, v in value.items() if k != "preview"} if isinstance(value, dict) else value
+            for name, value in rec["requests"].items()
+        },
+    }
     for key, rec in report["views"].items()
 }, indent=2, ensure_ascii=False))
