@@ -69,6 +69,7 @@ REGION_CODES = {
     "vlaanderen": "02000",
     "wallonie": "03000",
     "brussels hoofdstedelijk gewest": "04000",
+    "brussel": "04000",
 }
 
 def download(url: str, filename: str) -> Path:
@@ -381,6 +382,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
                     monthly_sums[(month, metric)][0] += metrics[metric] or 0
             elif level == 1 and code == "01000":
                 monthly_belgium[month] = metrics
+                monthly.setdefault(code, {})[str(month)] = metrics
             else:
                 monthly.setdefault(code, {})[str(month)] = metrics
     monthly_wb.close()
@@ -432,6 +434,12 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         },
         "metricLabels": PERMIT_METRIC_LABELS,
         "annual": annual,
+        "communities": {
+            "germanSpeaking": {
+                "name": "Duitstalige Gemeenschap",
+                "annual": community_annual,
+            }
+        },
         "monthly2026": {
             "year": 2026,
             "months": available_months,
@@ -670,16 +678,15 @@ def parse_census(municipalities, current_ids, map_2018_to_2019, map_2019_to_2025
     if "germanSpeaking" not in communities:
         communities["germanSpeaking"] = {"name": "Duitstalige Gemeenschap", "years": {}}
     for year in ("2011", "2021"):
-        if year not in communities["germanSpeaking"]["years"]:
-            result = {}
-            for table_type in ("tenure", "occupancy"):
+        community_year = communities["germanSpeaking"]["years"].setdefault(year, {})
+        for table_type in ("tenure", "occupancy"):
+            if table_type not in community_year:
                 records = [geographies[code]["years"][year][table_type] for code in GERMAN_COMMUNITY_CODES]
                 categories = set().union(*(record["categories"].keys() for record in records))
-                result[table_type] = {
+                community_year[table_type] = {
                     "categories": {category: sum(record["categories"].get(category) or 0 for record in records) for category in categories},
                     "total": sum(record["total"] or 0 for record in records),
                 }
-            communities["germanSpeaking"]["years"][year] = result
     print("Census housing: ownership and occupancy, 2011 and 2021; 565 current municipalities")
     return {
         "metadata": {
