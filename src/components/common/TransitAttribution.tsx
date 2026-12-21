@@ -15,7 +15,7 @@ function formatDate(value: string): string {
 export function TransitAttribution({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-1 text-xs leading-relaxed text-muted-foreground", className)}>
-      <span className="font-medium text-foreground">Bronvermelding en laatste update per operator</span>
+      {!compact && <span className="font-medium text-foreground">Bronvermelding en laatste update per operator</span>}
       <ul className={cn("flex flex-col gap-1", compact && "flex-row flex-wrap gap-x-3 gap-y-1")}>
         {TRANSIT_SOURCE_METADATA.operators.map((operator) => {
           const date = formatDate(operator.feedUpdateDate);
