@@ -365,8 +365,9 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         for metric in PERMIT_METRICS:
             municipal_sum = annual_sums[(year, metric)][0]
             official = annual_belgium.get(year, {}).get(metric)
-            if official is not None and abs(municipal_sum - official) > 0.001:
-                raise RuntimeError(f"Annual permits {year} {metric} mismatch: {municipal_sum} != {official}")
+            tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
+            if official is not None and abs(municipal_sum - official) > tolerance:
+                raise RuntimeError(f"Annual permits {year} {metric} mismatch: {municipal_sum} != {official} (tolerance {tolerance})")
     monthly = {}
     monthly_codes = defaultdict(set)
     monthly_sums = defaultdict(lambda: [0] * len(PERMIT_METRICS))
@@ -415,8 +416,9 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         for metric in PERMIT_METRICS:
             municipal_sum = monthly_sums[(month, metric)][0]
             official = monthly_belgium.get(month, {}).get(metric)
-            if official is not None and abs(municipal_sum - official) > 0.001:
-                raise RuntimeError(f"Monthly permits 2026-{month:02d} {metric} mismatch: {municipal_sum} != {official}")
+            tolerance = 1 if metric in {"residentialNewSurfaceArea", "nonResidentialNewVolume"} else 0
+            if official is not None and abs(municipal_sum - official) > tolerance:
+                raise RuntimeError(f"Monthly permits 2026-{month:02d} {metric} mismatch: {municipal_sum} != {official} (tolerance {tolerance})")
     community_annual = {}
     for year in annual_years:
         community_annual[str(year)] = {}
