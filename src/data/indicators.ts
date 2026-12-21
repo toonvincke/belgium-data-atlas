@@ -26,6 +26,16 @@ import populationData from "./generated/statbel-population-1992-2026.json";
 import populationDensityData from "./generated/statbel-population-density-1992-2026.json";
 import ageStructureData from "./generated/statbel-age-structure-2026.json";
 import rvaData from "./generated/rva-unemployment-2017-2026.json";
+import {
+  BUILDING_PERMIT_ANNUAL_YEARS,
+  HOUSING_CENSUS_YEARS,
+  HOUSING_STOCK_YEARS,
+  REAL_ESTATE_ANNUAL_YEARS,
+  getBuildingPermitAnnual,
+  getBuildingStockSummary,
+  getHousingCensusSummary,
+  getRealEstateAnnual,
+} from "./housing";
 import type { Indicator, IndicatorId, Metric, MetricId, Municipality, SeriesPoint } from "./types";
 
 export const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const;
@@ -244,6 +254,78 @@ const INDICATORS: Indicator[] = [
     description: "Internationale immigratie min internationale emigratie per kalenderjaar. De totalen omvatten de administratieve registerwijzigingen die Statbel in de bron opneemt.",
     proposedSource: "statbel",
   },
+  {
+    id: "dwellingStock",
+    label: "Wonen · Kadastrale woongelegenheden",
+    shortLabel: "Woongelegenheden",
+    unit: "woongelegenheden",
+    decimals: 0,
+    description: "Aantal woongelegenheden volgens het kadastraal gebouwenbestand op 1 januari 2023–2026. Het gaat om kadastrale voorraad, niet uitsluitend bewoonde woningen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "apartmentShare",
+    label: "Wonen · Aandeel appartementen",
+    shortLabel: "Aandeel appartementen",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel van de kadastrale woongelegenheden in gebouwen met appartementen, volgens de Statbel-classificatie (2023–2026).",
+    proposedSource: "statbel",
+  },
+  {
+    id: "ownerOccupiedShare",
+    label: "Wonen · Eigenaar-bewoonde woningen",
+    shortLabel: "Eigenaar-bewoond",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel bewoonde conventionele woningen dat door de eigenaar wordt bewoond, Census 2011 en 2021. De noemer is het totaal van bewoonde conventionele woningen; 2011 bevat ook de categorie 'niet aangegeven'.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "unoccupiedDwellingsShare",
+    label: "Wonen · Niet-bewoonde conventionele woningen",
+    shortLabel: "Niet-bewoonde woningen",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel niet-bewoonde conventionele woningen in de totale conventionele woningvoorraad, Census 2011 en 2021. Dit is geen zuivere leegstandsgraad: ook tweede en seizoensverblijven kunnen meetellen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "newDwellingsPermitted",
+    label: "Bouw · Nieuwe woongelegenheden vergund",
+    shortLabel: "Vergunde woongelegenheden",
+    unit: "woongelegenheden/jaar",
+    decimals: 0,
+    description: "Aantal woongelegenheden waarvoor een vergunning voor nieuwbouw van woongebouwen werd verleend, jaarlijkse Statbel-reeks 1996–2025. Vergunningen zijn geen voltooide woningen.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "residentialRenovationPermits",
+    label: "Bouw · Renovatievergunningen woongebouwen",
+    shortLabel: "Woningrenovaties",
+    unit: "gebouwen/jaar",
+    decimals: 0,
+    description: "Aantal woongebouwen waarvoor een renovatievergunning werd verleend, jaarlijkse Statbel-reeks 1996–2025. Dit telt vergunde gebouwen, niet het aantal woningen of voltooide renovaties.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "medianHousePrice",
+    label: "Vastgoed · Mediaanprijs huizen",
+    shortLabel: "Mediaanprijs huizen",
+    unit: "€ per woning",
+    decimals: 0,
+    description: "Mediaan verkoopprijs van huizen (exclusief appartementen), jaarlijkse Statbel-reeks 2010–2025. Ontbrekende of onderdrukt gepubliceerde waarden blijven leeg; gemeentelijke medianen worden niet opgeteld.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "medianApartmentPrice",
+    label: "Vastgoed · Mediaanprijs appartementen",
+    shortLabel: "Mediaanprijs appartementen",
+    unit: "€ per appartement",
+    decimals: 0,
+    description: "Mediaan verkoopprijs van appartementen, jaarlijkse Statbel-reeks 2010–2025. Statbel publiceert geen mediaan bij minder dan 16 geldige transacties; ontbrekende waarden blijven leeg.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -341,6 +423,54 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "internationalMigrationBalance") {
     return getPopulationMovementSeries(getMunicipalPopulationMovement(m.id), "internationalBalance");
   }
+  if (id === "dwellingStock") {
+    return HOUSING_STOCK_YEARS.flatMap((year) => {
+      const value = getBuildingStockSummary(m.id, year)?.dwellings;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "apartmentShare") {
+    return HOUSING_STOCK_YEARS.flatMap((year) => {
+      const value = getBuildingStockSummary(m.id, year)?.apartmentShare;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "ownerOccupiedShare") {
+    return HOUSING_CENSUS_YEARS.flatMap((year) => {
+      const value = getHousingCensusSummary(m.id, year)?.ownerShare;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "unoccupiedDwellingsShare") {
+    return HOUSING_CENSUS_YEARS.flatMap((year) => {
+      const value = getHousingCensusSummary(m.id, year)?.unoccupiedShare;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "newDwellingsPermitted") {
+    return BUILDING_PERMIT_ANNUAL_YEARS.flatMap((year) => {
+      const value = getBuildingPermitAnnual(m.id, year)?.residentialNewDwellings;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "residentialRenovationPermits") {
+    return BUILDING_PERMIT_ANNUAL_YEARS.flatMap((year) => {
+      const value = getBuildingPermitAnnual(m.id, year)?.residentialRenovations;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "medianHousePrice") {
+    return REAL_ESTATE_ANNUAL_YEARS.flatMap((year) => {
+      const value = getRealEstateAnnual(m.id, "allHouses", year)?.median;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
+  if (id === "medianApartmentPrice") {
+    return REAL_ESTATE_ANNUAL_YEARS.flatMap((year) => {
+      const value = getRealEstateAnnual(m.id, "apartments", year)?.median;
+      return typeof value === "number" ? [{ year, value }] : [];
+    });
+  }
   return [];
 }
 
@@ -359,11 +489,15 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare") return [...POPULATION_ORIGIN_YEARS];
   if (indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance") return [...POPULATION_MOVEMENT_YEARS];
   if (indicator === "adiMedianIncome" || indicator === "adiPovertyRisk") return [2020, 2021, 2022, 2023, 2024];
+  if (indicator === "dwellingStock" || indicator === "apartmentShare") return [...HOUSING_STOCK_YEARS];
+  if (indicator === "ownerOccupiedShare" || indicator === "unoccupiedDwellingsShare") return [...HOUSING_CENSUS_YEARS];
+  if (indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits") return [...BUILDING_PERMIT_ANNUAL_YEARS];
+  if (indicator === "medianHousePrice" || indicator === "medianApartmentPrice") return [...REAL_ESTATE_ANNUAL_YEARS];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance";
+  return indicator === "income" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
