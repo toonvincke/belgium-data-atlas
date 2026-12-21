@@ -1,5 +1,6 @@
 import type { Municipality } from "@/data";
 import {
+  HOUSING_BUILDING_TYPE_LABELS,
   HOUSING_PROPERTY_TYPE_LABELS,
   HOUSING_SOURCE_METADATA,
   getBuildingPermitAnnual,
@@ -114,6 +115,17 @@ export default function HousingContext({ municipality }: { municipality: Municip
                 return value ? `${count(value.dwellings)} · ${percent(value.apartmentShare)} appartementen` : "—";
               }}
             />
+            <div className="mt-3 border-t border-border/50 pt-2">
+              <Subheading>Woongelegenheden naar gebouwtype</Subheading>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+                {Object.entries(stock.dwellingsByType).map(([type, value]) => (
+                  <div key={type} className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="min-w-0 truncate text-muted-foreground">{HOUSING_BUILDING_TYPE_LABELS[type] ?? type}</span>
+                    <span className="shrink-0 font-medium tabular-nums">{count(value)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border/50 pt-2 text-xs">
               <div><span className="text-muted-foreground">Gebouwen vóór 1946</span><div className="font-medium tabular-nums">{percent(stock.pre1946Share)}</div></div>
               <div><span className="text-muted-foreground">Gebouwen na 2011</span><div className="font-medium tabular-nums">{percent(stock.post2011Share)}</div></div>
