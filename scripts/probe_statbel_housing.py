@@ -243,6 +243,7 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
     current_codes = defaultdict(set)
     non_current_codes = defaultdict(set)
     groups = defaultdict(lambda: {"municipal_sum": 0, "belgium_total": None, "municipal_codes": set(), "median_available": 0, "median_missing": 0, "rows": 0})
+    national_totals = {}
     duplicate_keys = Counter()
     empty_streak = 0
     rows_seen = 0
@@ -268,13 +269,6 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
         if not code:
             continue
         level_counts[(year, level)].add(code)
-        if level != 5:
-            continue
-        municipality_codes[year].add(code)
-        if code in current_ids:
-            current_codes[year].add(code)
-        else:
-            non_current_codes[year].add(code)
         period = str(row[period_col]).strip() if period_col is not None and len(row) > period_col and row[period_col] is not None else "all"
         property_type = str(row[type_col]).strip() if type_col is not None and len(row) > type_col and row[type_col] is not None else "all"
         surface = str(row[surface_col]).strip().lower() if surface_col is not None and len(row) > surface_col and row[surface_col] is not None else "all"
@@ -283,11 +277,22 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
         stat_type = str(row[stat_col]).strip() if stat_col is not None and len(row) > stat_col and row[stat_col] is not None else "all"
         building_type = str(row[building_col]).strip() if building_col is not None and len(row) > building_col and row[building_col] is not None else "all"
         group_key = (year, period, property_type, stat_type, building_type)
+        value = row[value_col] if value_col is not None and len(row) > value_col else None
+        transaction_value = row[transaction_col] if transaction_col is not None and len(row) > transaction_col else None
+        if level == 1 and code == "01000":
+            national_value = transaction_value if key.startswith("real_estate_") else value
+            if isinstance(national_value, (int, float)):
+                national_totals[group_key] = int(national_value)
+        if level != 5:
+            continue
+        municipality_codes[year].add(code)
+        if code in current_ids:
+            current_codes[year].add(code)
+        else:
+            non_current_codes[year].add(code)
         group = groups[group_key]
         group["rows"] += 1
         group["municipal_codes"].add(code)
-        value = row[value_col] if value_col is not None and len(row) > value_col else None
-        transaction_value = row[transaction_col] if transaction_col is not None and len(row) > transaction_col else None
         if key.startswith("real_estate_"):
             if isinstance(value, (int, float)):
                 group["median_available"] += 1
@@ -327,12 +332,14 @@ def inspect_statbel_geography_sheet(ws, key: str, current_ids):
             "median_available": value["median_available"],
             "median_missing_with_transactions": value["median_missing"],
             "municipal_transaction_or_value_sum": value["municipal_sum"],
+            "belgium_total": national_totals.get(group_key),
+            "reconciliation_difference": value["municipal_sum"] - national_totals[group_key] if group_key in national_totals else None,
         })
     return {
         "headers": headers,
         "rows_scanned": rows_seen,
         "municipality_coverage_by_year": by_year,
-        "groups": group_summary[:120],
+        "groups": group_summary,
         "duplicate_keys": [list(key) for key, count in duplicate_keys.items() if count > 1][:30],
     }
 
