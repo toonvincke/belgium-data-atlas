@@ -703,12 +703,23 @@ def parse_census_workbook(path, table_type, municipalities, current_ids, map_201
         header_row, headers = find_header(ws, {"code-nis"})
         lower = [header.lower() for header in headers]
         code_col = lower.index("code-nis")
-        label_col = max(0, code_col - 1)
-        total_col = next((i for i, header in enumerate(lower) if header == "totaal"), None)
+        label_col = next(
+            (i for i, header in enumerate(lower) if header in {"verblijfplaats", "geografische eenheid", "geografische indeling"}),
+            code_col + 1,
+        )
+        label_row = next(ws.iter_rows(min_row=header_row - 1, max_row=header_row - 1, values_only=True))
+        measure_headers = [clean_text(value) for value in label_row]
+        total_col = next(
+            (i for i, header in enumerate(measure_headers) if normalise(header) in {"totaal", "total"}),
+            None,
+        )
         if total_col is None:
-            raise RuntimeError(f"No total column in Census sheet {ws.title}")
-        category_cols = list(range(code_col + 1, total_col))
-        category_labels = {headers[i]: headers[i] for i in category_cols}
+            raise RuntimeError(f"No total column in Census measure header row {header_row - 1} of {ws.title}: {measure_headers}")
+        category_cols = [
+            i for i in range(max(code_col, label_col) + 1, total_col)
+            if i < len(measure_headers) and measure_headers[i]
+        ]
+        category_labels = {measure_headers[i]: measure_headers[i] for i in category_cols}
         category_values = defaultdict(lambda: defaultdict(int))
         municipality_codes = set()
         belgium_values = {}
@@ -718,7 +729,7 @@ def parse_census_workbook(path, table_type, municipalities, current_ids, map_201
             if not code:
                 break
             label = clean_text(row[label_col] if len(row) > label_col else "")
-            values = {headers[i]: as_int(row[i] if len(row) > i else None) for i in category_cols}
+            values = {measure_headers[i]: as_int(row[i] if len(row) > i else None) for i in category_cols}
             total = as_int(row[total_col] if len(row) > total_col else None)
             level, key = classify_census_geo(code, label, province_code_by_name, province_codes, current_ids, year, map_2018_to_2019, map_2019_to_2025)
             if level is None:
