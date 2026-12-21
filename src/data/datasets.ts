@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "41 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "42 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
