@@ -1,6 +1,6 @@
 # Belgium Insight — data source audit
 
-Last checked: 18 December 2026
+Last checked: 21 December 2026
 
 This document records the first source and reuse review. A source being public does not automatically mean every dataset on its portal has identical terms. Dataset-level metadata must be retained with every imported file.
 
@@ -109,7 +109,7 @@ Feeds: De Lijn (`delijn`), MIVB/STIB (`stibmivb`) and TEC (`tec`) through the GT
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0); each public transport operator remains the licensor and the portal is the technical distributor. Attribution follows the required format `Source: [PTO Name] – Open Data – [Date of dataset update]`. The importer uses the feed version or HTTP Last-Modified date where available, and otherwise records the retrieval date.
 
 - Importer: `scripts/ingest_transit_stops.py`.
-- Refresh: manual `workflow_dispatch` in the GitHub Actions workflow; no timetable or real-time refresh is configured.
+- The public GTFS static feeds are described by the portal as updated daily; this app does **not** ingest them daily. Its repository workflow is a manual `workflow_dispatch`, so the published snapshot can become stale until the workflow is run. No timetable or real-time feed is imported.
 - Map data: `public/data/transit-stops.json`; municipal counts: `src/data/generated/transit-stop-counts.json`.
 - Only `stops.txt` is read. Stop/platform locations (GTFS `location_type=0`) and parent stations without child platforms (`location_type=1`) are retained. Parent stations with child platforms, entrances, generic nodes, boarding areas and out-of-Belgium locations are excluded.
 - Coordinates are assigned to the 565 current municipality polygons using point-in-polygon. Unassigned or ambiguous boundary points are counted separately. Identical coordinates within an operator are combined for map rendering; municipality counts retain the original selected stop rows.
@@ -118,13 +118,13 @@ Licence: Creative Commons Attribution 4.0 International (CC BY 4.0); each public
 - Selected stop rows by operator: De Lijn 33,679; MIVB/STIB 2,442; TEC 30,878.
 - Stop points are indicative GTFS locations, not platform-level precision or a measure of service frequency.
 
-## Existing municipality boundaries
+## Existing municipality boundaries — licence review completed
 
-The current app uses a 2025 municipality boundary export from Opendatasoft's `georef-belgium-municipality` dataset. The repository README correctly flags that its licence and attribution still need confirmation.
+The current app uses the 2025 NGI-IGN AdminVector municipal-boundary product, distributed through Opendatasoft's `georef-belgium-municipality` export and simplified by `scripts/build-boundaries.py`. NGI's official open-data policy confirms that its Open Data products are reusable under CC BY 4.0, including commercial reuse, provided NGI is credited, the licence is linked and modifications are indicated.
 
-Source: https://public.opendatasoft.com/explore/dataset/georef-belgium-municipality/
+Official licence evidence: https://ngi.be/faq-open-data-nl/ and https://ngi.be/beleid-rond-openheid-en-hergebruik-van-geografische-gegevens-van-het-ngi/.
 
-Decision: before public release, either confirm the exact licence and attribution for the specific export or replace it with an official Statbel boundary source. Do not assume the current polygon file is cleared merely because the data are publicly accessible.
+The repository's attribution `©NGI-IGN, 2025, licence CC BY 4.0` is consistent with the NGI's required attribution format. The earlier unresolved-licence warning is superseded. The boundary source remains NGI-IGN; Opendatasoft is the distributor, not the data licensor.
 
 ## Implementation rules
 
@@ -195,3 +195,17 @@ Decision: before public release, either confirm the exact licence and attributio
 - Importer: `scripts/ingest_census_employment.py`; processed file: `src/data/generated/census-labour-market-2021.json`.
 
 The remaining source candidate is a harmonised, machine-readable monthly series for broader registered jobseekers; VDAB, Actiris and Le Forem have been reviewed separately, but their different definitions and interactive export paths are not yet safe to combine. The 2024 European and regional election datasets, Belgian public-transport stop locations and Statbel municipal density series are now validated and integrated. The synthetic rail-access score and demo correlations are no longer presented.
+
+
+## Source-licence verification update — 21 December 2026
+
+The following current official terms were checked during the integrated audit:
+
+- **Statbel:** its published general terms specify CC BY 4.0 for Statbel-owned data, including commercial reuse, with source credit, a link to the licence and an indication of changes. Dataset-level third-party rights remain an exception and must still be checked. https://statbel.fgov.be/en/cc-40
+- **NGI-IGN:** NGI confirms CC BY 4.0 for products in its Open Data collection, requiring credit, a licence link and an indication of modifications. https://ngi.be/faq-open-data-nl/
+- **Infrabel:** its open-data portal confirms CC0 for datasets published there; source acknowledgement is appreciated. https://opendata.infrabel.be/pages/license/
+- **Belgian Mobility:** the terms effective 1 January 2026 specify CC BY 4.0 unless a dataset states otherwise; the operator remains the licensor and attribution must identify the operator and dataset update date. https://data.belgianmobility.io/en/terms.html
+
+The catalogue's compact source labels now link to the relevant official publisher portal. Individual dataset records continue to link directly to their dataset-specific source page or download. The manual refresh schedule for this repository's transit snapshot is intentionally distinguished from the portal's daily GTFS feed update frequency.
+
+**Remaining provenance limitation:** the catalogue does not yet expose a per-dataset retrieval timestamp and source-update timestamp as structured fields. These must not be inferred from the reference period or from the date this document was reviewed. For datasets where the importer or source record does not preserve those timestamps, this remains a documented provenance gap rather than a claim that the timestamp was verified.
