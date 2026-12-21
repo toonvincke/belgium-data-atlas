@@ -126,7 +126,7 @@ def inspect_census_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025):
     }
     return result
 
-def inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025):
+def inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025, belgium_ws=None):
     rows = list(ws.iter_rows(values_only=True))
     header_index = next((i for i, row in enumerate(rows) if any(str(v).strip().lower() == "refnis" for v in row if v is not None)), None)
     if header_index is None:
@@ -422,7 +422,7 @@ def inspect_workbook(path: Path, key: str, current_ids, map_2018_to_2019, map_20
             if check:
                 sheet["geography_check"] = check
         if key.startswith("building_permits") and ws.title.lower() == "municipalities":
-            check = inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025)
+            check = inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025, wb["Belgium"] if "Belgium" in wb.sheetnames else None)
             if check:
                 sheet["geography_check"] = check
         sheets.append(sheet)
