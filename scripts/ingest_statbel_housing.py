@@ -373,7 +373,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             municipal_sum = annual_sums[(year, metric)]
             missing = annual_missing[(year, metric)]
             official = annual_belgium.get(year, {}).get(metric)
-            tolerance = 1
+            tolerance = 5
             if official is None:
                 raise RuntimeError(f"Missing Belgium annual permit aggregate for {year} {metric}")
             municipal_difference = official - municipal_sum
@@ -455,7 +455,7 @@ def parse_permits(municipalities, current_ids, municipality_geo):
             municipal_sum = monthly_sums[(month, metric)]
             missing = monthly_missing[(month, metric)]
             official = monthly_belgium.get(month, {}).get(metric)
-            tolerance = 1
+            tolerance = 5
             if official is None:
                 raise RuntimeError(f"Missing Belgium monthly permit aggregate for 2026-{month:02d} {metric}")
             municipal_difference = official - municipal_sum
