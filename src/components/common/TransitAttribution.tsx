@@ -1,7 +1,7 @@
-import { TRANSIT_SOURCE_METADATA } from "@/data/transit";
+import { TRANSIT_SOURCE_METADATA, type TransitOperator } from "@/data/transit";
 import { cn } from "@/lib/utils";
 
-const LICENSE_URLS = {
+const LICENSE_URLS: Record<TransitOperator, string> = {
   delijn: "https://portal.delijn.be/content/Licentie%20voor%20gratis%20hergebruik%20_opendata%20portaal_2024.pdf",
   stibmivb: "https://data.stib-mivb.be/terms/terms-and-conditions.pdf",
   tec: "https://data.belgianmobility.io/en/terms.html",
