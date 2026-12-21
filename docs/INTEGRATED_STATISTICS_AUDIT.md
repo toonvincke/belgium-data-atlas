@@ -1,7 +1,7 @@
 # Integrated statistics quality audit
 
 **Status:** In progress  
-**Audit baseline:** `main` at `13e6f4c4c6440b4c8473d0f93dfde2753f7fa4de` (21 December 2026)  
+**Audit baseline:** `main` at `768c2256f07c5f49398e6349b743d1f5bd083c92` (21 December 2026)  
 **Scope:** the five completed implementation domains: economy and prosperity, education, crime and public safety, migration and asylum, and housing and real estate.
 
 This audit follows the geographic, denominator, source-attribution and methodology rules in [the statistics roadmap](./STATISTICS_ROADMAP.md). It does not redesign the interface, add map layers, or replace source-specific validation with a single superficial check.
@@ -35,8 +35,9 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 
 - The audit foundation PR #47 was merged in commit `9dc47b72501f1b0c9c6e6a410fb0d928b9e75a07`.
 - Provenance/source-link PR #48 was merged in commit `13e6f4c4c6440b4c8473d0f93dfde2753f7fa4de`.
-- GitHub Actions run [50826476296](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476296) completed successfully on the final PR head, including the complete tests and Worker-compatible production build. The second verification run [50826476385](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476385) also completed tests/build successfully.
-- Cloudflare's PR preview check for PR #48 reported **Failed / Not deployed**. The Cloudflare dashboard build detail was not accessible from this workflow, so this is tracked as a preview-integration result, not misreported as a failed application test or as a production deployment. A successful GitHub Worker-compatible build is not proof of a new live deployment.
+- Operator-specific transit attribution PR #50 was merged in commit `768c2256f07c5f49398e6349b743d1f5bd083c92`.
+- GitHub Actions run [50826476296](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476296) passed tests and the Worker-compatible production build for PR #48. Run [50826476385](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826476385) also passed. PR #50's final-head GitHub Actions validation passed tests and the Worker-compatible production build.
+- Main-branch GitHub Actions run [50826902868](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50826902868) passed tests and the Worker-compatible production build after PR #48. However, Cloudflare's managed Workers Build check failed on the main commit `13e6f4c` and on PR #50. The Cloudflare dashboard build details are not accessible from the current connection. This is a deployment blocker; do not describe the successful GitHub build as proof of a live Cloudflare deployment.
 
 ## Remaining audit work
 
@@ -54,3 +55,11 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 - [ ] Confirm the Cloudflare PR-preview failure reason or verify the merged `main` deployment independently; the Cloudflare dashboard build detail was inaccessible during this audit.
 
 **Exit rule:** do not close the integrated audit or unblock issue #31 merely because the catalogue count and CI are green. Close only after every remaining item is evidenced or explicitly recorded as a verified source limitation/deferred item.
+
+
+## Final status update — 21 December 2026
+
+- PR #50 completed the transit operator attribution gap. The map legend and municipality detail panel now show each operator's source and feed update date, with direct links to the relevant licence/terms. The importer preserves the feed metadata for future snapshots.
+- A catalogue review enumerated **41 dataset records and 40 distinct dataset-specific source URLs**. Direct official HTML source pages and be.STAT tables were reachable where the publisher permits automated page access. Several Statbel pages present bot challenges and several XLSX/PDF downloads cannot be rendered by the browser reader; this is not evidence that the files are broken. Existing import workflows and source-specific validation provide evidence of successful prior downloads, but the remaining links still require a real-browser/download check before marking every individual URL verified.
+- The catalogue does not consistently expose structured per-dataset retrieval and source-update timestamps, even though several generated datasets preserve importer-level retrieval metadata. Do not infer update dates from the reference period or Git commit date.
+- **Not complete:** Cloudflare managed builds failed on main and PR #50 while GitHub tests/Worker-compatible builds passed. The private Cloudflare dashboard build log must be inspected to identify the cause. Production browser smoke checks also remain outstanding.
