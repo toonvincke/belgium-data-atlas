@@ -22,8 +22,12 @@ describe("Statbel housing datasets", () => {
 
   it("provides Census ownership and occupancy indicators", () => {
     const belgium = getHousingCensusSummary("01000", 2021);
+    const belgium2011 = getHousingCensusSummary("01000", 2011);
     expect(belgium?.ownerShare).toBeGreaterThan(0);
     expect(belgium?.ownerShare).toBeLessThan(100);
+    expect(belgium?.renterShare).toBeGreaterThan(0);
+    expect(belgium?.ownerShare! + belgium?.renterShare!).toBeCloseTo(100, 5);
+    expect(belgium2011?.ownerShare! + belgium2011?.renterShare!).toBeLessThan(100);
     expect(belgium?.unoccupiedShare).toBeGreaterThanOrEqual(0);
     expect(belgium?.unoccupiedShare).toBeLessThan(100);
   });
@@ -47,6 +51,13 @@ describe("Statbel housing datasets", () => {
     expect(latest?.year).toBe(period.year);
     expect(period.period).toMatch(/^Q[1-4]$/);
     expect(latestApartments?.transactions).toBeGreaterThan(0);
+  });
+
+  it("preserves suppressed real-estate medians for low-volume municipalities", () => {
+    const lowVolume = getLatestRealEstate("84016", "allHouses");
+    expect(lowVolume?.transactions).toBe(6);
+    expect(lowVolume?.median).toBeNull();
+    expect(getLatestRealEstate("germanSpeaking", "allHouses")).toBeUndefined();
   });
 
   it("maps Brussels and the German-speaking Community to the correct comparison geographies", () => {
