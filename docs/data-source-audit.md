@@ -238,3 +238,13 @@ The current imported feed versions record update dates De Lijn **20 December 202
 ## Structured source timestamps in the dataset catalogue — 21 December 2026
 
 The catalogue type now supports optional `retrievedAt`, `sourceUpdatedAt` and `sourceUpdateDetails` fields (PR [#54](https://github.com/toonvincke/belgium-data-atlas/pull/54), merged to `main` as `8f9f570`). The Belgian Mobility stop snapshot records its exact retrieval time on 21 December 2026 and the three operator-specific feed update dates (De Lijn 20 December, MIVB/STIB 7 December, LETEC/TEC 15 December). Infrabel operational points and main tracks retain their published source update dates (18 October and 15 June 2026). These fields are optional by design: unknown source dates are left empty, not inferred from a reference period or Git commit. The remaining dataset-specific URL audit is tracked in `INTEGRATED_STATISTICS_AUDIT.md`.
+
+
+## Statbel — active VAT-registered enterprises (2025 snapshot)
+
+- Source page: https://statbel.fgov.be/en/themes/enterprises/vat-registered-businesses/vat-registered-enterprises
+- be.STAT view: https://bestat.statbel.fgov.be/bestat/crosstable.xhtml?view=6eb9510f-4607-49a9-a5bf-5b9be683ed52
+- Reference date: 31 December 2025; source publication timestamp 19 October 2026.
+- Statistical unit: active VAT-registered units by registered head-office location, not branch or workplace locations. The source uses NACE-BEL 2025.
+- Reuse: Statbel Open Data terms permit free commercial and non-commercial reuse, subject to attribution and any dataset-specific notices. Licence information is retained in the dataset catalogue and generated metadata.
+- The 2025 observation is a one-off snapshot; the separate historical annual municipal VAT series remains deferred.
