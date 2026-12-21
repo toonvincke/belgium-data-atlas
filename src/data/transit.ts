@@ -2,6 +2,21 @@ import stopCounts from "./generated/transit-stop-counts.json";
 
 export type TransitOperator = "delijn" | "stibmivb" | "tec";
 
+export interface TransitOperatorFeedMetadata {
+  operator: TransitOperator;
+  operatorLabel: string;
+  feedUrl: string;
+  feedUpdateDate: string;
+  feedVersion: string | null;
+  lastModified: string | null;
+  zipBytes: number;
+  stopsFile: string;
+  sourceStopRows: number;
+  selectedBelgianLocations: number;
+  excludedLocationTypes: number;
+  excludedOutsideBelgium: number;
+}
+
 export interface TransitStop {
   id: string;
   name: string;
@@ -22,9 +37,13 @@ export interface TransitStopsData {
     uniqueMapLocationCount: number;
     unassignedStopCount: number;
     retrievedAt: string;
+    operators: TransitOperatorFeedMetadata[];
   };
   stops: TransitStop[];
 }
+
+/** Feed-level publisher, licence and source-update metadata for visible attribution. */
+export const TRANSIT_SOURCE_METADATA = stopCounts.metadata as typeof stopCounts.metadata & { operators: TransitOperatorFeedMetadata[] };
 
 const COUNTS_BY_MUNICIPALITY = new Map(
   stopCounts.municipalities.map((row) => [row.id, row] as const),

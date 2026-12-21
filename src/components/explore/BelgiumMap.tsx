@@ -1,4 +1,6 @@
 import { Maximize, Minus, Plus } from "lucide-react";
+
+import { TransitAttribution } from "@/components/common/TransitAttribution";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import {
@@ -797,13 +799,14 @@ export function BelgiumMap({
             </span>
           )}
           {show("transitStops") && (
-            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <span className="font-bold text-foreground">OV-haltes</span>
               <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.delijn }} aria-hidden />De Lijn</span>
               <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.stibmivb }} aria-hidden />MIVB/STIB</span>
               <span className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: TRANSIT_COLOURS.tec }} aria-hidden />TEC</span>
               <span className="text-subtle">{view.k < 2.2 ? "Zoom in om haltes te zien" : transitLoadFailed ? "Gegevens niet geladen" : `${displayedTransitStops.length.toLocaleString("nl-BE")} markers · ${visibleTransitStops.length.toLocaleString("nl-BE")} locaties`}</span>
-            </span>
+              <TransitAttribution compact className="basis-full" />
+            </div>
           )}
           {show("rail") && (
             <span className="flex items-center gap-1.5">
