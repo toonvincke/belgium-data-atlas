@@ -18,12 +18,13 @@ const report = indicators.map((indicator) => {
     flags.push("invalid_or_unsorted_reference_years");
   }
   if (!isRealIndicator(indicator.id)) flags.push("not_marked_as_real_indicator");
-  if (indicator.unit.includes("%") && !/(aandeel|percentage|procent|van het totaal|ten opzichte)/i.test(indicator.description)) {
+  const explicitDenominator = /(van de totale bevolking|gedeeld door de totale bevolking|de noemer is het totaal|van alle kadastrale woongelegenheden|in de totale conventionele woningvoorraad)/i.test(indicator.description);
+  if (indicator.unit.includes("%") && !explicitDenominator) {
     flags.push("percentage_denominator_needs_manual_review");
   }
   if (years.length === 1) flags.push("single_reference_year_or_snapshot");
-  if (years.length && years[years.length - 1] === 2026 && /(oktober|september|juni|kwartaal|tot en met|t.e.m.)/i.test(indicator.description)) {
-    flags.push("partial_period_label_review");
+  if (indicator.id === "unemployment" && years[years.length - 1] === 2026 && !/(2026.*oktober|oktober.*2026|t\.e\.m\. oktober)/i.test(indicator.description)) {
+    flags.push("partial_period_label_missing");
   }
   return {
     id: indicator.id,
