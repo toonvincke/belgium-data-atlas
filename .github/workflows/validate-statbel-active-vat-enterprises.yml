@@ -1,0 +1,49 @@
+name: Validate Statbel active VAT enterprise importer
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ingest_statbel_active_vat_enterprises.py"
+      - "src/data/generated/statbel-active-vat-enterprises-2025.json"
+      - ".github/workflows/validate-statbel-active-vat-enterprises.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install importer dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas lxml
+      - name: Preserve committed reference snapshot
+        run: cp src/data/generated/statbel-active-vat-enterprises-2025.json /tmp/expected.json
+      - name: Re-import directly from official Statbel be.STAT
+        run: python scripts/ingest_statbel_active_vat_enterprises.py
+      - name: Compare live source with committed snapshot
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = json.loads(Path("/tmp/expected.json").read_text())
+          actual = json.loads(Path("src/data/generated/statbel-active-vat-enterprises-2025.json").read_text())
+          for key in ("year", "referenceDate", "sourceUpdatedAt", "viewId"):
+              assert actual["metadata"][key] == expected["metadata"][key], (key, actual["metadata"][key], expected["metadata"][key])
+          assert actual["values"] == expected["values"], "Municipal values changed; review and reconcile before updating the snapshot."
+          assert actual["aggregates"] == expected["aggregates"], "Published aggregates changed; review before updating the snapshot."
+          assert actual["metadata"]["retrievedAt"], "Importer did not record an exact retrieval timestamp."
+          print(f"Validated {len(actual['values'])} municipalities against the committed Statbel snapshot.")
+          PY
+      - name: Upload reproducible import output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-active-vat-enterprises-import
+          path: src/data/generated/statbel-active-vat-enterprises-2025.json
+          retention-days: 7
