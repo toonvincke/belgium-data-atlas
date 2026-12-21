@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getSource, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -251,6 +251,22 @@ describe("Belgium Insight data modules", () => {
 
   it("covers all nine sources in the catalogue", () => {
     expect(new Set(getDatasets().map((d) => d.source))).toEqual(new Set(["statbel", "rva", "infrabel", "ngi", "elections", "mobility", "eurostat", "federalPolice", "asylum"]));
+  });
+
+  it("keeps every validated dataset catalogue record complete and linked to registered source metadata", () => {
+    for (const dataset of getDatasets()) {
+      expect(dataset.title.trim()).not.toBe("");
+      expect(dataset.theme.trim()).not.toBe("");
+      expect(dataset.description.trim()).not.toBe("");
+      expect(dataset.granularity.trim()).not.toBe("");
+      expect(dataset.expectedFormat.trim()).not.toBe("");
+      expect(dataset.expectedCadence.trim()).not.toBe("");
+      expect(dataset.feeds.length).toBeGreaterThan(0);
+      expect(dataset.referencePeriod?.trim()).not.toBe("");
+      expect(dataset.license?.trim()).not.toBe("");
+      expect(new URL(dataset.sourceUrl).protocol).toBe("https:");
+      expect(getSource(dataset.source).portal.trim()).not.toBe("");
+    }
   });
 
   it("filters municipalities by region and by province", () => {
