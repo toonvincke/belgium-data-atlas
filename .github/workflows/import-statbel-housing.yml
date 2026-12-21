@@ -54,3 +54,19 @@ jobs:
           fi
           git commit -m "Update Statbel housing and real-estate data"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      # Commits made with GITHUB_TOKEN do not trigger another workflow run.
+      # Validate the generated files in this same run, after they exist.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install application dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run application tests against imported Statbel data
+        run: bun run test
+
+      - name: Build application with imported Statbel data
+        run: bun run build
