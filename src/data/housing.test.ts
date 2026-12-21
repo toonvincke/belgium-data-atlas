@@ -7,6 +7,7 @@ import {
   getHousingComparisonGeographies,
   getHousingGeoCodes,
   getLatestRealEstate,
+  getRealEstateAnnual,
   getRealEstateLatestPeriod,
 } from "./housing";
 
@@ -36,13 +37,16 @@ describe("Statbel housing datasets", () => {
   });
 
   it("provides direct annual and latest-quarter real-estate aggregates", () => {
-    const annual = getLatestRealEstate("01000", "allHouses");
+    const annual2025 = getRealEstateAnnual("01000", "allHouses", 2025);
+    const latest = getLatestRealEstate("01000", "allHouses");
+    const latestApartments = getLatestRealEstate("01000", "apartments");
     const period = getRealEstateLatestPeriod();
-    const annual2025 = getLatestRealEstate("01000", "apartments");
-    expect(annual?.transactions).toBeGreaterThan(0);
-    expect(annual?.year).toBe(period.year);
-    expect(period.period).toMatch(/^Q[1-4]$/);
     expect(annual2025?.transactions).toBeGreaterThan(0);
+    expect(annual2025?.median).toBeGreaterThan(0);
+    expect(latest?.transactions).toBeGreaterThan(0);
+    expect(latest?.year).toBe(period.year);
+    expect(period.period).toMatch(/^Q[1-4]$/);
+    expect(latestApartments?.transactions).toBeGreaterThan(0);
   });
 
   it("maps Brussels and the German-speaking Community to the correct comparison geographies", () => {
