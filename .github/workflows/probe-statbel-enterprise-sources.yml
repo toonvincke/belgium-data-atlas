@@ -1,6 +1,7 @@
 name: Probe Statbel enterprise and bankruptcy source views
 
 # The probe is read-only and stores only short-lived CI artifacts.
+# It also expands the official geographic hierarchy where the source permits.
 
 on:
   pull_request:
