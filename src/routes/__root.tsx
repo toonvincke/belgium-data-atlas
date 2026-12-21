@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Belgium Insight" },
       {
         property: "og:description",
-        content: "Een prototype om Belgische openbare data te verkennen. Alle waarden zijn illustratieve voorbeelddata.",
+        content: "Verken Belgische openbare data en gemeentelijke statistieken, met bronvermelding, definities en uitleg over de gebruikte gegevens.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
