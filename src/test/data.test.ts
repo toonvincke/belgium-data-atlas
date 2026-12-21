@@ -181,9 +181,9 @@ describe("Belgium Insight data modules", () => {
     expect(TRANSIT_SOURCE_METADATA.operators.map((operator) => operator.operator)).toEqual(["delijn", "stibmivb", "tec"]);
     for (const operator of TRANSIT_SOURCE_METADATA.operators) {
       expect(operator.feedUrl).toMatch(/^https:\/\//);
-      expect(operator.feedUpdateDate).toMatch(/^20\\d{2}-\\d{2}-\\d{2}$/);
+      expect(operator.feedUpdateDate).toMatch(/^20\d{2}-\d{2}-\d{2}$/);
     }
-    expect(TRANSIT_SOURCE_METADATA.retrievedAt).toMatch(/^20\\d{2}-\\d{2}-\\d{2}T/);
+    expect(TRANSIT_SOURCE_METADATA.retrievedAt).toMatch(/^20\d{2}-\d{2}-\d{2}T/);
   });
 
   it("has validated De Lijn, MIVB/STIB and TEC stop counts for all current municipalities", () => {
