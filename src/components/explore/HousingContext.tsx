@@ -78,10 +78,10 @@ export default function HousingContext({ municipality }: { municipality: Municip
 
   if (!hasData) return null;
 
-  const stockComparison = geographies.filter((geo) => getBuildingStockSummary(geo.code, 2026));
-  const censusComparison = geographies.filter((geo) => getHousingCensusSummary(geo.code, 2021));
-  const permitComparison = geographies.filter((geo) => getBuildingPermitAnnual(geo.code, 2025));
-  const priceComparison = aggregateGeographies.filter((geo) => getLatestRealEstate(geo.code, "allHouses"));
+  const stockComparison = geographies.filter((geo) => geo.level !== "municipality" && getBuildingStockSummary(geo.code, 2026));
+  const censusComparison = geographies.filter((geo) => geo.level !== "municipality" && getHousingCensusSummary(geo.code, 2021));
+  const permitComparison = geographies.filter((geo) => geo.level !== "municipality" && getBuildingPermitAnnual(geo.code, 2025));
+  const priceComparison = aggregateGeographies.filter((geo) => geo.level !== "municipality" && getLatestRealEstate(geo.code, "allHouses"));
 
   return (
     <section className="space-y-3">
@@ -121,7 +121,7 @@ export default function HousingContext({ municipality }: { municipality: Municip
               <div><span className="text-muted-foreground">Gebouwen met badkamer</span><div className="font-medium tabular-nums">{percent(stock.bathroomShare)}</div></div>
               <div><span className="text-muted-foreground">Gebouwen met garage/parking</span><div className="font-medium tabular-nums">{percent(stock.garageOrParkingShare)}</div></div>
               {stock2023 && (
-                <div><span className="text-muted-foreground}">Evolutie woongelegenheden sinds 2023</span><div className="font-medium tabular-nums">{count(stock.dwellings - stock2023.dwellings)}</div></div>
+                <div><span className="text-muted-foreground">Evolutie woongelegenheden sinds 2023</span><div className="font-medium tabular-nums">{count(stock.dwellings - stock2023.dwellings)}</div></div>
               )}
             </div>
           </>
@@ -195,7 +195,7 @@ export default function HousingContext({ municipality }: { municipality: Municip
         ) : <p className="text-xs text-muted-foreground">Geen jaarlijkse vergunningencijfers beschikbaar.</p>}
         {permitsYtd && (
           <p className="mt-2 border-t border-border/50 pt-2 text-xs">
-            **2026 tot en met maand {permitsYtd.throughMonth}:** {count(permitsYtd.metrics.residentialNewDwellings)} nieuwe woongelegenheden en {count(permitsYtd.metrics.residentialRenovations)} renovatievergunningen.
+            <strong>2026 tot en met maand {permitsYtd.throughMonth}:</strong> {count(permitsYtd.metrics.residentialNewDwellings)} nieuwe woongelegenheden en {count(permitsYtd.metrics.residentialRenovations)} renovatievergunningen.
           </p>
         )}
         <p className="mt-2 text-[11px] text-muted-foreground">
