@@ -141,6 +141,14 @@ def main() -> None:
     page = session.get(PAGE_URL, timeout=60)
     page.raise_for_status()
     expanded_html = expand_municipal_hierarchy(session, page.text)
+    metadata_response = session.get(urljoin(BASE, f"api/views/{VIEW_ID}"), timeout=60)
+    metadata_response.raise_for_status()
+    source_metadata = metadata_response.json()
+    if not source_metadata.get("lastPublishDate"):
+        raise RuntimeError("Statbel be.STAT did not expose a source publication timestamp")
+    source_updated_at = datetime.fromtimestamp(
+        source_metadata["lastPublishDate"] / 1000, tz=timezone.utc
+    ).isoformat()
     table = pd.read_html(StringIO(expanded_html), thousands=".", decimal=",")[0]
 
     total_rows = table[
@@ -213,7 +221,7 @@ def main() -> None:
         "metadata": {
             "year": 2025,
             "referenceDate": "2025-12-31",
-            "sourceUpdatedAt": "2026-10-19",
+            "sourceUpdatedAt": source_updated_at,
             "retrievedAt": datetime.now(timezone.utc).isoformat(),
             "dataUnit": "Actieve btw-plichtige ondernemingen (btw-eenheden)",
             "definition": "Aantal actieve btw-plichtige ondernemingen op 31 december 2025, naar locatie van de hoofdzetel en NACE-BEL 2025.",
