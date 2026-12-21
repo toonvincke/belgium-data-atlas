@@ -15,7 +15,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be" },
 ];
 
-export const DATASET_STATUS = "37 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "41 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -576,6 +576,66 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1992–2025",
     license: "Statbel Open Data; gratis hergebruik voor commerciële en niet-commerciële doeleinden met bronvermelding.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/bevolking/5.2%20Loop%20van%20de%20bevolking/pop1992-mov_en.xlsx",
+  },
+  {
+    id: "statbel-cadastral-building-stock",
+    title: "Kadastrale gebouwen- en woningvoorraad",
+    source: "statbel",
+    theme: "Wonen en vastgoed",
+    description: "Aantal gebouwen en woongelegenheden naar gebouwtype, bouwperiode en enkele gebouwkenmerken. De 2023–2026-reeks bevat 565 huidige gemeenten en rechtstreeks gepubliceerde provinciale, gewestelijke en nationale aggregaten. De Duitstalige Gemeenschap wordt voor optelbare aantallen opgebouwd uit haar negen gemeenten. Kadastrale woongelegenheden zijn niet hetzelfde als bewoonde woningen.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten, België en afgeleid de Duitstalige Gemeenschap",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Wonen en vastgoed", "Statistieken · Woningvoorraad"],
+    status: "validated",
+    referencePeriod: "2023–2026",
+    license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/opendata/Buildstock/building_stock_open_data_2026.xlsx",
+  },
+  {
+    id: "statbel-building-permits",
+    title: "Bouwvergunningen voor woon- en niet-woongebouwen",
+    source: "statbel",
+    theme: "Wonen en vastgoed",
+    description: "Jaarlijkse bouwvergunningen vanaf 1996 tot en met 2025, aangevuld met de meest recente maandcijfers voor 2026 (jaar-tot-datum). De Statbel-maandbron bevat een langere historische reeks, maar die wordt momenteel niet volledig ingeladen. De dataset onderscheidt nieuwe woongelegenheden, appartementen, nieuwbouwgebouwen en renovatievergunningen. Officiële gewestelijke, provinciale en Belgische aggregaten worden afzonderlijk bewaard; verschillen met gemeentelijke sommen worden als bronkwaliteitsinformatie gerapporteerd.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten, België en afgeleid de Duitstalige Gemeenschap",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks; maandelijkse actualisatie van het lopende jaar",
+    feeds: ["Gemeenteprofiel · Wonen en vastgoed", "Statistieken · Bouwvergunningen"],
+    status: "validated",
+    referencePeriod: "Jaarlijks 1996–2025; 2026 jaar-tot-datum",
+    license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabjaar_EN.xlsx",
+  },
+  {
+    id: "statbel-real-estate-prices",
+    title: "Vastgoedtransacties en mediaanprijzen",
+    source: "statbel",
+    theme: "Wonen en vastgoed",
+    description: "Aantal transacties en 25e percentiel, mediaan en 75e percentiel voor huizen en appartementen. Jaarlijkse mediaanprijzen 2010–2025 en de meest recente kwartaalcijfers worden rechtstreeks per gemeente, provincie, gewest en België overgenomen. Statbel onderdrukt prijspercentielen bij minder dan 16 geldige transacties; zulke waarden blijven ontbrekend en worden nooit berekend uit gemeentelijke medianen.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten en België; geen afgeleide gemeenschapsmedianen",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Per kwartaal",
+    feeds: ["Gemeenteprofiel · Vastgoedprijzen", "Statistieken · Vastgoedprijzen"],
+    status: "validated",
+    referencePeriod: "2010–2026 (laatste beschikbare kwartaal)",
+    license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/opendata/immo/vastgoed_2010_9999.xlsx",
+  },
+  {
+    id: "statbel-census-housing",
+    title: "Census woningbezit en bewoning",
+    source: "statbel",
+    theme: "Wonen en vastgoed",
+    description: "Censusgegevens voor 2011 en 2021 over eigenaar-bewoonde woningen, huurwoningen en de bewoningsstatus van conventionele woningen. De historische gemeentecodes zijn geharmoniseerd naar de huidige 565 gemeenten; officiële provinciale, gewestelijke en nationale totalen blijven behouden. Niet-bewoonde conventionele woningen mogen niet zonder meer als leegstand worden geïnterpreteerd.",
+    granularity: "565 gemeenten, provincies, gewesten, België en gemeenschapsaggregaten waar rechtstreeks beschikbaar; Duitstalige Gemeenschap anders afgeleid uit negen gemeenten",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Per Census-publicatie",
+    feeds: ["Gemeenteprofiel · Wonen en vastgoed", "Statistieken · Woningbezit en bewoning"],
+    status: "validated",
+    referencePeriod: "Census 2011 en 2021",
+    license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/Census2021/T04_OWS_BE_NL.XLSX",
   },
 ];
 

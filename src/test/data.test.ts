@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -69,6 +69,12 @@ describe("Belgium Insight data modules", () => {
         } else if (["internalMigrationIn", "internalMigrationOut", "internalMigrationBalance", "internationalImmigration", "internationalEmigration", "internationalMigrationBalance"].includes(ind.id)) {
           expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
           expect(actualYears).toEqual(expectedYears);
+        } else if (ind.id === "newDwellingsPermitted" || ind.id === "residentialRenovationPermits") {
+          const metric = ind.id === "newDwellingsPermitted" ? "residentialNewDwellings" : "residentialRenovations";
+          expect(actualYears).toEqual(expectedYears.filter((year) => typeof getBuildingPermitAnnual(m.id, year)?.[metric] === "number"));
+        } else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") {
+          const propertyType = ind.id === "medianHousePrice" ? "allHouses" : "apartments";
+          expect(actualYears).toEqual(expectedYears.filter((year) => typeof getRealEstateAnnual(m.id, propertyType, year)?.median === "number"));
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
@@ -84,6 +90,10 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "nonBelgianResidents" || ind.id === "nonBelgianShare") expect(expectedYears).toEqual(Array.from({ length: 35 }, (_, index) => 1992 + index));
         else if (["belgianBackgroundResidents", "belgianBackgroundShare", "belgianForeignBackgroundResidents", "belgianForeignBackgroundShare", "bornAbroadResidents", "bornAbroadShare"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 27 }, (_, index) => 2000 + index));
         else if (["internalMigrationIn", "internalMigrationOut", "internalMigrationBalance", "internationalImmigration", "internationalEmigration", "internationalMigrationBalance"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
+        else if (ind.id === "dwellingStock" || ind.id === "apartmentShare") expect(expectedYears).toEqual([2023, 2024, 2025, 2026]);
+        else if (["ownerOccupiedShare", "renterShare", "unoccupiedDwellingsShare"].includes(ind.id)) expect(expectedYears).toEqual([2011, 2021]);
+        else if (["newDwellingsPermitted", "residentialRenovationPermits"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 30 }, (_, index) => 1996 + index));
+        else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") expect(expectedYears).toEqual(Array.from({ length: 16 }, (_, index) => 2010 + index));
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -232,11 +242,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly thirty-seven validated datasets", () => {
+  it("has unique dataset identifiers and exactly forty-one validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(37);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(41);
   });
 
   it("covers all nine sources in the catalogue", () => {
