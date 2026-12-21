@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "scripts/probe_statbel_housing.py"
-      - "scripts/probe_statbel_enterprise_sources.py"
       - ".github/workflows/probe-statbel-housing.yml"
   workflow_dispatch:
 
@@ -24,17 +23,11 @@ jobs:
         run: python -m pip install --disable-pip-version-check openpyxl
       - name: Download and inspect official Statbel workbooks
         run: python scripts/probe_statbel_housing.py --output housing-source-probe.json
-      - name: Probe Statbel enterprise and bankruptcy be.STAT exports
-        run: |
-          python -m pip install --disable-pip-version-check requests
-          python scripts/probe_statbel_enterprise_sources.py
       - name: Upload source audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: statbel-housing-source-probe
-          path: |
-            housing-source-probe.json
-            statbel-enterprise-probe/
+          path: housing-source-probe.json
           if-no-files-found: error
           retention-days: 14
