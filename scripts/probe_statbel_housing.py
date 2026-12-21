@@ -444,7 +444,8 @@ def main():
                 output.write(response.read())
                 record["http_status"] = response.status
                 record["bytes"] = target.stat().st_size
-            if target.stat().st_size < 1000:
+            minimum_size = 1000 if extension == ".xlsx" else 100
+            if target.stat().st_size < minimum_size:
                 raise ValueError(f"download unexpectedly small ({target.stat().st_size} bytes)")
             if extension == ".csv":
                 record.update(inspect_csv(target))
@@ -454,7 +455,7 @@ def main():
                 record.update(inspect_workbook(target, key, current_ids, map_2018_to_2019, map_2019_to_2025))
             record["status"] = "inspected"
             successes += 1
-            detail = f"{record['sheet_count']} sheets" if "sheet_count" in record else f"{record['row_count']} rows"
+            detail = f"{record['sheet_count']} sheets" if "sheet_count" in record else f"{record.get('row_count', record.get('record_count', 'JSON'))} rows/records"
             print(f"OK {key}: {record['bytes']} bytes, {detail}")
         except Exception as exc:
             record["status"] = "error"
