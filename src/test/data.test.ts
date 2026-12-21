@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -69,6 +69,9 @@ describe("Belgium Insight data modules", () => {
         } else if (["internalMigrationIn", "internalMigrationOut", "internalMigrationBalance", "internationalImmigration", "internationalEmigration", "internationalMigrationBalance"].includes(ind.id)) {
           expect(expectedYears).toEqual(Array.from({ length: 34 }, (_, index) => 1992 + index));
           expect(actualYears).toEqual(expectedYears);
+        } else if (ind.id === "newDwellingsPermitted" || ind.id === "residentialRenovationPermits") {
+          const metric = ind.id === "newDwellingsPermitted" ? "residentialNewDwellings" : "residentialRenovations";
+          expect(actualYears).toEqual(expectedYears.filter((year) => typeof getBuildingPermitAnnual(m.id, year)?.[metric] === "number"));
         } else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") {
           const propertyType = ind.id === "medianHousePrice" ? "allHouses" : "apartments";
           expect(actualYears).toEqual(expectedYears.filter((year) => typeof getRealEstateAnnual(m.id, propertyType, year)?.median === "number"));
