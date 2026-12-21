@@ -23,6 +23,7 @@ export * from "./fedasil-reception";
 export * from "./population-movement";
 export * from "./demography";
 export * from "./households";
+export * from "./housing";
 export * from "./income-aggregates";
 export * from "./adi";
 export * from "./indicators";
