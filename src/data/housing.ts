@@ -87,7 +87,7 @@ interface PriceRecord {
   p75: Numeric;
 }
 
-type PricePropertyType = "allHouses" | "apartments" | "attachedHouses" | "detachedHouses";
+export type PricePropertyType = "allHouses" | "apartments" | "attachedHouses" | "detachedHouses";
 
 interface RealEstateData {
   metadata: {
