@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import runpy
 import sys
@@ -31,6 +32,9 @@ SOURCES = {
     "building_permits_monthly_2012_latest": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabmaand_EN.xlsx",
     "building_permits_annual_1996_latest": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabjaar_EN.xlsx",
     "building_permits_monthly_1996_2011_context": "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.4%20Bouwvergunningen/BV_tabmaand_EN_1996-2011_BE-GW.xlsx",
+    "real_estate_attached_semi_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/8b645a91-0bd8-468b-88f4-4430e923a579/result/CSV",
+    "real_estate_detached_prices": "https://bestat.statbel.fgov.be/bestat/api/views/801850ba-6f0b-4ca0-81fe-271f531babfa/result/CSV",
+    "real_estate_apartment_prices": "https://bestat.statbel.fgov.be/bestat/api/views/39f7426f-93b8-43f7-ad2f-6877c492abfc/result/CSV",
 }
 EXCLUDED_NON_MUNICIPAL_CODES = {"03001", "20001", "20002"}
 
@@ -156,6 +160,32 @@ def inspect_permit_sheet(ws, current_ids, map_2018_to_2019, map_2019_to_2025):
         "years": year_summary,
     }
 
+def inspect_csv(path: Path):
+    raw = path.read_text(encoding="utf-8-sig")
+    sample = raw[:8192]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=";,\\t")
+    except csv.Error:
+        dialect = csv.excel
+    reader = csv.DictReader(raw.splitlines(), dialect=dialect)
+    rows = list(reader)
+    fields = reader.fieldnames or []
+    code_fields = [field for field in fields if any(token in field.lower() for token in ("nis", "code", "refnis"))]
+    municipality_codes = set()
+    for row in rows:
+        for field in code_fields:
+            code = as_code(row.get(field))
+            if code and len(code) == 5 and not code.endswith("000") and code not in EXCLUDED_NON_MUNICIPAL_CODES:
+                municipality_codes.add(code)
+    return {
+        "row_count": len(rows),
+        "columns": fields,
+        "possible_geography_code_columns": code_fields,
+        "unique_municipality_like_codes": len(municipality_codes),
+        "municipality_code_sample": sorted(municipality_codes)[:25],
+        "preview": [{k: clean(v) for k, v in row.items()} for row in rows[:12]],
+    }
+
 def inspect_workbook(path: Path, key: str, current_ids, map_2018_to_2019, map_2019_to_2025):
     wb = load_workbook(path, read_only=True, data_only=True)
     sheets = []
@@ -204,7 +234,8 @@ def main():
     successes = 0
     for key, url in SOURCES.items():
         record = {"url": url}
-        target = download_dir / f"{key}.xlsx"
+        extension = ".csv" if key.startswith("real_estate_") else ".xlsx"
+        target = download_dir / f"{key}{extension}"
         try:
             request = urllib.request.Request(url, headers={"User-Agent": "BelgiumInsight-Statbel-Source-Audit/1.0"})
             with urllib.request.urlopen(request, timeout=90) as response, target.open("wb") as output:
@@ -213,7 +244,10 @@ def main():
                 record["bytes"] = target.stat().st_size
             if target.stat().st_size < 1000:
                 raise ValueError(f"download unexpectedly small ({target.stat().st_size} bytes)")
-            record.update(inspect_workbook(target, key, current_ids, map_2018_to_2019, map_2019_to_2025))
+            if extension == ".csv":
+                record.update(inspect_csv(target))
+            else:
+                record.update(inspect_workbook(target, key, current_ids, map_2018_to_2019, map_2019_to_2025))
             record["status"] = "inspected"
             successes += 1
             print(f"OK {key}: {record['bytes']} bytes, {record['sheet_count']} sheets")
