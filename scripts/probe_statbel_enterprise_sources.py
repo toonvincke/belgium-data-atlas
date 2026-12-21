@@ -81,26 +81,32 @@ for key, view_id in VIEWS.items():
     # expand-all action to descend through provinces to municipalities.
     working_html = page.text if page is not None else ""
     view_state = None
-    for depth in range(3):
+    expanded_geo_levels = set()
+    for depth in range(4):
         if not working_html:
             break
-        match = re.search(
+        matches = re.findall(
             r'<a[^>]+onclick="[^"]*PrimeFaces\.ab\(\{s:&quot;([^&]+)&quot;[^"]*?'
             r'EXPAND_ALL[^"]*?&quot;level&quot;,value:&quot;([^&]+)&quot;[^"]*?\}\);return false;"',
             working_html,
             re.I,
         )
-        if not match:
+        geo_matches = []
+        for source_id, level in matches:
+            level_match = re.search(r'TX_REFNIS_EN_LVL(\d+)', level)
+            if level_match:
+                geo_matches.append((int(level_match.group(1)), source_id, level))
+        next_level = next((item for item in sorted(geo_matches) if item[0] not in expanded_geo_levels), None)
+        if not next_level:
             break
-        source_id, level = match.groups()
-        if view_state is None:
-            table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
-            state_match = re.search(
-                r'<input[^>]+name="javax\.faces\.ViewState"[^>]+value="([^"]+)"',
-                table_match.group(0) if table_match else "",
-            )
-            if state_match:
-                view_state = state_match.group(1)
+        level_number, source_id, level = next_level
+        table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
+        state_match = re.search(
+            r'<input[^>]+name="javax\.faces\.ViewState"[^>]+value="([^"]+)"',
+            table_match.group(0) if table_match else "",
+        )
+        if state_match:
+            view_state = state_match.group(1)
         if not view_state:
             record.setdefault("expansion", []).append({"level": level, "error": "table view-state not found"})
             break
@@ -137,6 +143,7 @@ for key, view_id in VIEWS.items():
                 expansion["error"] = "No crosstable update returned"
                 break
             working_html = updated.group(1)
+            expanded_geo_levels.add(level_number)
             state_update = re.search(r'<update id="[^"]*ViewState[^"]*">(.*?)</update>', ajax.text, re.S)
             if state_update:
                 view_state = state_update.group(1)
@@ -144,6 +151,7 @@ for key, view_id in VIEWS.items():
         except Exception as exc:
             record.setdefault("expansion", []).append({"level": level, "error": repr(exc)})
             break
+    record["expanded_geographic_levels"] = sorted(expanded_geo_levels)
 
     endpoints = {
         "view_metadata": f"api/views/{view_id}",
