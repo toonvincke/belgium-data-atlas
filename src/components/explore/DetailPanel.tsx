@@ -8,6 +8,7 @@ import { PopulationOriginContext } from "@/components/common/PopulationOriginCon
 import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
 import HousingContext from "@/components/explore/HousingContext";
 import { SourceTag } from "@/components/common/SourceTag";
+import { TransitAttribution } from "@/components/common/TransitAttribution";
 import { SectionLabel } from "@/components/common/Panel";
 import { Sparkline } from "@/components/common/Sparkline";
 import {
@@ -1045,7 +1046,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Aantal GTFS-stoplocaties binnen de gemeentegrens. Dit zijn halte- en stationslocaties, geen dienstregelingen of reistijden.
         </p>
-        <SourceTag source="mobility" status="actual" className="mt-2 block" />
+        <TransitAttribution className="mt-2" />
       </section>
 
       {election2019 && election2024 && (
