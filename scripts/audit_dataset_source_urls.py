@@ -117,7 +117,7 @@ def request_source(url: str, entries: list[dict]) -> dict:
         response = session.get(
             url,
             headers={"Range": "bytes=0-8191"} if is_file else {},
-            timeout=(20, 75),
+            timeout=(10, 30),
             stream=is_file,
             allow_redirects=True,
         )
@@ -247,7 +247,7 @@ async def browser_fallback(results: list[dict]) -> None:
                             if blocked:
                                 item["status"] = "blocked_or_challenged"
                 else:
-                    response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
+                    response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=20000)
                     await page.wait_for_timeout(2500)
                     title = await page.title()
                     body = await page.locator("body").inner_text(timeout=8000)
