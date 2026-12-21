@@ -130,6 +130,7 @@ def request_source(url: str, entries: list[dict]) -> dict:
         if is_file:
             sample = next(response.iter_content(chunk_size=8192), b"")
             valid, signature = inspect_file_signature(extension, sample)
+            preview = sample[:300].decode("utf-8", errors="replace")
             result.update({
                 "signatureValid": valid,
                 "signatureCheck": signature,
@@ -138,7 +139,8 @@ def request_source(url: str, entries: list[dict]) -> dict:
                 "manualReviewRequired": response.status_code not in {200, 206} or not valid,
             })
             if not valid:
-                result["samplePreview"] = sample[:300].decode("utf-8", errors="replace")
+                result["samplePreview"] = preview
+                result["browserFallback"] = "pending"
         else:
             text = response.text
             title_match = re.search(r"<title[^>]*>(.*?)</title>", text, re.I | re.S)
@@ -175,21 +177,61 @@ async def browser_fallback(results: list[dict]) -> None:
         for item in pending:
             page = await browser.new_page(user_agent=USER_AGENT, viewport={"width": 1365, "height": 900})
             try:
-                response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
-                await page.wait_for_timeout(2500)
-                title = await page.title()
-                body = await page.locator("body").inner_text(timeout=8000)
-                status = response.status if response else None
-                blocked = looks_blocked(body, status)
-                item["browserFallback"] = {
-                    "status": status,
-                    "title": title[:240],
-                    "bodyPreview": re.sub(r"\s+", " ", body[:1200])[:900],
-                    "result": "still_blocked" if blocked else ("reachable_in_browser" if status and status < 400 else "needs_manual_check"),
-                }
-                if not blocked and status and status < 400:
-                    item["manualReviewRequired"] = False
-                    item["status"] = "reachable_in_browser"
+                if item.get("kind") == "file":
+                    extension = Path(urlparse(item["url"]).path).suffix.casefold()
+                    try:
+                        async with page.expect_download(timeout=45000) as download_info:
+                            try:
+                                await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
+                            except Exception:
+                                # Chromium reports ERR_ABORTED when navigation becomes a download.
+                                pass
+                        download = await download_info.value
+                        downloaded_path = await download.path()
+                        payload = Path(downloaded_path).read_bytes()[:8192] if downloaded_path else b""
+                        valid, signature = inspect_file_signature(extension, payload)
+                        item["browserFallback"] = {
+                            "result": "verified_download_in_browser" if valid else "downloaded_but_signature_invalid",
+                            "suggestedFilename": download.suggested_filename,
+                            "signatureValid": valid,
+                            "signatureCheck": signature,
+                            "bytesSampled": len(payload),
+                        }
+                        if valid:
+                            item["manualReviewRequired"] = False
+                            item["status"] = "verified_file_in_browser"
+                    except Exception as download_error:
+                        title = await page.title()
+                        try:
+                            body = await page.locator("body").inner_text(timeout=5000)
+                        except Exception:
+                            body = ""
+                        blocked = looks_blocked(body, None)
+                        item["browserFallback"] = {
+                            "result": "browser_download_not_confirmed",
+                            "title": title[:240],
+                            "bodyPreview": re.sub(r"\s+", " ", body[:1200])[:900],
+                            "blockedOrChallenged": blocked,
+                            "error": repr(download_error),
+                        }
+                        if blocked:
+                            item["status"] = "blocked_or_challenged"
+                else:
+                    response = await page.goto(item["url"], wait_until="domcontentloaded", timeout=45000)
+                    await page.wait_for_timeout(2500)
+                    title = await page.title()
+                    body = await page.locator("body").inner_text(timeout=8000)
+                    status = response.status if response else None
+                    blocked = looks_blocked(body, status)
+                    item["browserFallback"] = {
+                        "status": status,
+                        "title": title[:240],
+                        "bodyPreview": re.sub(r"\s+", " ", body[:1200])[:900],
+                        "result": "still_blocked" if blocked else ("reachable_in_browser" if status and status < 400 else "needs_manual_check"),
+                    }
+                    if not blocked and status and status < 400:
+                        item["manualReviewRequired"] = False
+                        item["status"] = "reachable_in_browser"
             except Exception as exc:
                 item["browserFallback"] = {"result": "browser_error", "error": repr(exc)}
             finally:
