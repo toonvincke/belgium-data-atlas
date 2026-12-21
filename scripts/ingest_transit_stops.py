@@ -272,6 +272,7 @@ def main() -> None:
             "sourceStopCount": source_stop_count,
             "assignedStopCount": sum(counts[code].total() for code in municipality_ids),
             "unassignedStopCount": sum(unassigned_by_operator.values()),
+            "operators": metadata["operators"],
         },
         "municipalities": [
             {
