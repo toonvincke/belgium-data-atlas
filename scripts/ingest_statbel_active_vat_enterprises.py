@@ -148,7 +148,7 @@ def main() -> None:
         raise RuntimeError("Statbel be.STAT did not expose a source publication timestamp")
     source_updated_at = datetime.fromtimestamp(
         source_metadata["lastPublishDate"] / 1000, tz=timezone.utc
-    ).isoformat().replace("+00:00", "Z")
+    ).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     table = pd.read_html(StringIO(expanded_html), thousands=".", decimal=",")[0]
 
     total_rows = table[
