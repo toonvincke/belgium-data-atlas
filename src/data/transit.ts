@@ -26,6 +26,9 @@ export interface TransitStopsData {
   stops: TransitStop[];
 }
 
+/** Feed-level publisher, licence and source-update metadata for visible attribution. */
+export const TRANSIT_SOURCE_METADATA = stopCounts.metadata;
+
 const COUNTS_BY_MUNICIPALITY = new Map(
   stopCounts.municipalities.map((row) => [row.id, row] as const),
 );
