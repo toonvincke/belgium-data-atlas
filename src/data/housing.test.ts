@@ -54,8 +54,8 @@ describe("Statbel housing datasets", () => {
   });
 
   it("preserves suppressed real-estate medians for low-volume municipalities", () => {
-    const lowVolume = getLatestRealEstate("84016", "allHouses");
-    expect(lowVolume?.transactions).toBe(6);
+    const lowVolume = getRealEstateAnnual("84016", "allHouses", 2013);
+    expect(lowVolume?.transactions).toBe(14);
     expect(lowVolume?.median).toBeNull();
     expect(getLatestRealEstate("germanSpeaking", "allHouses")).toBeUndefined();
   });
