@@ -6,6 +6,8 @@ import {
   getActiveVatEnterpriseCount,
   getActiveVatEnterpriseValues,
   getMunicipalities,
+  getIndicatorYears,
+  getValue,
 } from "@/data";
 
 describe("Statbel active VAT-registered enterprises, 2025", () => {
@@ -36,5 +38,7 @@ describe("Statbel active VAT-registered enterprises, 2025", () => {
     expect(ACTIVE_VAT_ENTERPRISES_METADATA.year).toBe(2025);
     expect(ACTIVE_VAT_ENTERPRISES_METADATA.referenceDate).toBe("2025-12-31");
     expect(ACTIVE_VAT_ENTERPRISES_METADATA.classificationNote).toContain("momentopname");
+    expect(getIndicatorYears("activeVatEnterprises")).toEqual([2025]);
+    expect(getValue("11002", "activeVatEnterprises", 2025)).toBe(58_084);
   });
 });
