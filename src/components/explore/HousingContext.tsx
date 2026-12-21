@@ -211,7 +211,7 @@ export default function HousingContext({ municipality }: { municipality: Municip
           </p>
         )}
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Vergunningen meten geplande of toegelaten werken, niet het aantal effectief voltooide woningen.
+          Vergunningen meten geplande of toegelaten werken, niet het aantal effectief voltooide woningen. {HOUSING_SOURCE_METADATA.buildingPermits.municipalityReconciliationNote}
         </p>
       </div>
 
