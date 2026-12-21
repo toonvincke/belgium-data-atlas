@@ -311,6 +311,10 @@ def permit_rows(ws):
         yield row
 
 def parse_permits(municipalities, current_ids, municipality_geo):
+    province_code_by_name = {
+        normalise_province(value["province"]): value["provinceCode"]
+        for value in municipality_geo.values() if value.get("provinceCode")
+    }
     annual_path = download(PERMITS_ANNUAL_URL, "building-permits-annual.xlsx")
     monthly_path = download(PERMITS_MONTHLY_URL, "building-permits-monthly.xlsx")
     annual_wb = load_workbook(annual_path, read_only=True, data_only=True)
@@ -326,11 +330,17 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         iterator = permit_rows(ws)
         first = next(iterator)
         headers, code_col, year_col, month_col, metric_cols, header_row = first
+        lower_headers = [header.lower() for header in headers]
+        place_col = lower_headers.index("place") if "place" in lower_headers else None
         for row in iterator:
             code = as_code(row[code_col] if len(row) > code_col else None)
             year = as_int(row[year_col] if len(row) > year_col else None)
             if not code or year is None:
                 continue
+            if level == 3 and place_col is not None:
+                mapped_province = province_code_by_name.get(normalise_province(row[place_col]))
+                if mapped_province:
+                    code = mapped_province
             metrics = {metric: as_number(row[col] if len(row) > col else None) for metric, col in zip(PERMIT_METRICS, metric_cols)}
             annual.setdefault(code, {})[str(year)] = metrics
             if level == 5:
@@ -366,12 +376,18 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         headers, code_col, year_col, month_col, metric_cols, header_row = first
         if month_col is None:
             raise RuntimeError("Monthly building-permit sheet has no Month column")
+        lower_headers = [header.lower() for header in headers]
+        place_col = lower_headers.index("place") if "place" in lower_headers else None
         for row in iterator:
             code = as_code(row[code_col] if len(row) > code_col else None)
             year = as_int(row[year_col] if len(row) > year_col else None)
             month = as_int(row[month_col] if len(row) > month_col else None)
             if not code or year != 2026 or month is None:
                 continue
+            if level == 3 and place_col is not None:
+                mapped_province = province_code_by_name.get(normalise_province(row[place_col]))
+                if mapped_province:
+                    code = mapped_province
             metrics = {metric: as_number(row[col] if len(row) > col else None) for metric, col in zip(PERMIT_METRICS, metric_cols)}
             if level == 5:
                 if code not in current_ids:
@@ -463,12 +479,15 @@ def parse_permits(municipalities, current_ids, municipality_geo):
         },
     }
 
-def parse_real_estate(municipalities, current_ids):
+def parse_real_estate(municipalities, current_ids, municipality_geo):
+    province_code_by_name = {
+        normalise_province(value["province"]): value["provinceCode"]
+        for value in municipality_geo.values() if value.get("provinceCode")
+    }
     path = download(REAL_ESTATE_URL, "real-estate-sales.xlsx")
     wb = load_workbook(path, read_only=True, data_only=True)
     annual = {}
-    latest_quarter_key = None
-    latest_quarter_geographies = {}
+    quarter_data = defaultdict(dict)
     annual_codes = defaultdict(set)
     annual_sums = defaultdict(int)
     annual_belgium = {}
@@ -502,6 +521,8 @@ def parse_real_estate(municipalities, current_ids):
                 "p75": as_number(row[idx["ms_p_75"]]) if "ms_p_75" in idx else None,
             }
             name = clean_text(row[idx["cd_refnis_nl"]]) if "cd_refnis_nl" in idx else code
+            if level == 3:
+                code = province_code_by_name.get(normalise_province(name), code)
             geography_meta[code] = {"level": level, "name": name}
             if level == 5 and code not in current_ids:
                 raise RuntimeError(f"Unexpected municipality code {code} in real-estate dataset")
@@ -514,11 +535,7 @@ def parse_real_estate(municipalities, current_ids):
                     annual_belgium[(year, property_type)] = stats["transactions"]
             elif period.startswith("Q") and period[1:].isdigit():
                 key = (year, int(period[1:]))
-                if latest_quarter_key is None or key > latest_quarter_key:
-                    latest_quarter_key = key
-                    latest_quarter_geographies = {}
-                if key == latest_quarter_key:
-                    latest_quarter_geographies.setdefault(code, {})[property_type] = stats
+                quarter_data[key].setdefault(code, {})[property_type] = stats
                 if level == 5:
                     quarter_codes[(year, period, property_type)].add(code)
                     quarter_sums[(year, period, property_type)] += stats["transactions"] or 0
@@ -535,8 +552,10 @@ def parse_real_estate(municipalities, current_ids):
         official = annual_belgium.get((year, property_type))
         if official is None or municipal_sum != official:
             raise RuntimeError(f"Real-estate annual transaction reconciliation failed: {year} {property_type} {municipal_sum} != {official}")
-    if latest_quarter_key is None:
+    if not quarter_data:
         raise RuntimeError("No quarterly real-estate data found")
+    latest_quarter_key = max(quarter_data)
+    latest_quarter_geographies = quarter_data[latest_quarter_key]
     latest_year, latest_q = latest_quarter_key
     latest_period = f"Q{latest_q}"
     for property_type in PROPERTY_TYPES.values():
@@ -569,13 +588,11 @@ def parse_real_estate(municipalities, current_ids):
         },
     }
 
-def classify_census_geo(code, label, province_codes, current_ids, year, map_2018_to_2019, map_2019_to_2025):
+def classify_census_geo(code, label, province_code_by_name, province_codes, current_ids, year, map_2018_to_2019, map_2019_to_2025):
     if code == "01000":
         return "belgium", code
     if code in {"02000", "03000", "04000"}:
         return "region", code
-    if code in province_codes:
-        return "province", code
     label_norm = normalise(label)
     if "duitstalige gemeenschap" in label_norm or "communaute germanophone" in label_norm:
         return "community", "germanSpeaking"
@@ -583,6 +600,11 @@ def classify_census_geo(code, label, province_codes, current_ids, year, map_2018
         return "community", "flemish"
     if "franse gemeenschap" in label_norm or "communaute francaise" in label_norm:
         return "community", "french"
+    province_name_code = province_code_by_name.get(normalise_province(label))
+    if province_name_code:
+        return "province", province_name_code
+    if code in province_codes:
+        return "province", code
     community_codes = {"03001": "germanSpeaking", "20001": "flemish", "20002": "french"}
     if code in community_codes:
         return "community", community_codes[code]
@@ -594,7 +616,7 @@ def classify_census_geo(code, label, province_codes, current_ids, year, map_2018
         return "province", code
     return None, None
 
-def parse_census_workbook(path, table_type, municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_codes):
+def parse_census_workbook(path, table_type, municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_code_by_name, province_codes):
     wb = load_workbook(path, read_only=True, data_only=True)
     geographies = {}
     communities = {}
@@ -623,7 +645,7 @@ def parse_census_workbook(path, table_type, municipalities, current_ids, map_201
             label = clean_text(row[label_col] if len(row) > label_col else "")
             values = {headers[i]: as_int(row[i] if len(row) > i else None) for i in category_cols}
             total = as_int(row[total_col] if len(row) > total_col else None)
-            level, key = classify_census_geo(code, label, province_codes, current_ids, year, map_2018_to_2019, map_2019_to_2025)
+            level, key = classify_census_geo(code, label, province_code_by_name, province_codes, current_ids, year, map_2018_to_2019, map_2019_to_2025)
             if level is None:
                 continue
             if level == "municipality":
@@ -664,12 +686,16 @@ def parse_census_workbook(path, table_type, municipalities, current_ids, map_201
 def parse_census(municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, municipality_geo):
     ownership_path = download(CENSUS_OWNERSHIP_URL, "census-ownership.xlsx")
     occupancy_path = download(CENSUS_OCCUPANCY_URL, "census-occupancy.xlsx")
+    province_code_by_name = {
+        normalise_province(value["province"]): value["provinceCode"]
+        for value in municipality_geo.values() if value.get("provinceCode")
+    }
     province_codes = {value["provinceCode"] for value in municipality_geo.values() if value["provinceCode"]}
     tenure_geos, tenure_communities = parse_census_workbook(
-        ownership_path, "tenure", municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_codes
+        ownership_path, "tenure", municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_code_by_name, province_codes
     )
     occupancy_geos, occupancy_communities = parse_census_workbook(
-        occupancy_path, "occupancy", municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_codes
+        occupancy_path, "occupancy", municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, province_code_by_name, province_codes
     )
     geographies = tenure_geos
     for code, geo in occupancy_geos.items():
@@ -714,7 +740,7 @@ def main():
     municipalities, current_ids, map_2018_to_2019, map_2019_to_2025 = load_reference()
     stock, municipality_geo = parse_building_stock(municipalities, current_ids)
     permits = parse_permits(municipalities, current_ids, municipality_geo)
-    real_estate = parse_real_estate(municipalities, current_ids)
+    real_estate = parse_real_estate(municipalities, current_ids, municipality_geo)
     census = parse_census(municipalities, current_ids, map_2018_to_2019, map_2019_to_2025, municipality_geo)
     OUT.mkdir(parents=True, exist_ok=True)
     write_json(OUT / "statbel-building-stock-2023-2026.json", stock)
