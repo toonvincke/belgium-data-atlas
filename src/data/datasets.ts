@@ -396,6 +396,7 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Bron bijgewerkt 18 oktober 2026",
     license: "CC0 1.0 — vrij herbruikbaar.",
     sourceUrl: "https://opendata.infrabel.be/explore/dataset/operationele-punten-van-het-netwerk/information/",
+    sourceUpdatedAt: "2026-10-18",
   },
   {
     id: "infrabel-lines",
@@ -411,6 +412,7 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Bron bijgewerkt 15 juni 2026",
     license: "CC0 1.0 — vrij herbruikbaar.",
     sourceUrl: "https://opendata.infrabel.be/explore/dataset/geosporen/information/",
+    sourceUpdatedAt: "2026-06-15",
   },
   {
     id: "belgian-transit-stops",
