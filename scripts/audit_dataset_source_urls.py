@@ -22,6 +22,16 @@ USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
+IMPORTER_USER_AGENTS = {
+    "statbel-nationality-population": "BelgiumInsight-data-ingestion/1.0",
+    "statbel-population-origin": "BelgiumInsight-data-ingestion/1.0",
+    "statbel-population-movement": "Belgium-Data-Atlas-data-import/1.0",
+    "statbel-nationality-acquisitions": "Mozilla/5.0 (compatible; BelgiumInsightDataImport/1.0)",
+    "statbel-building-permits": "Belgium-Data-Atlas-Statbel-Importer/1.0",
+    "statbel-census-housing": "Belgium-Data-Atlas-Statbel-Importer/1.0",
+    "statbel-cadastral-building-stock": "Belgium-Data-Atlas-Statbel-Importer/1.0",
+    "statbel-real-estate-prices": "Belgium-Data-Atlas-Statbel-Importer/1.0",
+}
 FILE_EXTENSIONS = {".xlsx", ".xlsm", ".xls", ".pdf", ".zip", ".csv", ".txt", ".json", ".xml", ".geojson"}
 
 
@@ -103,10 +113,13 @@ def request_source(url: str, entries: list[dict]) -> dict:
     extension = Path(parsed.path).suffix.casefold()
     is_file = extension in FILE_EXTENSIONS
     session = requests.Session()
+    dataset_id = entries[0]["id"] if entries else ""
+    request_user_agent = IMPORTER_USER_AGENTS.get(dataset_id, USER_AGENT)
     session.headers.update({
-        "User-Agent": USER_AGENT,
+        "User-Agent": request_user_agent,
         "Accept": "text/html,application/xhtml+xml,application/pdf,application/json,*/*",
     })
+    result["requestUserAgent"] = request_user_agent
     result = {
         "url": url,
         "datasets": entries,
