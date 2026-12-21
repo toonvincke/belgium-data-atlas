@@ -75,6 +75,65 @@ for key, view_id in VIEWS.items():
     except Exception as exc:
         record["requests"]["page_error"] = repr(exc)
 
+    # be.STAT initially renders the highest geographic level (Region). Its
+    # context-menu action can expand the hierarchy one level at a time. Try
+    # expanding to the lowest level exposed by the source before exporting.
+    working_html = page.text if "page" in locals() else ""
+    for depth in range(3):
+        if not working_html:
+            break
+        match = re.search(
+            r'<a[^>]+onclick="[^"]*PrimeFaces\\.ab\\(\\{s:&quot;([^&]+)&quot;[^"]*?'
+            r'EXPAND_ALL[^"]*?level&quot;,value:&quot;([^&]+)&quot;[^"]*?\\}\\);return false;"',
+            working_html,
+            re.I,
+        )
+        if not match:
+            break
+        source_id, level = match.groups()
+        table_match = re.search(r'<form id="table_form1".*?</form>', working_html, re.S)
+        view_state_match = re.search(r'<input[^>]+name="javax\\.faces\\.ViewState"[^>]+value="([^"]+)"', table_match.group(0) if table_match else "")
+        if not view_state_match:
+            record.setdefault("expansion", []).append({"level": level, "error": "table view-state not found"})
+            break
+        payload = {
+            "javax.faces.partial.ajax": "true",
+            "javax.faces.source": source_id,
+            "javax.faces.partial.execute": "table_form1",
+            "javax.faces.partial.render": "navigation-form crosstable viewInfoLabel sidemenu-form:sidemenu-form-tab:clearForm",
+            source_id: source_id,
+            "actionType": "NAVIGATE",
+            "action": "EXPAND_ALL",
+            "level": level,
+            "table_form1_SUBMIT": "1",
+            "javax.faces.ViewState": view_state_match.group(1),
+        }
+        try:
+            ajax = session.post(
+                page_url,
+                data=payload,
+                headers={"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"},
+                timeout=90,
+            )
+            record.setdefault("expansion", []).append({
+                "level": level,
+                "status": ajax.status_code,
+                "content_type": ajax.headers.get("content-type"),
+                "preview": ajax.text[:1200],
+            })
+            if ajax.status_code != 200:
+                break
+            updated = re.search(r'<update id="crosstable"><!\\[CDATA\\[(.*?)\\]\\]></update>', ajax.text, re.S)
+            if updated:
+                working_html = updated.group(1)
+            else:
+                record["expansion"][-1]["error"] = "No crosstable update returned"
+                break
+            (OUT / f"{key}-expanded-{depth + 1}.html").write_text(working_html, encoding="utf-8")
+        except Exception as exc:
+            record.setdefault("expansion", []).append({"level": level, "error": repr(exc)})
+            break
+
     endpoints = {
         "view_metadata": f"api/views/{view_id}",
         "csv": f"api/views/{view_id}/result/CSV",
