@@ -1,0 +1,33 @@
+name: Probe Statbel population-by-origin downloads
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_statbel_population_origin.py"
+      - ".github/workflows/probe-statbel-population-origin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source-inspection dependencies
+        run: python -m pip install --disable-pip-version-check requests openpyxl
+      - name: Resolve official downloads and inspect workbook schemas
+        run: python scripts/probe_statbel_population_origin.py
+      - name: Upload source page, workbooks and schema report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-population-origin-source-probe
+          path: statbel-population-origin-probe/
+          if-no-files-found: error
+          retention-days: 7
