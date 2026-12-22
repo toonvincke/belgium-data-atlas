@@ -2,18 +2,23 @@ name: Import Statbel cadastral land-area data
 
 on:
   pull_request:
+    types: [opened]
     paths:
       - "scripts/ingest_statbel_cadastral_land_area.py"
       - ".github/workflows/import-statbel-cadastral-land-area.yml"
       - "src/data/generated/statbel-cadastral-land-area-2018-2026.json"
   workflow_dispatch:
 
+concurrency:
+  group: statbel-cadastral-land-area-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   import:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,7 +34,7 @@ jobs:
       - name: Download, import and validate official Statbel data
         run: python scripts/ingest_statbel_cadastral_land_area.py
       - name: Commit generated dataset to the PR branch
-        if: github.event_name == 'pull_request'
+        if: github.ref_name != 'main'
         env:
           BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
