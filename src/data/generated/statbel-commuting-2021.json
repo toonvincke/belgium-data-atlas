@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "datasetId": "statbel-census-commuting-2021",
+    "title": "Census 2021 — werkende bevolking naar verblijfplaats en gemeente van tewerkstelling",
+    "publisher": "Statbel",
+    "sourcePageUrl": "https://statbel.fgov.be/nl/themas/bevolking/arbeidsmarkt/werkgelegenheid",
+    "sourceWorkbookUrl": "https://statbel.fgov.be/sites/default/files/files/documents/Census2021/T01_BE_LPW_REFNIS_07JAN25_NL.xlsx",
+    "crosswalkUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/Nuts/Note%20REFNIS-NUTS%202025-NL.pdf",
+    "methodologyUrl": "https://statbel.fgov.be/sites/default/files/files/documents/Census2021/CENSUS_LM_methodology_BE_NL.pdf",
+    "license": "Statbel Open Data-licentie; hergebruik met bronvermelding.",
+    "licenseUrl": "https://statbel.fgov.be/sites/default/files/files/opendata/Licence%20open%20data_NL.pdf",
+    "attribution": "Bron: Statbel, Census 2021.",
+    "referenceYear": 2021,
+    "referencePeriod": "1 januari 2021",
+    "municipalityCount": 565,
+    "sourceMunicipalityCount": 581,
+    "workplaceInBelgiumTotal": 4812359,
+    "workplaceAssignedToMunicipality": 4781157,
+    "workplaceNotAssignedToMunicipality": 31202,
+    "workplaceMunicipalityCoveragePercent": 99.3516,
+    "methodologyNote": "De werkplaats wordt in de Census in hoofdzaak gekoppeld aan de vestiging waar de werknemer geregistreerd is; dit hoeft niet de dagelijkse fysieke werkplek te zijn.",
+    "limitation": "Een eenmalige Census-snapshot voor 2021; geen jaarlijkse tijdreeks. Werkplaatsen die niet op gemeentelijk niveau zijn toegewezen worden niet verdeeld."
+  },
+  "municipalities": []
+}
