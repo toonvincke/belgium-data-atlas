@@ -45,6 +45,8 @@ jobs:
             echo "Generated dataset is unchanged."
           else
             git commit -m "Add validated Statbel cadastral land-area data"
+            git fetch origin "$BRANCH"
+            git pull --rebase origin "$BRANCH"
             git push origin "HEAD:$BRANCH"
           fi
       - name: Upload import validation summary
