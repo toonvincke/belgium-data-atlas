@@ -62,7 +62,7 @@ describe("Statbel cadastral land-area dataset", () => {
         ? ({
           "Vlaams Gewest": "Vlaanderen",
           "Waals Gewest": "Wallonië",
-          "Brussels Hoofdstedelijk Gewest": "Brussels Hoofdstedelijk Gewest",
+          "Brussels Hoofdstedelijk Gewest": "Brussel",
         } as Record<string, string>)[comparison.geography]
         : comparison.geography;
       const municipality = municipalities.find((item) =>
