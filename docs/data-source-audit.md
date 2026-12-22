@@ -259,3 +259,18 @@ The integrated audit workflow (run [50855440289](https://github.com/toonvincke/b
 - **1 source limitation:** the Police Safety Monitor 2024 page returned HTTP 403 and a publisher maintenance notice. Keep the official URL; recheck after the announced maintenance window. This is not evidence that the underlying dataset has been withdrawn.
 
 The indicator metadata audit covered 32 unique indicators. All have labels, units, definitions, source tags and reference years. The unemployment series explicitly labels 2026 as partial through October. Percentage descriptions were clarified to state their denominators. The separate visual production route/accessibility audit remains outstanding.
+
+
+## Statbel — cadastral land occupancy and area by municipality
+
+- Official theme: https://statbel.fgov.be/nl/themas/bouwen-wonen/bodembezetting-volgens-het-kadasterregister
+- Municipal workbook: https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.6%20Bodembezetting%20volgens%20het%20Kadasterregister/Bodembezetting%20volgens%20het%20Kadaster%20opp%20per%20gemeente.xlsx
+- Province comparator: be.STAT view `a9d38c56-1d35-4d18-b1cc-00a43b17dfe7`; region comparator: `98d704f1-0a0a-40ee-8945-dd5453eddd7c`. The first be.STAT view is province-level, not municipal; the workbook supplies the municipal rows.
+- Source update date: 18 November 2026 (be.STAT publication metadata); imported 22 December 2026.
+- Coverage: 565 current REFNIS municipalities × 31 categories = 17,515 rows. Source years 1983–2026; 1992 and 2006 are absent. The generated product file intentionally includes the comparable 2018–2026 series only.
+- Measures: parcel count, taxable area (ha), non-taxable area (ha), total area (ha), and total-area share (‰). Blank source values remain null.
+- Validation: 565/565 municipality codes; exactly 31 categories per municipality; 19,645 complete arithmetic checks passed, with 695 subtotal checks skipped only where source components are blank; zero arithmetic failures. All 65 numeric 2026 province/region comparisons reconcile within 0.001 ha (maximum absolute difference 0.0005 ha).
+- Methodology: total administrative area through 2017 uses the historical cadastral register; from 2018 it uses CADGIS. From 2018, the coastal strip between the sea wall and low-water line is included in non-cadastral area for ten coastal municipalities.
+- Interpretation: this is an administrative cadastral classification, not satellite-derived land cover or a direct building-footprint measure. Do not mix it with the separate cadastral-income workbook.
+- Reuse: Statbel Open Data terms permit free commercial and non-commercial reuse with attribution and notice of modifications.
+- Presentation: municipality profile context and province/region/Belgium comparisons; no new map layer. German-speaking Community totals are derived transparently from its nine municipalities.
