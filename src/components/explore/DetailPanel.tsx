@@ -900,7 +900,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
                   <p className="mt-0.5 text-xs font-medium tabular-nums">{formatValue({ decimals: 1 }, item.share)}%</p>
                   <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted-foreground">{item.explanation}</p>
                 </dd>
-              </dl>
+              </div>
             ))}
             <div className="col-span-2 rounded-sm border border-border bg-card p-3">
               <dt className="text-xs text-muted-foreground">Grijze druk</dt>
@@ -912,7 +912,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
                 </p>
               </dd>
             </div>
-          </div>
+          </dl>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {AGE_COMPOSITION_METADATA.definition} Percentages gebruiken de totale gemeentelijke bevolking als noemer. De groep 80+ is een deelverzameling van 65+ en mag dus niet bij die groep worden opgeteld.
           </p>
