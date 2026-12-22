@@ -92,18 +92,34 @@ export function getVehicleFleetMunicipalSummary(
   if (!vehicleFleet.years.includes(year)) return undefined;
   const values = vehicleFleet.data[municipalityId]?.[String(year)];
   const population = populationOnJanuaryFirst(municipalityId, year);
-  if (!values || population === undefined || typeof values.passengerCars !== "number") return undefined;
+  if (!values || population === undefined) return undefined;
+  const {
+    passengerCars,
+    goodsVehicles,
+    agriculturalTractors,
+    specialVehicles,
+    motorcycles,
+    trailers,
+  } = values;
+  if (
+    typeof passengerCars !== "number"
+    || typeof goodsVehicles !== "number"
+    || typeof agriculturalTractors !== "number"
+    || typeof specialVehicles !== "number"
+    || typeof motorcycles !== "number"
+    || typeof trailers !== "number"
+  ) return undefined;
 
   return {
     municipalityId,
     year,
-    passengerCars: values.passengerCars,
-    passengerCarsPer1000: (values.passengerCars / population) * 1000,
-    goodsVehicles: values.goodsVehicles,
-    agriculturalTractors: values.agriculturalTractors,
-    specialVehicles: values.specialVehicles,
-    motorcycles: values.motorcycles,
-    trailers: values.trailers,
+    passengerCars,
+    passengerCarsPer1000: (passengerCars / population) * 1000,
+    goodsVehicles,
+    agriculturalTractors,
+    specialVehicles,
+    motorcycles,
+    trailers,
   };
 }
 
