@@ -1,0 +1,43 @@
+name: Probe Statbel household car ownership
+
+on:
+  push:
+    branches:
+      - "probe/statbel-household-car-ownership"
+    paths:
+      - "scripts/probe_statbel_household_car_ownership.py"
+      - ".github/workflows/probe-statbel-household-car-ownership.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: statbel-household-car-ownership-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook dependencies
+        run: python -m pip install openpyxl==3.1.5 requests
+      - name: Download and inspect Statbel workbook
+        run: python scripts/probe_statbel_household_car_ownership.py
+      - name: Upload source workbook and probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-household-car-ownership-probe
+          path: |
+            artifacts/TF_CAR_HHTYPE_MUNTY.xlsx
+            artifacts/statbel-household-car-ownership-probe.json
+          if-no-files-found: warn
+          retention-days: 14
