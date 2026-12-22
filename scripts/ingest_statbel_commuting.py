@@ -14,7 +14,7 @@ PROBE_SCRIPT = ROOT / "scripts/probe_statbel_commuting_matrix.py"
 PROBE_DIR = ROOT / "statbel-commuting-matrix-probe"
 OUTPUT = ROOT / "src/data/generated/statbel-commuting-2021.json"
 
-SOURCE_PAGE = "https://statbel.fgov.be/nl/themas/bevolking/arbeidsmarkt/werkgelegenheid"
+SOURCE_PAGE = "https://statbel.fgov.be/de/themen/zensus/arbeitsmarkt/berufliche-stellung"
 SOURCE_WORKBOOK = (
     "https://statbel.fgov.be/sites/default/files/files/documents/"
     "Census2021/T01_BE_LPW_REFNIS_07JAN25_NL.xlsx"
