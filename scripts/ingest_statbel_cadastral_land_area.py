@@ -163,6 +163,8 @@ def main() -> None:
     province_sums: dict[tuple[str, str], float] = defaultdict(float)
     region_sums: dict[tuple[str, str], float] = defaultdict(float)
     arithmetic_failures: list[dict[str, Any]] = []
+    arithmetic_skipped = Counter()
+    arithmetic_check_count = 0
     data_rows = 0
 
     for row in ws.iter_rows(min_row=3, values_only=True):
@@ -234,8 +236,12 @@ def main() -> None:
             )
             for name, actual, parts in checks:
                 if actual is None or any(part is None for part in parts):
+                    if name in ("unbuilt_subcategories", "built_subcategories"):
+                        arithmetic_skipped[name] += 1
+                        continue  # Keep blank source categories null; do not infer zero.
                     arithmetic_failures.append({"municipality": code, "year": year, "check": name, "reason": "missing source value"})
                     continue
+                arithmetic_check_count += 1
                 expected = sum(float(part) for part in parts)
                 if abs(actual - expected) > 0.001:
                     arithmetic_failures.append({"municipality": code, "year": year, "check": name, "actual": actual, "expected": expected})
@@ -313,7 +319,8 @@ def main() -> None:
             "categories": len(categories),
             "rows": data_rows,
             "rowsPerMunicipality": 31,
-            "arithmeticChecks": len(current_codes) * len(IMPORTED_YEARS) * 4,
+            "arithmeticChecks": arithmetic_check_count,
+            "arithmeticSkippedDueToNullSourceValues": dict(arithmetic_skipped),
             "arithmeticFailures": len(arithmetic_failures),
         },
         "reconciliation2026": {
