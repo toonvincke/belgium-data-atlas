@@ -78,6 +78,9 @@ describe("Belgium Insight data modules", () => {
         } else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") {
           const propertyType = ind.id === "medianHousePrice" ? "allHouses" : "apartments";
           expect(actualYears).toEqual(expectedYears.filter((year) => typeof getRealEstateAnnual(m.id, propertyType, year)?.median === "number"));
+        } else if (ind.id === "netCommutingBalance" || ind.id === "localWorkplaceShare") {
+          expect(expectedYears).toEqual([2021]);
+          expect(actualYears).toEqual([2021]);
         } else {
           expect(actualYears).toEqual(expectedYears);
         }
@@ -100,6 +103,7 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "activeVatEnterprises") expect(expectedYears).toEqual([2025]);
         else if (ind.id === "carsPer1000") expect(expectedYears).toEqual([...VEHICLE_FLEET_YEARS]);
         else if (ind.id === "householdsWithoutCarPct" || ind.id === "carsPerHousehold") expect(expectedYears).toEqual(Array.from({ length: 9 }, (_, index) => 2017 + index));
+        else if (ind.id === "netCommutingBalance" || ind.id === "localWorkplaceShare") expect(expectedYears).toEqual([2021]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -257,11 +261,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly forty-four validated datasets", () => {
+  it("has unique dataset identifiers and exactly forty-six validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(45);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(46);
   });
 
   it("covers all nine sources in the catalogue", () => {

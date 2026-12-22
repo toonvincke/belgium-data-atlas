@@ -9,6 +9,7 @@ import { PopulationMovementContext } from "@/components/common/PopulationMovemen
 import HousingContext from "@/components/explore/HousingContext";
 import CadastralLandAreaContext from "@/components/explore/CadastralLandAreaContext";
 import VehicleFleetContext from "@/components/explore/VehicleFleetContext";
+import CommutingContext from "@/components/explore/CommutingContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { TransitAttribution } from "@/components/common/TransitAttribution";
 import { SectionLabel } from "@/components/common/Panel";
@@ -1020,6 +1021,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
 
       <HousingContext municipality={m} />
       <CadastralLandAreaContext municipality={m} />
+      <CommutingContext municipality={m} />
       <VehicleFleetContext municipality={m} />
 
       <section>
