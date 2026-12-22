@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Probe Statbel municipal agriculture Tab B2 workbooks and comparison tables."""
+"""Validate Statbel municipal agriculture tables against current REFNIS geography."""
 from __future__ import annotations
 
 import hashlib
@@ -8,7 +8,7 @@ import re
 import unicodedata
 import urllib.error
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,27 +22,59 @@ BASE = (
     "https://statbel.fgov.be/sites/default/files/files/documents/"
     "landbouw/8.1%20Land-%20en%20tuinbouwbedrijven/"
 )
-PAGE_URL = "https://statbel.fgov.be/de/themen/landwirtschaft-fischerei/landwirtschafts-und-gartenbaubetriebe"
-CURRENT_CODES = {
-    str(item["id"]).zfill(5)
-    for item in json.loads((ROOT / "src/data/generated/municipalities.json").read_text(encoding="utf-8"))
-}
+PAGE_URL = "https://statbel.fgov.be/nl/themas/landbouw-visserij/landbouw-en-tuinbouwbedrijven"
 YEARS = list(range(2015, 2026))
-PREVIEW_ROWS = 30
-PREVIEW_COLUMNS = 24
+VARIABLE_PATTERN = re.compile(r"^[A-Z]\\d{6}$")
+KEY_VARIABLES = ("H010000", "C000001", "A100000", "A200000", "A600000")
+
+# Same official 2019 and 2025 REFNIS change crosswalk as the validated
+# Statbel population importer. Historical values are summed only when all
+# predecessor municipalities have a published numeric value.
+MAP_2018_TO_2019: dict[str, str] = {}
+MERGERS_2019 = {
+    "45068": ["45017", "45057"],
+    "44085": ["44072", "44080", "44036"],
+    "72042": ["72040", "71047"],
+    "72043": ["72025", "72029"],
+    "12041": ["12030", "12034"],
+    "44083": ["44011", "44049"],
+    "44084": ["44001", "44029"],
+}
+for new_code, old_codes in MERGERS_2019.items():
+    for old_code in old_codes:
+        MAP_2018_TO_2019[old_code] = new_code
+MAP_2018_TO_2019.update({
+    "55022": "58001", "56011": "58002", "56085": "58003",
+    "56087": "58004", "52063": "55085", "52043": "55086",
+    "55010": "51067", "55039": "51068", "55023": "51069",
+    "54007": "57096", "54010": "57097",
+})
+MAP_2019_TO_2025: dict[str, str] = {}
+MERGERS_2025 = {
+    "11002": ["11002", "11007"],
+    "23106": ["23023", "23024", "23032"],
+    "37021": ["37012", "37018"],
+    "37022": ["37007", "37015"],
+    "44086": ["44012", "44048"],
+    "44087": ["44034", "44073"],
+    "44088": ["44040", "44043"],
+    "46029": ["46014", "44045"],
+    "46030": ["46003", "46013", "11056"],
+    "71071": ["71069", "71057"],
+    "71072": ["71022", "73040"],
+    "73110": ["73006", "73032"],
+    "73111": ["73009", "73083"],
+    "82039": ["82003", "82005"],
+}
+for new_code, old_codes in MERGERS_2025.items():
+    for old_code in old_codes:
+        MAP_2019_TO_2025[old_code] = new_code
 
 def normalise(value: Any) -> str:
     text = unicodedata.normalize("NFKD", str(value or "").strip().casefold())
     return "".join(char for char in text if char.isalnum())
 
-def json_value(value: Any) -> Any:
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    if hasattr(value, "isoformat"):
-        return value.isoformat()
-    return str(value)
-
-def municipality_code(value: Any) -> str | None:
+def as_code(value: Any) -> str | None:
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, float) and value.is_integer():
@@ -50,250 +82,266 @@ def municipality_code(value: Any) -> str | None:
     text = str(value).strip()
     if text.endswith(".0"):
         text = text[:-2]
-    if not text.isdigit() or len(text) > 5:
-        return None
-    code = text.zfill(5)
-    return code if len(code) == 5 else None
+    return text.zfill(5) if text.isdigit() and len(text) <= 5 else None
 
-def download(url: str, filename: str) -> dict[str, Any]:
+def current_code(source_code: str, year: int) -> str:
+    code = source_code
+    if year <= 2018:
+        code = MAP_2018_TO_2019.get(code, code)
+        code = MAP_2019_TO_2025.get(code, code)
+    elif year <= 2024:
+        code = MAP_2019_TO_2025.get(code, code)
+    return code
+
+def as_number(value: Any) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip()
+    if not text or text in {"-", " -", ":", " :", "…"}:
+        return None
+    text = text.replace(" ", "")
+    if "," in text and "." in text:
+        text = text.replace(".", "").replace(",", ".") if text.rfind(",") > text.rfind(".") else text.replace(",", "")
+    elif "," in text:
+        text = text.replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+def download(url: str, filename: str) -> Path:
     TMP.mkdir(parents=True, exist_ok=True)
     path = TMP / filename
     request = urllib.request.Request(url, headers={
-        "User-Agent": "Belgium-Data-Atlas-Statbel-Agriculture-Probe/1.0",
+        "User-Agent": "Belgium-Data-Atlas-Statbel-Agriculture-Probe/2.0",
         "Accept": "*/*",
     })
-    try:
-        with urllib.request.urlopen(request, timeout=180) as response, path.open("wb") as output:
-            output.write(response.read())
-        if path.stat().st_size < 1000:
-            return {"url": url, "status": "unexpected-small-file", "sizeBytes": path.stat().st_size}
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        return {"url": url, "status": "downloaded", "path": str(path), "sizeBytes": path.stat().st_size, "sha256": digest}
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
-        return {"url": url, "status": "download-failed", "error": str(error)}
+    with urllib.request.urlopen(request, timeout=180) as response, path.open("wb") as output:
+        output.write(response.read())
+    if path.stat().st_size < 1000:
+        raise RuntimeError(f"Unexpectedly small workbook: {filename}")
+    return path
 
-def find_code_header(rows: list[tuple[Any, ...]]) -> tuple[int, int] | None:
+def read_workbook(path: Path) -> tuple[list[tuple[Any, ...]], dict[str, str]]:
+    if path.suffix.lower() == ".xls":
+        import xlrd
+        wb = xlrd.open_workbook(str(path), on_demand=True)
+        main = next(s for s in wb.sheets() if "TAB-B-2" in s.name)
+        rows = [tuple(main.row_values(i)) for i in range(main.nrows)]
+        labels = {}
+        reduced = next((s for s in wb.sheets() if "gereduceerde" in normalise(s.name)), None)
+        if reduced:
+            for i in range(reduced.nrows):
+                row = reduced.row_values(i)
+                code = str(row[0]).strip() if row else ""
+                if VARIABLE_PATTERN.fullmatch(code):
+                    labels[code] = next((str(v).strip() for v in row[2:] if v not in (None, "")), "")
+        wb.release_resources()
+        return rows, labels
+    wb = load_workbook(path, read_only=True, data_only=True)
+    main = next(ws for ws in wb.worksheets if "TAB-B-2" in ws.title)
+    rows = [tuple(row) for row in main.iter_rows(values_only=True)]
+    labels = {}
+    reduced = next((ws for ws in wb.worksheets if "gereduceerde" in normalise(ws.title)), None)
+    if reduced:
+        for row in reduced.iter_rows(values_only=True):
+            code = str(row[0] or "").strip() if row else ""
+            if VARIABLE_PATTERN.fullmatch(code):
+                labels[code] = next((str(v).strip() for v in row[2:] if v not in (None, "")), "")
+    wb.close()
+    return rows, labels
+
+def inspect_year(year: int, current_codes: set[str], municipality_meta: dict[str, dict[str, str]]) -> dict[str, Any]:
+    extension = "xls" if year <= 2017 else "xlsx"
+    filename = f"DBREF-L05-{year}-TAB-B-2-NL.{extension}"
+    url = BASE + filename
+    path = download(url, filename)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    rows, labels = read_workbook(path)
+
+    header_index = None
+    variable_columns: dict[int, str] = {}
     for row_index, row in enumerate(rows[:30]):
-        for column_index, value in enumerate(row):
-            token = normalise(value)
-            if "refnis" in token or token in {"nis", "niscode", "codenis", "codeins", "inscode", "nisnummer", "gemeentecode"}:
-                return row_index, column_index
-            if "nis" in token and "code" in token:
-                return row_index, column_index
-    return None
+        found = {i: str(value).strip() for i, value in enumerate(row) if VARIABLE_PATTERN.fullmatch(str(value).strip())}
+        if len(found) >= 10:
+            header_index, variable_columns = row_index, found
+            break
+    if header_index is None:
+        raise RuntimeError(f"{year}: could not find variable-code header row")
 
-def find_code_column_by_values(rows: list[tuple[Any, ...]]) -> int | None:
-    width = max((len(row) for row in rows), default=0)
-    counts = [set() for _ in range(width)]
-    for row in rows:
-        for column_index, value in enumerate(row):
-            code = municipality_code(value)
-            if code in CURRENT_CODES:
-                counts[column_index].add(code)
-    candidates = [(len(values), column_index) for column_index, values in enumerate(counts)]
-    best_count, best_column = max(candidates, default=(0, 0))
-    return best_column if best_count >= 100 else None
-
-def find_variable_code_row(rows: list[tuple[Any, ...]]) -> tuple[int, list[dict[str, Any]]] | None:
-    pattern = re.compile(r"^[A-Z]\d{6}$")
-    best_index = None
-    best_codes: list[dict[str, Any]] = []
-    for row_index, row in enumerate(rows[:30]):
-        codes = [
-            {"column": column_index + 1, "code": str(value).strip()}
-            for column_index, value in enumerate(row)
-            if pattern.fullmatch(str(value).strip())
-        ]
-        if len(codes) > len(best_codes):
-            best_index, best_codes = row_index, codes
-    return (best_index, best_codes) if len(best_codes) >= 5 else None
-
-def extract_variable_catalogue(rows: list[tuple[Any, ...]], sheet_name: str) -> list[dict[str, str]]:
-    if "gereduceerde" not in normalise(sheet_name) and "reduced" not in normalise(sheet_name):
-        return []
-    pattern = re.compile(r"^[A-Z]\d{6}$")
-    catalogue = []
-    for row in rows:
-        if not row:
+    source_rows: dict[str, dict[str, float | None]] = {}
+    source_names: dict[str, str] = {}
+    for row in rows[header_index + 1:]:
+        source_code = as_code(row[0] if row else None)
+        if not source_code:
             continue
-        code = str(row[0] or "").strip()
-        if not pattern.fullmatch(code):
+        if source_code == "99999":
             continue
-        label = next((str(value).strip() for value in row[2:] if value is not None and str(value).strip()), None)
-        if not label and len(row) > 1 and row[1] is not None:
-            label = str(row[1]).strip()
-        catalogue.append({"code": code, "label": label or ""})
-    return catalogue
-
-def inspect_rows(sheet_name: str, max_row: int, max_column: int, rows: list[tuple[Any, ...]]) -> dict[str, Any]:
-    preview_rows = [tuple(row) for row in rows[:PREVIEW_ROWS]]
-    preview = [
-        {"row": index + 1, "values": [json_value(value) for value in row[:PREVIEW_COLUMNS]]}
-        for index, row in enumerate(preview_rows)
-    ]
-
-    code_header = find_code_header(preview_rows)
-    code_column = code_header[1] if code_header else find_code_column_by_values(rows)
-    detection_method = "header" if code_header else "value-match" if code_column is not None else None
-    data_start = code_header[0] + 1 if code_header else 0
-
-    variable_row = find_variable_code_row(preview_rows)
-    variable_row_index = variable_row[0] if variable_row else None
-    variable_codes_used = variable_row[1] if variable_row else []
-    variable_header_values = preview_rows[variable_row_index] if variable_row_index is not None else ()
-
-    coverage = None
-    if code_column is not None:
-        codes = []
-        numeric_stats: dict[int, dict[str, Any]] = {}
-        for row in rows[data_start:]:
-            code = municipality_code(row[code_column] if len(row) > code_column else None)
-            if not code:
-                continue
-            codes.append(code)
-            for column_index, value in enumerate(row):
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    stat = numeric_stats.setdefault(column_index, {"numeric": 0, "min": value, "max": value})
-                    stat["numeric"] += 1
-                    stat["min"] = min(stat["min"], value)
-                    stat["max"] = max(stat["max"], value)
-        counts = Counter(codes)
-        unique_codes = set(counts)
-        numeric_columns = []
-        for column_index, stat in sorted(numeric_stats.items()):
-            header = variable_header_values[column_index] if column_index < len(variable_header_values) else None
-            numeric_columns.append({"index": column_index + 1, "header": json_value(header), **stat})
-        coverage = {
-            "detectionMethod": detection_method,
-            "headerRow": code_header[0] + 1 if code_header else None,
-            "codeColumn": code_column + 1,
-            "codeHeader": json_value(preview_rows[code_header[0]][code_column]) if code_header else None,
-            "municipalityRows": len(codes),
-            "uniqueCodes": len(unique_codes),
-            "matchedCurrentCodes": len(unique_codes & CURRENT_CODES),
-            "missingCurrentCodes": sorted(CURRENT_CODES - unique_codes),
-            "unexpectedCodes": sorted(unique_codes - CURRENT_CODES),
-            "duplicateCodes": {code: count for code, count in sorted(counts.items()) if count > 1},
-            "numericColumns": numeric_columns[:80],
+        target = current_code(source_code, year)
+        if target not in current_codes:
+            raise RuntimeError(f"{year}: unexpected source municipality {source_code} -> {target}")
+        if source_code in source_rows:
+            raise RuntimeError(f"{year}: duplicate source municipality code {source_code}")
+        source_names[source_code] = str(row[1] or "").strip() if len(row) > 1 else ""
+        source_rows[source_code] = {
+            variable: as_number(row[column] if len(row) > column else None)
+            for column, variable in variable_columns.items()
         }
 
+    grouped: dict[str, list[dict[str, float | None]]] = defaultdict(list)
+    for source_code, values in source_rows.items():
+        grouped[current_code(source_code, year)].append(values)
+    missing_targets = sorted(current_codes - set(grouped))
+    unexpected_targets = sorted(set(grouped) - current_codes)
+    if missing_targets or unexpected_targets or len(grouped) != len(current_codes):
+        raise RuntimeError(
+            f"{year}: REFNIS crosswalk did not resolve exactly 565 municipalities; "
+            f"missing={missing_targets[:20]}, unexpected={unexpected_targets[:20]}"
+        )
+
+    aggregate: dict[str, dict[str, float | None]] = {}
+    for target, parts in grouped.items():
+        aggregate[target] = {}
+        for variable in variable_columns.values():
+            values = [part.get(variable) for part in parts]
+            aggregate[target][variable] = sum(values) if all(value is not None for value in values) else None
+
+    coverage = {}
+    for variable in variable_columns.values():
+        values = [aggregate[code][variable] for code in current_codes]
+        coverage[variable] = {
+            "label": labels.get(variable, ""),
+            "numericMunicipalities": sum(value is not None for value in values),
+            "missingMunicipalities": sum(value is None for value in values),
+        }
     return {
-        "sheetName": sheet_name,
-        "maxRow": max_row,
-        "maxColumn": max_column,
-        "preview": preview,
-        "codeCoverage": coverage,
-        "variableCodeRow": variable_row_index + 1 if variable_row_index is not None else None,
-        "variableCodesUsed": variable_codes_used,
-        "variableCatalogue": extract_variable_catalogue(rows, sheet_name),
+        "year": year,
+        "url": url,
+        "sha256": digest,
+        "sourceMunicipalityRows": len(source_rows),
+        "currentMunicipalityCoverage": len(aggregate),
+        "historicalCodesAggregated": len(source_rows) - len(aggregate),
+        "variables": coverage,
+        "data": aggregate,
     }
 
-def inspect_sheet(ws) -> dict[str, Any]:
+def inspect_tab_a(path: Path) -> tuple[dict[str, dict[str, float | None]], dict[str, int]]:
+    wb = load_workbook(path, read_only=True, data_only=True)
+    ws = next(ws for ws in wb.worksheets if "TAB-A" in ws.title)
     rows = [tuple(row) for row in ws.iter_rows(values_only=True)]
-    return inspect_rows(ws.title, ws.max_row, ws.max_column, rows)
-
-def inspect_xls_sheet(sheet) -> dict[str, Any]:
-    rows = [tuple(sheet.row_values(row)) for row in range(sheet.nrows)]
-    return inspect_rows(sheet.name, sheet.nrows, sheet.ncols, rows)
-
-def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
-    if file_info.get("status") != "downloaded":
-        return file_info
-    path = Path(file_info["path"])
-    try:
-        if path.suffix.lower() == ".xls":
-            import xlrd
-            wb = xlrd.open_workbook(str(path), on_demand=True)
-            sheets = [inspect_xls_sheet(sheet) for sheet in wb.sheets()]
-            properties = {"format": "xls"}
-            sheet_names = wb.sheet_names()
-            wb.release_resources()
-        else:
-            wb = load_workbook(path, read_only=True, data_only=True)
-            properties = {
-                "title": wb.properties.title,
-                "subject": wb.properties.subject,
-                "creator": wb.properties.creator,
-                "created": json_value(wb.properties.created),
-                "modified": json_value(wb.properties.modified),
-                "format": "xlsx",
+    geography_columns: dict[str, int] = {}
+    for row in rows[:30]:
+        for index, value in enumerate(row):
+            token = normalise(value)
+            if token == "belgie":
+                geography_columns["Belgium"] = index
+            elif token == "vlaamsgewest":
+                geography_columns["Flanders"] = index
+            elif token in {"brusselsgewesthoofdstad", "brusselsgewest"}:
+                geography_columns["Brussels"] = index
+            elif token == "waalsgewest":
+                geography_columns["Wallonia"] = index
+            elif token.startswith("provincie"):
+                province = str(value).strip().replace("Provincie ", "")
+                geography_columns["province:" + normalise(province)] = index
+    official: dict[str, dict[str, float | None]] = {}
+    for row in rows:
+        code = str(row[0] or "").strip() if row else ""
+        if VARIABLE_PATTERN.fullmatch(code):
+            official[code] = {
+                geo: as_number(row[column] if len(row) > column else None)
+                for geo, column in geography_columns.items()
             }
-            sheets = [inspect_sheet(ws) for ws in wb.worksheets]
-            sheet_names = wb.sheetnames
-            wb.close()
-        catalogue = {
-            entry["code"]: entry["label"]
-            for sheet in sheets
-            for entry in sheet.get("variableCatalogue", [])
-        }
-        used_codes = [
-            {"code": entry["code"], "column": entry["column"], "label": catalogue.get(entry["code"], "")}
-            for sheet in sheets
-            for entry in sheet.get("variableCodesUsed", [])
-        ]
-        best_coverage = max(
-            (sheet.get("codeCoverage") for sheet in sheets if sheet.get("codeCoverage")),
-            key=lambda item: item["matchedCurrentCodes"],
-            default=None,
-        )
-        return {
-            **{key: value for key, value in file_info.items() if key != "path"},
-            "workbookProperties": properties,
-            "sheetNames": sheet_names,
-            "sheets": sheets,
-            "bestMunicipalCoverage": best_coverage,
-            "variableCatalogueUsed": used_codes,
-            "variableCatalogueCount": len(catalogue),
-        }
-    except Exception as error:
-        return {**{key: value for key, value in file_info.items() if key != "path"}, "inspectionError": repr(error)}
+    wb.close()
+    return official, geography_columns
 
 def main() -> None:
-    if len(CURRENT_CODES) != 565:
-        raise RuntimeError(f"Expected 565 current municipality codes, found {len(CURRENT_CODES)}")
+    municipalities = json.loads((ROOT / "src/data/generated/municipalities.json").read_text(encoding="utf-8"))
+    municipality_meta = {
+        str(item["id"]).zfill(5): {
+            "name": item["name"],
+            "province": str(item.get("province") or ""),
+            "region": str(item.get("region") or ""),
+        }
+        for item in municipalities
+    }
+    current_codes = set(municipality_meta)
+    if len(current_codes) != 565:
+        raise RuntimeError(f"Expected 565 current municipality codes, found {len(current_codes)}")
 
-    files = []
-    for year in YEARS:
-        extension = "xls" if year <= 2017 else "xlsx"
-        filename = f"DBREF-L05-{year}-TAB-B-2-NL.{extension}"
-        files.append(inspect_workbook(download(BASE + filename, filename)))
+    annual = [inspect_year(year, current_codes, municipality_meta) for year in YEARS]
+    current = annual[-1]
+    tab_a_path = download(BASE + "DBREF-L05-2025-TAB-A-NL.xlsx", "DBREF-L05-2025-TAB-A-NL.xlsx")
+    official, geography_columns = inspect_tab_a(tab_a_path)
 
-    comparison_files = []
-    for filename in (
-        "DBREF-L05-2025-TAB-A-NL.xlsx",
-        "DBREF-L05-2025-TAB-B-1-NL.xlsx",
-    ):
-        comparison_files.append(inspect_workbook(download(BASE + filename, filename)))
+    comparisons = []
+    for variable, municipalities_by_code in current["data"].items():
+        if variable not in official:
+            continue
+        for geo in ("Belgium", "Flanders", "Wallonia", "Brussels"):
+            members = [
+                code for code, meta in municipality_meta.items()
+                if geo == "Belgium" or meta["region"] == {
+                    "Flanders": "Vlaanderen",
+                    "Wallonia": "Wallonië",
+                    "Brussels": "Brussel",
+                }[geo]
+            ]
+            values = [municipalities_by_code[code] for code in members]
+            official_value = official[variable].get(geo)
+            if official_value is None or any(value is None for value in values):
+                comparisons.append({
+                    "variable": variable, "geography": geo,
+                    "status": "incomplete-municipal-values",
+                    "missingMunicipalities": sum(value is None for value in values),
+                    "officialValue": official_value,
+                })
+            else:
+                municipal_sum = sum(values)
+                comparisons.append({
+                    "variable": variable, "geography": geo,
+                    "status": "match" if abs(municipal_sum - official_value) < 0.000001 else "mismatch",
+                    "municipalSum": municipal_sum,
+                    "officialValue": official_value,
+                    "difference": municipal_sum - official_value,
+                })
 
-    # Keep the year explicit in each workbook record before calculating the summary.
-    for year, item in zip(YEARS, files):
-        item["year"] = year
-
-    report = {
-        "probe": "Statbel agriculture Tab B2 municipal coverage and schema",
-        "sourcePageUrl": PAGE_URL,
-        "sourceBaseUrl": BASE,
-        "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "currentMunicipalityCount": len(CURRENT_CODES),
-        "yearsProbed": YEARS,
-        "municipalTabB2": files,
-        "comparisonTabAAndB1": comparison_files,
-        "summary": {
-            "downloadedB2Workbooks": sum(item.get("status") == "downloaded" for item in files),
-            "yearsWithFullCurrentMunicipalityCoverage": [
-                item.get("year")
-                for item in files
-                if item.get("bestMunicipalCoverage")
-                and item["bestMunicipalCoverage"]["matchedCurrentCodes"] == 565
-                and not item["bestMunicipalCoverage"]["missingCurrentCodes"]
-                and not item["bestMunicipalCoverage"]["unexpectedCodes"]
-            ],
+    summary = {
+        "downloadedB2Workbooks": len(annual),
+        "allYearsMapTo565CurrentMunicipalities": all(item["currentMunicipalityCoverage"] == 565 for item in annual),
+        "years": [{
+            "year": item["year"],
+            "sourceMunicipalityRows": item["sourceMunicipalityRows"],
+            "currentMunicipalityCoverage": item["currentMunicipalityCoverage"],
+            "historicalCodesAggregated": item["historicalCodesAggregated"],
+            "keyVariableCoverage": {
+                variable: item["variables"].get(variable)
+                for variable in KEY_VARIABLES
+            },
+        } for item in annual],
+        "2025TabAComparisons": {
+            "count": len(comparisons),
+            "matches": sum(item["status"] == "match" for item in comparisons),
+            "mismatches": sum(item["status"] == "mismatch" for item in comparisons),
+            "incomplete": sum(item["status"] == "incomplete-municipal-values" for item in comparisons),
+            "details": comparisons,
         },
+        "tabAAvailableGeographies": sorted(geography_columns),
     }
 
+    report = {
+        "probe": "Statbel agriculture Tab B2, historical REFNIS harmonisation and Tab A reconciliation",
+        "sourcePageUrl": PAGE_URL,
+        "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "currentMunicipalityCount": 565,
+        "annualResults": annual,
+        "summary": summary,
+    }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"Probe report written to {OUT.relative_to(ROOT)} ({OUT.stat().st_size:,} bytes)")
 
 if __name__ == "__main__":
