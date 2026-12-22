@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize]
     paths:
       - "scripts/probe_statbel_vehicle_fleet.py"
+      - "scripts/ingest_statbel_vehicle_fleet.py"
       - ".github/workflows/probe-statbel-vehicle-fleet.yml"
   workflow_dispatch:
 
@@ -13,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probe:
@@ -21,6 +22,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -28,6 +31,8 @@ jobs:
         run: python -m pip install --disable-pip-version-check xlrd
       - name: Harmonise municipal vehicle-fleet data and reconcile national totals
         run: python scripts/probe_statbel_vehicle_fleet.py
+      - name: Build production municipal dataset
+        run: python scripts/ingest_statbel_vehicle_fleet.py
       - name: Require complete municipal passenger-car and fleet coverage
         run: |
           python - <<'PY'
@@ -41,16 +46,26 @@ jobs:
               raise SystemExit("Passenger-car counts are not available for all 565 municipalities in every year.")
           if not summary["allYearsPassengerCarsNationallyReconciled"]:
               raise SystemExit("Municipal passenger-car counts plus the explicit unknown-registration row do not reconcile to Statbel's national totals.")
-          # Other vehicle categories contain source blanks for some municipalities.
-          # Keep those cells visible in the report; passenger-car coverage is the
-          # core check for this source probe. National residuals are reviewed separately
-          # against unassigned source rows before an implementation decision.
+          # The importer separately checks the six included categories. Other categories
+          # with unavailable municipality values are deliberately excluded from the product.
           PY
-      - name: Upload source probe report
+      - name: Commit generated dataset to the pull request branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-vehicle-fleet-2016-2026.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated Statbel municipal vehicle-fleet data"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
+      - name: Upload source probe and generated dataset
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: statbel-vehicle-fleet-probe
-          path: artifacts/statbel-vehicle-fleet-probe.json
+          path: |
+            artifacts/statbel-vehicle-fleet-probe.json
+            src/data/generated/statbel-vehicle-fleet-2016-2026.json
           if-no-files-found: warn
           retention-days: 14
