@@ -263,8 +263,12 @@ def parse_year_block(
             **values,
         }
 
-    unmapped_sums = {
-        key: sum(row["values"][key] for row in unmapped_rows if row["values"][key] is not None)
+    unknown_rows = [
+        row for row in unmapped_rows
+        if "onbekend" in normalise(" ".join(row["locationFields"]))
+    ]
+    unknown_sums = {
+        key: sum(row["values"][key] for row in unknown_rows if row["values"][key] is not None)
         for key in CATEGORY_KEYS.values()
     }
     coverage = {}
@@ -283,15 +287,19 @@ def parse_year_block(
             "numericMunicipalities": 565 - missing_count,
             "missingMunicipalities": missing_count,
         }
+        unknown_value = unknown_sums.get(key, 0.0)
+        reconciled_sum = known_sum + unknown_value
         comparisons[key] = {
             "status": (
                 "incomplete" if missing_count
-                else "match" if official_value is not None and abs(known_sum - official_value) < 0.000001
+                else "match" if official_value is not None and abs(reconciled_sum - official_value) < 0.000001
                 else "mismatch"
             ),
             "municipalSum": known_sum,
+            "unknownMunicipalityValue": unknown_value,
+            "municipalPlusUnknownSum": reconciled_sum,
             "officialNationalTotal": official_value,
-            "difference": None if official_value is None else known_sum - official_value,
+            "difference": None if official_value is None else reconciled_sum - official_value,
             "missingMunicipalities": missing_count,
         }
 
@@ -307,7 +315,8 @@ def parse_year_block(
         "coverage": coverage,
         "nationalComparisons": comparisons,
         "unmappedRows": unmapped_rows,
-        "unmappedSums": unmapped_sums,
+        "unknownRows": unknown_rows,
+        "unknownMunicipalitySums": unknown_sums,
         "municipalData": municipal_data,
     }
 
@@ -382,6 +391,10 @@ def main() -> None:
             item["coverage"]["passengerCars"]["numericMunicipalities"] == 565
             for item in results
         ),
+        "allYearsPassengerCarsNationallyReconciled": all(
+            item["nationalComparisons"]["passengerCars"]["status"] == "match"
+            for item in results
+        ),
         "allYearsVehicleFleetFullyCovered": all(
             item["coverage"]["vehicleFleetTotal"]["numericMunicipalities"] == 565
             for item in results
@@ -389,8 +402,12 @@ def main() -> None:
         "unmappedRowsByYear": {
             str(item["year"]): {
                 "count": len(item["unmappedRows"]),
-                "sums": item["unmappedSums"],
-                "preview": item["unmappedRows"][:10],
+                "unknownRows": item["unknownRows"],
+                "unknownMunicipalitySums": item["unknownMunicipalitySums"],
+                "otherUnmappedRows": [
+                    row for row in item["unmappedRows"]
+                    if row not in item["unknownRows"]
+                ][:5],
             }
             for item in results
         },
