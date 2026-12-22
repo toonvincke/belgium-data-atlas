@@ -1,5 +1,6 @@
 import type { DataSource, Dataset, SourceId } from "./types";
 import { CADASTRAL_LAND_AREA_SOURCE_METADATA } from "./cadastral-land-area";
+import { VEHICLE_FLEET_METADATA } from "./vehicle-fleet";
 
 /**
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
@@ -16,7 +17,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "43 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "44 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -680,6 +681,22 @@ const DATASETS: Dataset[] = [
     retrievedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.retrievedAt,
     sourceUpdatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt,
     sourceUpdateDetails: [{ source: "be.STAT provincie- en gewestaggregaten", updatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt }],
+  },
+  {
+    id: "statbel-vehicle-fleet",
+    title: "Voertuigenpark per gemeente",
+    source: "statbel",
+    theme: "Mobiliteit",
+    description: "Jaarlijkse gemeentelijke aantallen personenwagens, voertuigen voor goederenvervoer, landbouwtrekkers, speciale voertuigen, motorfietsen en aanhangwagens op 1 augustus, 2016–2026. De zes opgenomen categorieën hebben volledige dekking voor de 565 huidige gemeenten en sluiten nationaal exact aan wanneer de afzonderlijke bronrij 'onbekend' wordt meegeteld. Categorieën met ontbrekende gemeentewaarden zijn niet opgenomen; de bron levert geen gemeentelijke brandstofverdeling.",
+    granularity: "565 huidige gemeenten; niet-toegewezen registraties afzonderlijk op Belgisch niveau",
+    expectedFormat: "XLS → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Kaart · Personenwagens per 1.000 inwoners", "Gemeenteprofiel · Mobiliteit en voertuigenpark", "Statistieken · Voertuigenpark"],
+    status: "validated",
+    referencePeriod: "1 augustus 2016–2026",
+    license: VEHICLE_FLEET_METADATA.license,
+    sourceUrl: VEHICLE_FLEET_METADATA.sourcePageUrl,
+    retrievedAt: VEHICLE_FLEET_METADATA.retrievedAt,
   },
 ];
 
