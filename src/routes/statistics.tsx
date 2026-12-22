@@ -492,21 +492,21 @@ function StatisticsPage() {
               {labourGeographies.map(({ label, geography }) => (
                 <div key={label} className="rounded-sm border border-border bg-card p-3">
                   <p className="mb-2 text-xs font-semibold">{label}</p>
-                  <div className="space-y-2">
+                  <dl className="space-y-2">
                     {LABOUR_MARKET_METRICS.map((metric) => {
                       const series = getLabourMarketSeries(metric.id, geography);
                       const latest = series.at(-1)?.value;
                       return (
-                        <div key={metric.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                          <div>
-                            <div className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</div>
-                            <div className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest)}%</div>
-                          </div>
-                          <Sparkline series={series} />
+                        <div key={metric.id} className="space-y-0.5">
+                          <dt className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</dt>
+                          <dd className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest)}%</span>
+                            <Sparkline series={series} />
+                          </dd>
                         </div>
                       );
                     })}
-                  </div>
+                  </dl>
                 </div>
               ))}
             </div>
@@ -523,28 +523,28 @@ function StatisticsPage() {
               {businessSurvivalGeographies.map(({ geography, region }) => (
                 <div key={geography.id} className="rounded-sm border border-border bg-card p-3">
                   <p className="mb-2 text-xs font-semibold">{geography.name}</p>
-                  <div className="space-y-3">
+                  <dl className="space-y-3">
                     {BUSINESS_SURVIVAL_HORIZONS.map((horizon) => {
                       const series = getBusinessSurvivalSeries(horizon.id, geography);
                       const latest = series.at(-1);
                       const regionSeries = getBusinessSurvivalSeries(horizon.id, region);
                       const regionLatest = regionSeries.at(-1);
                       return (
-                        <div key={horizon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                          <div>
-                            <div className="text-xs text-muted-foreground">{horizon.label} · cohort {latest?.year}</div>
-                            <div className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</div>
-                            {geography.level === "province" && regionLatest && (
-                              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
-                                {region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
-                              </p>
-                            )}
-                          </div>
-                          <Sparkline series={series} />
+                        <div key={horizon.id} className="space-y-0.5">
+                          <dt className="text-xs text-muted-foreground">{horizon.label} · cohort {latest?.year}</dt>
+                          <dd className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</span>
+                            <Sparkline series={series} />
+                          </dd>
+                          {geography.level === "province" && regionLatest && (
+                            <dd className="text-[0.6875rem] text-muted-foreground">
+                              {region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
+                            </dd>
+                          )}
                         </div>
                       );
                     })}
-                  </div>
+                  </dl>
                 </div>
               ))}
             </div>
