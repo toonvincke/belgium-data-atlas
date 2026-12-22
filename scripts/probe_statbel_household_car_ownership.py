@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
-import requests
+import urllib.request
 
 SOURCE_URL = (
     "https://statbel.fgov.be/sites/default/files/files/opendata/"
@@ -32,17 +32,26 @@ def clean(value: Any) -> Any:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    response = requests.get(
+    request = urllib.request.Request(
         SOURCE_URL,
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; BelgiumInsightDataProbe/1.0)",
-            "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*",
+            "User-Agent": "Belgium-Data-Atlas-Statbel-Household-Car-Probe/1.0",
+            "Accept": "*/*",
+            "Referer": SOURCE_PAGE_URL,
         },
-        timeout=180,
     )
-    response.raise_for_status()
-    WORKBOOK_PATH.write_bytes(response.content)
-    digest = hashlib.sha256(response.content).hexdigest()
+    with urllib.request.urlopen(request, timeout=180) as response:
+        payload = response.read()
+        download_metadata = {
+            "httpStatus": getattr(response, "status", 200),
+            "contentType": response.headers.get("Content-Type"),
+            "contentLength": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+    if len(payload) < 1000:
+        raise RuntimeError(f"Unexpectedly small Statbel workbook download: {len(payload)} bytes")
+    WORKBOOK_PATH.write_bytes(payload)
+    digest = download_metadata["sha256"]
 
     workbook = openpyxl.load_workbook(WORKBOOK_PATH, data_only=True, read_only=True)
     sheets = []
@@ -72,12 +81,7 @@ def main() -> None:
         "sourcePageUrl": SOURCE_PAGE_URL,
         "sourceUrl": SOURCE_URL,
         "retrievedAt": datetime.now().astimezone().isoformat(),
-        "download": {
-            "httpStatus": response.status_code,
-            "contentType": response.headers.get("Content-Type"),
-            "contentLength": len(response.content),
-            "sha256": digest,
-        },
+        "download": download_metadata,
         "workbook": {
             "sheetNames": workbook.sheetnames,
             "sheets": sheets,
@@ -86,7 +90,7 @@ def main() -> None:
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "source": SOURCE_URL,
-        "bytes": len(response.content),
+        "bytes": len(payload),
         "sha256": digest,
         "sheets": [{"name": s["name"], "rows": s["maxRow"], "columns": s["maxColumn"]} for s in sheets],
         "report": str(REPORT_PATH),
