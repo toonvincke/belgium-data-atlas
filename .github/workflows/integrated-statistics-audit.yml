@@ -1,0 +1,82 @@
+name: Integrated statistics source and production browser audit
+
+on:
+  pull_request:
+    paths:
+      - "scripts/audit_dataset_source_urls.py"
+      - "scripts/smoke_test_production.py"
+      - ".github/workflows/integrated-statistics-audit.yml"
+      - "src/data/datasets.ts"
+      - "docs/INTEGRATED_STATISTICS_AUDIT.md"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_dataset_source_urls.py"
+      - "scripts/smoke_test_production.py"
+      - ".github/workflows/integrated-statistics-audit.yml"
+      - "src/data/datasets.ts"
+      - "docs/INTEGRATED_STATISTICS_AUDIT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-url-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser and audit dependencies
+        run: |
+          python -m pip install --disable-pip-version-check requests playwright
+          python -m playwright install --with-deps chromium
+      - name: Audit every distinct catalogue source URL
+        run: python scripts/audit_dataset_source_urls.py
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install application dependencies for indicator metadata audit
+        run: bun install --frozen-lockfile
+      - name: Audit indicator definitions, units and reference periods
+        run: bun run scripts/audit_indicator_metadata.ts
+      - name: Upload source URL audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-statistics-source-url-audit
+          path: |
+            audit-artifacts/dataset-source-url-audit.json
+            audit-artifacts/indicator-metadata-audit.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  production-browser-smoke:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser and accessibility audit dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+          npm install --no-save axe-core
+      - name: Smoke test deployed production routes in Chromium
+        env:
+          PRODUCTION_URL: https://belgium-data-atlas.toonv12.workers.dev
+        run: python scripts/smoke_test_production.py
+      - name: Upload production browser and accessibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-statistics-production-browser-audit
+          path: audit-artifacts/production-browser-smoke.json
+          if-no-files-found: warn
+          retention-days: 14

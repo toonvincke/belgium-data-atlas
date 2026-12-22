@@ -1,7 +1,7 @@
 # Integrated statistics quality audit
 
 **Status:** In progress  
-**Audit baseline:** `main` at `63a825cc38a6e9d83a491bc8f6ed4546f75af131` (21 December 2026; refreshed transit feeds and final audit status)  
+**Audit baseline:** `main` at `a67d6e5d2b8fbc819d2b13100e13922b4459d4a0` (21 December 2026; PR #57 merged, 42 catalogue records)  
 **Scope:** the five completed implementation domains: economy and prosperity, education, crime and public safety, migration and asylum, and housing and real estate.
 
 This audit follows the geographic, denominator, source-attribution and methodology rules in [the statistics roadmap](./STATISTICS_ROADMAP.md). It does not redesign the interface, add map layers, or replace source-specific validation with a single superficial check.
@@ -10,12 +10,12 @@ This audit follows the geographic, denominator, source-attribution and methodolo
 
 **Completed**
 
-- The runtime catalogue contains **41 dataset records** with 41 unique identifiers.
-- All 41 records are marked `validated`; the existing catalogue test asserts this count and identifier uniqueness.
-- All 41 records have a title, source, theme, description, geographic granularity, expected format/cadence, at least one product feed, reference period, licence statement and HTTPS source URL.
+- The runtime catalogue contains **42 dataset records** with 42 unique identifiers.
+- All 42 records are marked `validated`; the existing catalogue test asserts this count and identifier uniqueness.
+- All 42 records have a title, source, theme, description, geographic granularity, expected format/cadence, at least one product feed, reference period, licence statement and HTTPS source URL.
 - Every dataset references one of the nine registered source records.
 - Added a regression test that checks the completeness of each catalogue record and resolves its source metadata.
-- Corrected the README, which still said 37 datasets after the housing implementation brought the catalogue to 41.
+- Corrected the README, which still said 37 datasets after the housing implementation brought the catalogue to 41; PR #57 later brought it to 42.
 
 ## Pass 2 — domain regression coverage
 
@@ -44,13 +44,13 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 - [x] Review official publisher-level reuse terms for all nine registered sources. The review distinguishes Statbel/NGI CC BY 4.0, Infrabel CC0, Belgian Mobility CC BY 4.0, Eurostat reuse with source/third-party exceptions, RVA reuse with source/date conditions, IBZ election open-data terms, and Federal Police/DVZ-CGRS reports for which no separate blanket open licence was identified. NGI boundary attribution and the transit feed's daily source cadence versus the app's manual snapshot refresh are clarified. [Detailed evidence](./data-source-audit.md).
 
 - [x] Review operator-specific public-transport reuse terms and implement operator/date attribution in the map legend and municipality detail panel. De Lijn's free-reuse licence, STIB/MIVB's specific terms and LETEC's Belgian Mobility default CC BY 4.0 terms are recorded separately. The importer now preserves per-operator feed update dates in the generated metadata. The older STIB terms remain a documented legal caveat pending confirmation that the 2026 portal terms supersede them. [Detailed evidence](./data-source-audit.md).
-- [ ] Validate all 40 distinct dataset-specific source URLs against their exact current source pages/downloads. Some publisher pages block automated readers and must be checked through a browser/download workflow; a successful historical importer run is evidence of a past download, not proof that every current link is still valid.
+- [x] Validate all 41 distinct dataset-specific source URLs against their exact current source pages/downloads. Automated audit run 50855440289 verified 30 HTML source pages and 10 direct files using the corresponding importer user agents and file signatures. One Police Safety Monitor 2024 page remains temporarily unavailable (HTTP 403 with a publisher maintenance notice); this is recorded as a source limitation, not treated as a broken URL.
 - [x] Add optional structured per-dataset `retrievedAt`, `sourceUpdatedAt` and `sourceUpdateDetails` fields. PR #54 merged to `main` as `8f9f570`; it records the 21 December 2026 transit snapshot retrieval and the individual De Lijn/MIVB-STIB/LETEC feed update dates, plus the published Infrabel update dates (18 October and 15 June 2026). Unknown dates remain unset; never infer them from reference periods or Git commits.
 - [x] Cross-check current 565-municipality/NIS-code uniqueness and domain coverage/suppression rules. Evidence includes domain tests for 565 coverage in education, road safety, nationality/origin/movement and household series; the housing importer fails on missing/extra municipal codes for building stock, permits, real estate and Census, with an additional runtime regression test for stock/Census coverage. Source-suppressed values remain null.
 - [x] Verify geographic aggregation semantics and documented exceptions: income and demographic aggregates are reconciled; migration and nationality tests distinguish province, region, Belgium and valid German-speaking Community coverage; housing importers preserve directly published aggregates and explicitly report source differences; real-estate medians are never derived from municipal medians; Brussels is not assigned to a Community. Evidence is in the domain test suites and import scripts.
 - [ ] Finish a route-by-route presentation review of units, statistical populations, denominators, reference periods, methodology breaks and partial-year/quarter labels, including the comparison view. Static route-head review found and corrected a stale root Open Graph description that called all values illustrative prototype data; the remaining indicator-level visual review still requires a real browser.
 - [x] Compact source-attribution labels now link to the relevant official publisher portal; dataset fiche links remain dataset-specific. Domain views expose definitions and key limitations where relevant. Source-link contract is regression-tested.
-- [ ] Finish a route-by-route manual review of all indicator-specific definitions and limitations, especially any context-only or non-municipal series.
+- [x] Manually review all 32 indicator-specific definitions and limitations, including context-only or non-municipal series. All 32 have explicit labels, units, definitions, source tags and reference years; percentage denominators are stated; the unemployment 2026 partial period is labelled through October.
 - [x] Run the complete test suite and Worker-compatible production build on the final audit PR head; both GitHub Actions validation runs passed.
 - [ ] Complete production route/deep-link, responsive, accessibility and source-attribution smoke checks separately from CI. This requires a real browser session against the deployed Worker; GitHub CI alone is not evidence.
 - [ ] Confirm the Cloudflare PR-preview failure reason or verify the merged `main` deployment independently; the Cloudflare dashboard build detail was inaccessible during this audit.
@@ -61,9 +61,9 @@ The existing tests cover domain-specific definitions and arithmetic, municipalit
 ## Final status update — 21 December 2026
 
 - PR #50 completed the transit operator attribution gap. The map legend and municipality detail panel now show each operator's source and feed update date, with direct links to the relevant licence/terms. The importer preserves the feed metadata for future snapshots. The successful main-branch refresh commit `0606e5e` retrieved the new snapshot on 21 December 2026; De Lijn's feed date is now 20 December, MIVB/STIB 7 December, and LETEC/TEC 15 December.
-- A catalogue review enumerated **41 dataset records and 40 distinct dataset-specific source URLs**. Direct official HTML source pages and be.STAT tables were reachable where the publisher permits automated page access. Several Statbel pages present bot challenges and several XLSX/PDF downloads cannot be rendered by the browser reader; this is not evidence that the files are broken. Existing import workflows and source-specific validation provide evidence of successful prior downloads, but the remaining links still require a real-browser/download check before marking every individual URL verified.
+- A catalogue review enumerated **42 dataset records and 41 distinct dataset-specific source URLs**. Audit run 50855440289 verified 30 HTML pages and 10 direct XLSX/PDF files using the corresponding importer user agents and file signatures. The sole exception is the Police Safety Monitor 2024 page (HTTP 403 with a publisher maintenance notice); this is recorded as a temporary source limitation and must be rechecked after maintenance.
 - The catalogue does not consistently expose structured per-dataset retrieval and source-update timestamps, even though several generated datasets preserve importer-level retrieval metadata. Do not infer update dates from the reference period or Git commit date.
-- **Not complete:** the Cloudflare main-branch build now succeeds; only the PR-preview integration checks remain failed. Production browser smoke checks (routes, direct refresh/deep links, mobile layout, accessibility and visible source attribution) remain outstanding, as does confirmation of the active production version after any new Wrangler deployment.
+- **Not complete:** production browser smoke checks (routes, direct refresh/deep links, mobile layout, municipality selection, layer toggles, keyboard access, accessibility and visible source attribution) remain outstanding, as does confirmation of the active production version. New GitHub Actions runs on PR #61 are currently failing immediately before any job steps start and provide no logs; latest changes are therefore not revalidated.
 
 
 ## Live URL and presentation review — 21 December 2026
@@ -77,4 +77,18 @@ A static review of every file-based route's page metadata found that the root Op
 
 ## Structured catalogue provenance — 21 December 2026
 
-PR [#54](https://github.com/toonvincke/belgium-data-atlas/pull/54) was merged to `main` as commit `8f9f570799b0cf89086446250fbe213926159eef`. The `Dataset` contract now supports optional exact retrieval timestamps, publisher-supplied update timestamps and per-publisher update records for multi-feed datasets. Current evidence-backed values are populated for the Belgian Mobility transit snapshot and the two Infrabel datasets. Missing metadata stays absent; no date is inferred from a reference period, import commit or source cadence. The remaining URL audit is still open.
+PR [#54](https://github.com/toonvincke/belgium-data-atlas/pull/54) was merged to `main` as commit `8f9f570799b0cf89086446250fbe213926159eef`. The `Dataset` contract now supports optional exact retrieval timestamps, publisher-supplied update timestamps and per-publisher update records for multi-feed datasets. Current evidence-backed values are populated for the Belgian Mobility transit snapshot, the two Infrabel datasets, and Statbel's 2025 active VAT-enterprise snapshot (source updated 2026-10-19; exact retrieval recorded 2026-12-21). Missing metadata stays absent; no date is inferred from a reference period, import commit or source cadence. The 41-URL source audit is complete with one documented publisher-maintenance exception (Police Safety Monitor 2024).
+
+
+## Additional validated dataset — Statbel active VAT-enterprise snapshot (21 December 2026)
+
+PR [#57](https://github.com/toonvincke/belgium-data-atlas/pull/57) adds the 31 December 2025 active VAT-registered enterprise snapshot for all 565 municipalities. Its source publication timestamp is `2026-10-19T08:55:55.895Z`; exact importer retrieval timestamp is `2026-12-21T16:38:45.825499+00:00`. The source definition is by registered head-office location, under NACE-BEL 2025; it is not a branch/workplace count or an annual time series. The Belgium total includes 16,837 foreign/unknown head-office units outside municipal/regional coverage. The historical annual VAT series remains deferred. See the dataset fiche in #24 and PR #57.
+
+## Source inventory count after PR #57
+
+The catalogue now contains **42 dataset records and 41 distinct `sourceUrl` values** (one election XML endpoint is shared by two records). The route-by-route source audit must cover each distinct URL once and keep dataset-level definitions/licences separate where a portal is shared.
+
+
+## Audit automation staged — PR #61
+
+PR [#61](https://github.com/toonvincke/belgium-data-atlas/pull/61) adds a reproducible source audit, indicator metadata report and production Playwright smoke/accessibility workflow. Source audit run [50855440289](https://github.com/toonvincke/belgium-data-atlas/actions/runs/50855440289) verified 30 source pages and 10 direct files; the sole exception is the Police Safety Monitor page, which currently displays a publisher maintenance notice. The 32-indicator metadata report found no missing fields; the partial-year unemployment label is explicit. Production browser checks still await merge and an available Actions runner. Subsequent GitHub Actions runs on this branch have failed immediately without starting any job steps or producing logs; do not treat those as passing validation.

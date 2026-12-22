@@ -117,7 +117,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Armoederisico (ADI)",
     unit: "%",
     decimals: 1,
-    description: "Percentage inwoners onder de administratieve armoededrempel (60% van de nationale mediaan). Dit is de gemeentelijke ADI-maatstaf en geen SILC-cijfer. Statbel, 2020–2024.",
+    description: "Percentage van de totale bevolking onder de administratieve armoededrempel (60% van de nationale mediaan). Dit is de gemeentelijke ADI-maatstaf en geen SILC-cijfer. Statbel, 2020–2024.",
     proposedSource: "statbel",
   },
   {
@@ -171,7 +171,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Aandeel Belgische achtergrond",
     unit: "%",
     decimals: 1,
-    description: "Aandeel inwoners met Belgische nationaliteit en Belgische achtergrond volgens Statbels administratieve herkomstindeling. Bij ontbrekende oudergegevens wordt Belgische achtergrond toegekend tenzij er aanwijzingen zijn voor buitenlandse achtergrond.",
+    description: "Aandeel van de totale bevolking met Belgische nationaliteit en Belgische achtergrond volgens Statbels administratieve herkomstindeling. Bij ontbrekende oudergegevens wordt Belgische achtergrond toegekend tenzij er aanwijzingen zijn voor buitenlandse achtergrond.",
     proposedSource: "statbel",
   },
   {
@@ -189,7 +189,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Aandeel Belgische buitenlandse achtergrond",
     unit: "%",
     decimals: 1,
-    description: "Aandeel inwoners met de Belgische nationaliteit maar een buitenlandse achtergrond volgens Statbels administratieve herkomstindeling. Dit is geen rechtstreekse maat voor migratie, etniciteit of identiteit.",
+    description: "Aandeel van de totale bevolking met de Belgische nationaliteit maar een buitenlandse achtergrond volgens Statbels administratieve herkomstindeling. Dit is geen rechtstreekse maat voor migratie, etniciteit of identiteit.",
     proposedSource: "statbel",
   },
   {
@@ -207,7 +207,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Aandeel geboren buiten België",
     unit: "%",
     decimals: 1,
-    description: "Aandeel inwoners dat buiten België geboren is, ongeacht de huidige nationaliteit of herkomstgroep. Statbel, 2000–2026.",
+    description: "Aandeel van de totale bevolking dat buiten België geboren is, ongeacht de huidige nationaliteit of herkomstgroep. Statbel, 2000–2026.",
     proposedSource: "statbel",
   },
   {
@@ -279,7 +279,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Aandeel appartementen",
     unit: "%",
     decimals: 1,
-    description: "Aandeel van de kadastrale woongelegenheden in gebouwen met appartementen, volgens de Statbel-classificatie (2023–2026).",
+    description: "Aandeel van alle kadastrale woongelegenheden dat zich in gebouwen met appartementen bevindt, volgens de Statbel-classificatie (2023–2026).",
     proposedSource: "statbel",
   },
   {
@@ -297,7 +297,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Huurwoningen",
     unit: "%",
     decimals: 1,
-    description: "Aandeel bewoonde conventionele woningen dat wordt gehuurd, Census 2011 en 2021. In 2011 is ook een categorie 'niet aangegeven' opgenomen, waardoor eigendom en huur samen niet noodzakelijk 100% bedragen.",
+    description: "Aandeel bewoonde conventionele woningen dat wordt gehuurd, Census 2011 en 2021. De noemer is het totaal van bewoonde conventionele woningen. In 2011 is ook een categorie 'niet aangegeven' opgenomen, waardoor eigendom en huur samen niet noodzakelijk 100% bedragen.",
     proposedSource: "statbel",
   },
   {
