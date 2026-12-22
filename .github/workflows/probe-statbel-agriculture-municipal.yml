@@ -1,0 +1,51 @@
+name: Probe Statbel agriculture municipal tables
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "scripts/probe_statbel_agriculture_municipal.py"
+      - ".github/workflows/probe-statbel-agriculture-municipal.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: statbel-agriculture-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: python -m pip install --disable-pip-version-check openpyxl xlrd
+      - name: Download, harmonise and reconcile Tab B2 with Tab A
+        run: python scripts/probe_statbel_agriculture_municipal.py
+      - name: Require historical REFNIS coverage and no aggregate mismatches
+        run: |
+          python - <<'PY'
+          import json
+          with open("artifacts/statbel-agriculture-municipal-probe.json", encoding="utf-8") as file:
+              report = json.load(file)
+          summary = report["summary"]
+          if not summary["allYearsMapTo565CurrentMunicipalities"]:
+              raise SystemExit("At least one annual workbook did not map to all 565 current municipalities.")
+          mismatches = summary["2025TabAComparisons"]["mismatches"]
+          if mismatches:
+              raise SystemExit(f"Municipal aggregates disagree with Statbel Tab A in {mismatches} comparisons.")
+          PY
+      - name: Upload source probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-agriculture-municipal-probe
+          path: artifacts/statbel-agriculture-municipal-probe.json
+          if-no-files-found: warn
+          retention-days: 14
