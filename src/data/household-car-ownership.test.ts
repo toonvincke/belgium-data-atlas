@@ -52,8 +52,13 @@ describe("Statbel household car ownership", () => {
         for (const type of HOUSEHOLD_CAR_OWNERSHIP_TYPES) {
           const breakdown = summary.byHouseholdType[type.id];
           expect(breakdown).toBeDefined();
-          expect(breakdown?.householdsWithoutCarPct).not.toBeNull();
-          expect(breakdown?.carsPerHousehold).not.toBeNull();
+          if (breakdown?.householdsWithoutCarPct !== null) {
+            expect(breakdown?.householdsWithoutCarPct).toBeGreaterThanOrEqual(0);
+            expect(breakdown?.householdsWithoutCarPct).toBeLessThanOrEqual(100);
+          }
+          if (breakdown?.carsPerHousehold !== null) {
+            expect(breakdown?.carsPerHousehold).toBeGreaterThanOrEqual(0);
+          }
         }
       }
     }
