@@ -22,7 +22,7 @@ BASE = (
     "https://statbel.fgov.be/sites/default/files/files/documents/"
     "landbouw/8.1%20Land-%20en%20tuinbouwbedrijven/"
 )
-PAGE_URL = "https://statbel.fgov.be/nl/themas/landbouw-visserij/landbouw-en-tuinbouwbedrijven"
+PAGE_URL = "https://statbel.fgov.be/nl/themas/landbouw-visserij/land-en-tuinbouwbedrijven"
 YEARS = list(range(2015, 2026))
 VARIABLE_PATTERN = re.compile(r"^[A-Z]\d{6}$")
 KEY_VARIABLES = ("H010000", "C000001", "A100000", "A200000", "A600000")
@@ -291,12 +291,23 @@ def main() -> None:
             ]
             values = [municipalities_by_code[code] for code in members]
             official_value = official[variable].get(geo)
-            if official_value is None or any(value is None for value in values):
+            missing_count = sum(value is None for value in values)
+            known_sum = sum(value for value in values if value is not None)
+            if official_value is None:
+                comparisons.append({
+                    "variable": variable, "geography": geo,
+                    "status": "official-aggregate-unavailable",
+                    "missingMunicipalities": missing_count,
+                    "knownMunicipalSum": known_sum,
+                })
+            elif missing_count:
                 comparisons.append({
                     "variable": variable, "geography": geo,
                     "status": "incomplete-municipal-values",
-                    "missingMunicipalities": sum(value is None for value in values),
+                    "missingMunicipalities": missing_count,
+                    "knownMunicipalSum": known_sum,
                     "officialValue": official_value,
+                    "unaccountedDifference": official_value - known_sum,
                 })
             else:
                 municipal_sum = sum(values)
