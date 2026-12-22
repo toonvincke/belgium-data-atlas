@@ -1,0 +1,41 @@
+name: Import Statbel Census commuting data
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ingest_statbel_commuting.py"
+      - "scripts/probe_statbel_commuting_matrix.py"
+      - ".github/workflows/import-statbel-commuting.yml"
+      - "src/data/generated/statbel-commuting-2021.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install workbook reader
+        run: python -m pip install --disable-pip-version-check requests openpyxl
+      - name: Generate the validated static commuting dataset
+        run: python scripts/ingest_statbel_commuting.py
+      - name: Commit generated dataset to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated/statbel-commuting-2021.json
+          if git diff --cached --quiet; then
+            echo "Generated commuting dataset is unchanged."
+          else
+            git commit -m "data: import Statbel Census 2021 commuting matrix"
+            git push
+          fi
