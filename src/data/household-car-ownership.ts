@@ -1,7 +1,6 @@
 import householdCarOwnershipJson from "./generated/statbel-household-car-ownership-2017-2025.json";
 import type { SeriesPoint } from "./types";
 
-export type HouseholdCarCategory = "0" | "1" | "2" | ">2";
 export type HouseholdCarOwnershipIndicator = "householdsWithoutCarPct" | "carsPerHousehold";
 
 export interface HouseholdTypeMetadata {
@@ -11,20 +10,29 @@ export interface HouseholdTypeMetadata {
 }
 
 export interface HouseholdTypeCarOwnershipSummary {
+  householdsWithoutCarPct: number | null;
+  carsPerHousehold: number | null;
+}
+
+export interface HouseholdCarOwnershipMunicipalSummary {
+  municipalityId: string;
+  year: number;
   totalHouseholds: number;
   totalCars: number;
   householdsWithoutCar: number;
-  householdsWithoutCarPct: number | null;
-  carsPerHousehold: number | null;
-  householdsByCars: Record<HouseholdCarCategory, number>;
-  carsByCars: Record<HouseholdCarCategory, number>;
-}
-
-export interface HouseholdCarOwnershipMunicipalSummary extends HouseholdTypeCarOwnershipSummary {
-  municipalityId: string;
-  year: number;
+  householdsWithoutCarPct: number;
+  carsPerHousehold: number;
   byHouseholdType: Record<string, HouseholdTypeCarOwnershipSummary>;
 }
+
+type CompactMunicipalYearRecord = [
+  totalHouseholds: number,
+  totalCars: number,
+  householdsWithoutCar: number,
+  householdsWithoutCarPct: number,
+  carsPerHousehold: number,
+  byHouseholdType: [number | null, number | null][],
+];
 
 interface HouseholdCarOwnershipData {
   metadata: {
@@ -52,7 +60,7 @@ interface HouseholdCarOwnershipData {
   };
   years: number[];
   householdTypes: HouseholdTypeMetadata[];
-  carCategories: HouseholdCarCategory[];
+  carCategories: ("0" | "1" | "2" | ">2")[];
   national: Record<string, {
     households: number;
     householdsWithoutCar: number;
@@ -62,7 +70,7 @@ interface HouseholdCarOwnershipData {
     carsPerHousehold: number;
     brusselsHouseholdsWithoutCarPct: number;
   }>;
-  data: Record<string, Record<string, Omit<HouseholdCarOwnershipMunicipalSummary, "municipalityId" | "year">>>;
+  data: Record<string, Record<string, CompactMunicipalYearRecord>>;
 }
 
 const householdCarOwnership = householdCarOwnershipJson as unknown as HouseholdCarOwnershipData;
@@ -78,8 +86,28 @@ export function getHouseholdCarOwnershipMunicipalSummary(
   year: number,
 ): HouseholdCarOwnershipMunicipalSummary | undefined {
   if (!householdCarOwnership.years.includes(year)) return undefined;
-  const summary = householdCarOwnership.data[municipalityId]?.[String(year)];
-  return summary ? { municipalityId, year, ...summary } : undefined;
+  const record = householdCarOwnership.data[municipalityId]?.[String(year)];
+  if (!record) return undefined;
+  const [totalHouseholds, totalCars, householdsWithoutCar, householdsWithoutCarPct, carsPerHousehold, typeValues] = record;
+  const byHouseholdType = Object.fromEntries(
+    householdCarOwnership.householdTypes.map((type, index) => {
+      const values = typeValues[index] ?? [null, null];
+      return [type.id, {
+        householdsWithoutCarPct: values[0],
+        carsPerHousehold: values[1],
+      }];
+    }),
+  );
+  return {
+    municipalityId,
+    year,
+    totalHouseholds,
+    totalCars,
+    householdsWithoutCar,
+    householdsWithoutCarPct,
+    carsPerHousehold,
+    byHouseholdType,
+  };
 }
 
 export function getHouseholdCarOwnershipSeries(
