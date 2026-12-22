@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterMunicipalities, getProvinces, getDatasets, getSource, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, TRANSIT_SOURCE_METADATA, getPopulationDensity, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
+import { filterMunicipalities, getProvinces, getDatasets, getSource, getFillLayer, getLayerGroups, getLayers, getStandaloneLayers, getLayerRows, getMunicipalities, toggleLayer, getSeries, getValue, getIndicators, getMunicipality, getIndicatorYears, getFiscalIncome, getPopulation, getRvaUnemployment, getAgeStructure, isRealIndicator, getRailStationCount, getElectionResult, getElectionLists, getLeadingListCounts, getElectionResultByType, getElectionListColor, getElectionListsByType, getLeadingListCountsByType, getTransitStopCount, getTransitStopCounts, TRANSIT_SOURCE_METADATA, getPopulationDensity, VEHICLE_FLEET_YEARS, getADIRecord, getBuildingPermitAnnual, getRealEstateAnnual, POPULATION_YEARS, RVA_YEARS, pearson, YEARS, getInsights, getInsightStats } from "@/data";
 
 describe("Belgium Insight data modules", () => {
   it("uses recognisable fixed colours for major Belgian political parties", () => {
@@ -54,6 +54,9 @@ describe("Belgium Insight data modules", () => {
           const rva = getRvaUnemployment(m.id);
           expect(expectedYears).toEqual(RVA_YEARS);
           expect(actualYears).toEqual(RVA_YEARS.filter((_, index) => rva?.jobSeekingFullUnemployedByYear[index] != null));
+        } else if (ind.id === "carsPer1000") {
+          expect(expectedYears).toEqual(VEHICLE_FLEET_YEARS);
+          expect(actualYears).toEqual(VEHICLE_FLEET_YEARS);
         } else if (ind.id === "adiMedianIncome" || ind.id === "adiPovertyRisk") {
           expect(expectedYears).toEqual([2020, 2021, 2022, 2023, 2024]);
           expect(actualYears).toEqual(expectedYears.filter((year) => getADIRecord(m.id, year)?.qualityStatus !== undefined && getADIRecord(m.id, year)?.qualityStatus !== "suppressed"));
@@ -246,17 +249,17 @@ describe("Belgium Insight data modules", () => {
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
     expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge", "density"]);
     expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["unemployment"]);
-    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
+    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["carsPer1000", "rail", "transitStops"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
     const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly forty-three validated datasets", () => {
+  it("has unique dataset identifiers and exactly forty-four validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(43);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(44);
   });
 
   it("covers all nine sources in the catalogue", () => {
