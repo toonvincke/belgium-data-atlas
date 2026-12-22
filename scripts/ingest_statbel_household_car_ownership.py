@@ -76,7 +76,7 @@ def main() -> None:
     for municipality_id in sorted(current_codes):
         year_data: dict[str, Any] = {}
         for year in years:
-            by_household_type: dict[str, Any] = {}
+            type_summaries: list[list[float | None]] = []
             total_households_by_car = {category: 0 for category in categories}
             total_cars_by_car = {category: 0 for category in categories}
 
@@ -97,39 +97,25 @@ def main() -> None:
                 type_total_households = sum(type_households_by_car.values())
                 type_total_cars = sum(type_cars_by_car.values())
                 type_no_car = type_households_by_car["0"]
-                by_household_type[HOUSEHOLD_TYPE_IDS[household_key]] = {
-                    "totalHouseholds": type_total_households,
-                    "totalCars": type_total_cars,
-                    "householdsWithoutCar": type_no_car,
-                    "householdsWithoutCarPct": (
-                        round(type_no_car / type_total_households * 100, 4)
-                        if type_total_households
-                        else None
-                    ),
-                    "carsPerHousehold": (
-                        round(type_total_cars / type_total_households, 4)
-                        if type_total_households
-                        else None
-                    ),
-                    "householdsByCars": type_households_by_car,
-                    "carsByCars": type_cars_by_car,
-                }
+                type_summaries.append([
+                    round(type_no_car / type_total_households * 100, 4) if type_total_households else None,
+                    round(type_total_cars / type_total_households, 4) if type_total_households else None,
+                ])
 
             total_households = sum(total_households_by_car.values())
             total_cars = sum(total_cars_by_car.values())
             if total_households <= 0:
                 raise RuntimeError(f"No households for municipality {municipality_id}, year {year}")
             no_car_households = total_households_by_car["0"]
-            year_data[str(year)] = {
-                "totalHouseholds": total_households,
-                "totalCars": total_cars,
-                "householdsWithoutCar": no_car_households,
-                "householdsWithoutCarPct": round(no_car_households / total_households * 100, 4),
-                "carsPerHousehold": round(total_cars / total_households, 4),
-                "householdsByCars": total_households_by_car,
-                "carsByCars": total_cars_by_car,
-                "byHouseholdType": by_household_type,
-            }
+            # Compact positional record: households, cars, no-car households, no-car %, cars/household, per-type [no-car %, cars/household].
+            year_data[str(year)] = [
+                total_households,
+                total_cars,
+                no_car_households,
+                round(no_car_households / total_households * 100, 4),
+                round(total_cars / total_households, 4),
+                type_summaries,
+            ]
         municipality_data[municipality_id] = year_data
 
     if len(municipality_data) != 565:
