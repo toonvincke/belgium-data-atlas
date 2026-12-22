@@ -76,9 +76,9 @@ def find_code_header(rows: list[tuple[Any, ...]]) -> tuple[int, int] | None:
     for row_index, row in enumerate(rows[:30]):
         for column_index, value in enumerate(row):
             token = normalise(value)
-            if token in {"refnis", "nis", "niscode", "codeins", "inscode", "nisnummer", "gemeentecode"}:
+            if "refnis" in token or token in {"nis", "niscode", "codenis", "codeins", "inscode", "nisnummer", "gemeentecode"}:
                 return row_index, column_index
-            if ("nis" in token or "refnis" in token) and ("code" in token or token in {"nis", "refnis"}):
+            if "nis" in token and "code" in token:
                 return row_index, column_index
     return None
 
@@ -141,21 +141,79 @@ def inspect_sheet(ws) -> dict[str, Any]:
         "codeCoverage": coverage,
     }
 
+def inspect_xls_sheet(sheet) -> dict[str, Any]:
+    preview_rows = [tuple(sheet.row_values(row)) for row in range(min(PREVIEW_ROWS, sheet.nrows))]
+    preview = [{"row": index + 1, "values": [json_value(value) for value in row[:PREVIEW_COLUMNS]]}
+               for index, row in enumerate(preview_rows)]
+    code_header = find_code_header(preview_rows)
+    coverage = None
+    if code_header:
+        header_row, code_column = code_header
+        codes = []
+        numeric_stats: dict[int, dict[str, Any]] = {}
+        for row_index in range(header_row + 1, sheet.nrows):
+            row = sheet.row_values(row_index)
+            code = municipality_code(row[code_column] if len(row) > code_column else None)
+            if not code:
+                continue
+            codes.append(code)
+            for column_index, value in enumerate(row):
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    stat = numeric_stats.setdefault(column_index, {"numeric": 0, "min": value, "max": value})
+                    stat["numeric"] += 1
+                    stat["min"] = min(stat["min"], value)
+                    stat["max"] = max(stat["max"], value)
+        counts = Counter(codes)
+        unique_codes = set(counts)
+        header_values = list(preview_rows[header_row])
+        coverage = {
+            "headerRow": header_row + 1,
+            "codeColumn": code_column + 1,
+            "codeHeader": json_value(header_values[code_column] if code_column < len(header_values) else None),
+            "municipalityRows": len(codes),
+            "uniqueMunicipalityCodes": len(unique_codes),
+            "matchedCurrentCodes": len(unique_codes & CURRENT_CODES),
+            "missingCurrentCodes": sorted(CURRENT_CODES - unique_codes),
+            "unexpectedCodes": sorted(unique_codes - CURRENT_CODES),
+            "duplicateCodes": {code: count for code, count in sorted(counts.items()) if count > 1},
+            "numericColumns": [
+                {"index": index + 1, "header": json_value(header_values[index] if index < len(header_values) else None), **stat}
+                for index, stat in sorted(numeric_stats.items())
+            ][:80],
+        }
+    return {
+        "sheetName": sheet.name,
+        "maxRow": sheet.nrows,
+        "maxColumn": sheet.ncols,
+        "preview": preview,
+        "codeCoverage": coverage,
+    }
+
 def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
     if file_info.get("status") != "downloaded":
         return file_info
     path = Path(file_info["path"])
     try:
-        wb = load_workbook(path, read_only=True, data_only=True)
-        properties = {
-            "title": wb.properties.title,
-            "subject": wb.properties.subject,
-            "creator": wb.properties.creator,
-            "created": json_value(wb.properties.created),
-            "modified": json_value(wb.properties.modified),
-        }
-        sheets = [inspect_sheet(ws) for ws in wb.worksheets]
-        wb.close()
+        if path.suffix.lower() == ".xls":
+            import xlrd
+            wb = xlrd.open_workbook(str(path), on_demand=True)
+            sheets = [inspect_xls_sheet(sheet) for sheet in wb.sheets()]
+            properties = {"format": "xls"}
+            sheet_names = wb.sheet_names()
+            wb.release_resources()
+        else:
+            wb = load_workbook(path, read_only=True, data_only=True)
+            properties = {
+                "title": wb.properties.title,
+                "subject": wb.properties.subject,
+                "creator": wb.properties.creator,
+                "created": json_value(wb.properties.created),
+                "modified": json_value(wb.properties.modified),
+                "format": "xlsx",
+            }
+            sheets = [inspect_sheet(ws) for ws in wb.worksheets]
+            sheet_names = wb.sheetnames
+            wb.close()
         best_coverage = max(
             (sheet.get("codeCoverage") for sheet in sheets if sheet.get("codeCoverage")),
             key=lambda item: item["matchedCurrentCodes"],
@@ -164,7 +222,7 @@ def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
         return {
             **{key: value for key, value in file_info.items() if key != "path"},
             "workbookProperties": properties,
-            "sheetNames": [sheet["sheetName"] for sheet in sheets],
+            "sheetNames": sheet_names,
             "sheets": sheets,
             "bestMunicipalCoverage": best_coverage,
         }
@@ -177,7 +235,8 @@ def main() -> None:
 
     files = []
     for year in YEARS:
-        filename = f"DBREF-L05-{year}-TAB-B-2-NL.xlsx"
+        extension = "xls" if year <= 2017 else "xlsx"
+        filename = f"DBREF-L05-{year}-TAB-B-2-NL.{extension}"
         files.append(inspect_workbook(download(BASE + filename, filename)))
 
     comparison_files = []
