@@ -250,7 +250,7 @@ describe("Belgium Insight data modules", () => {
     expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
     expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge", "density"]);
     expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["unemployment"]);
-    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["carsPer1000", "rail", "transitStops"]);
+    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
     expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
     const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
