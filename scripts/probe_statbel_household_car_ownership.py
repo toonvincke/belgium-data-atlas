@@ -42,19 +42,6 @@ WORKBOOKS = {
 }
 
 CAR_CATEGORIES = ["0", "1", "2", ">2"]
-PROVINCE_CODE_BY_NAME = {
-    "antwerpen": 10000,
-    "vlaamsbrabant": 20001,
-    "waalsbrabant": 20002,
-    "westvlaanderen": 30000,
-    "oostvlaanderen": 40000,
-    "henegouwen": 50000,
-    "luik": 60000,
-    "limburg": 70000,
-    "luxemburg": 80000,
-    "namen": 90000,
-    "brusselshoofdstedelijkgewest": 4000,
-}
 PROVINCE_BY_NIS_PREFIX = {
     **{prefix: 10000 for prefix in ("11", "12", "13")},
     "21": 4000,
