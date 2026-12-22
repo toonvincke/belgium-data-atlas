@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Validate new Statbel importer syntax
-        run: python -m py_compile scripts/ingest_statbel_active_vat_enterprises.py
+        run: python -m py_compile scripts/ingest_statbel_active_vat_enterprises.py scripts/ingest_statbel_cadastral_land_area.py
       - name: Tests
         run: bun run test
       - name: Production build
