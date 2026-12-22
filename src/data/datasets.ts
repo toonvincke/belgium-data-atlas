@@ -691,7 +691,7 @@ const DATASETS: Dataset[] = [
     granularity: "565 huidige gemeenten; niet-toegewezen registraties afzonderlijk op Belgisch niveau",
     expectedFormat: "XLS → JSON",
     expectedCadence: "Jaarlijks",
-    feeds: ["Kaart · Personenwagens per 1.000 inwoners", "Gemeenteprofiel · Mobiliteit en voertuigenpark", "Statistieken · Voertuigenpark"],
+    feeds: ["Gemeenteprofiel · Mobiliteit en voertuigenpark", "Statistieken · Personenwagens per 1.000 inwoners", "Statistieken · Voertuigenpark"],
     status: "validated",
     referencePeriod: "1 augustus 2016–2026",
     license: VEHICLE_FLEET_METADATA.license,

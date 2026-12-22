@@ -81,7 +81,7 @@ describe("Statbel household data", () => {
 
   it("does not add household map layers", () => {
     expect(getLayers().map((layer) => layer.id)).toEqual([
-      "municipalities", "population", "density", "medianAge", "income", "unemployment", "carsPer1000",
+      "municipalities", "population", "density", "medianAge", "income", "unemployment",
       "rail", "transitStops", "elections", "electionsEuropean", "electionsRegional",
     ]);
   });

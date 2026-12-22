@@ -87,7 +87,7 @@ describe("Statbel ADI 2020–2024", () => {
 
   it("does not add or remove any map layers", () => {
     expect(getLayers().map((layer) => layer.id)).toEqual([
-      "municipalities", "population", "density", "medianAge", "income", "unemployment", "carsPer1000",
+      "municipalities", "population", "density", "medianAge", "income", "unemployment",
       "rail", "transitStops", "elections", "electionsEuropean", "electionsRegional",
     ]);
   });
