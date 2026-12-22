@@ -1,0 +1,33 @@
+name: Probe Statbel establishment-unit dataset
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_statbel_establishment_units.py"
+      - ".github/workflows/probe-statbel-establishment-units.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas lxml
+      - name: Inspect official be.STAT municipal view and exports
+        run: python scripts/probe_statbel_establishment_units.py
+      - name: Upload source responses for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-establishment-units-probe
+          path: statbel-establishment-units-probe/
+          if-no-files-found: error
+          retention-days: 7
