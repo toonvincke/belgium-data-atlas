@@ -47,7 +47,7 @@ CATEGORY_GROUPS = {
     "6TOT": "administrative-total",
 }
 
-def download(url: str, filename: str) -> Path:
+def download(url: str, filename: str, min_size: int = 1000) -> Path:
     TMP.mkdir(parents=True, exist_ok=True)
     path = TMP / filename
     request = urllib.request.Request(url, headers={
@@ -56,7 +56,7 @@ def download(url: str, filename: str) -> Path:
     })
     with urllib.request.urlopen(request, timeout=180) as response, path.open("wb") as output:
         output.write(response.read())
-    if path.stat().st_size < 1000:
+    if path.stat().st_size < min_size:
         raise RuntimeError(f"Unexpectedly small Statbel download: {filename} ({path.stat().st_size} bytes)")
     return path
 
@@ -72,7 +72,11 @@ def as_number(value: Any) -> int | float | None:
     if isinstance(value, (int, float)):
         number = float(value)
     else:
-        text = str(value).strip().replace(".", "").replace(",", ".")
+        text = str(value).strip().replace(" ", "")
+        if "," in text and "." in text:
+            text = text.replace(".", "").replace(",", ".") if text.rfind(",") > text.rfind(".") else text.replace(",", "")
+        elif "," in text:
+            text = text.replace(",", ".")
         try:
             number = float(text)
         except ValueError:
@@ -127,8 +131,8 @@ def main() -> None:
     workbook_path = download(WORKBOOK_URL, "cadastral-land-area.xlsx")
     province_csv_path = download(PROVINCE_CSV_URL, "province-aggregates.csv")
     region_csv_path = download(REGION_CSV_URL, "region-aggregates.csv")
-    province_metadata_path = download(PROVINCE_METADATA_URL, "province-metadata.json")
-    region_metadata_path = download(REGION_METADATA_URL, "region-metadata.json")
+    province_metadata_path = download(PROVINCE_METADATA_URL, "province-metadata.json", min_size=100)
+    region_metadata_path = download(REGION_METADATA_URL, "region-metadata.json", min_size=100)
     source_updated_at = source_publish_date(province_metadata_path)
     region_updated_at = source_publish_date(region_metadata_path)
     if source_updated_at != region_updated_at:
