@@ -1,4 +1,5 @@
 import type { DataSource, Dataset, SourceId } from "./types";
+import { CADASTRAL_LAND_AREA_SOURCE_METADATA } from "./cadastral-land-area";
 
 /**
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
@@ -15,7 +16,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "42 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "43 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -660,6 +661,25 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Census 2011 en 2021",
     license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/Census2021/T04_OWS_BE_NL.XLSX",
+  },
+
+  {
+    id: "statbel-cadastral-land-area",
+    title: "Kadastrale bodembezetting en oppervlakte",
+    source: "statbel",
+    theme: "Ruimte en bodemgebruik",
+    description: "Jaarlijkse gemeentelijke kadastrale bodembezetting in 31 categorieën, met perceelaantallen, belastbare en niet-belastbare oppervlakte, totale oppervlakte en aandeel per duizend. De bron bevat 1983–2026 (1992 en 2006 ontbreken); de vergelijkbare productreeks gebruikt 2018–2026 omdat Statbel vanaf 2018 CADGIS gebruikt in plaats van het historische Kadasterregister. Dit is een administratieve kadastrale indeling, geen satellietafgeleide landbedekking of rechtstreeks gebouwoppervlak.",
+    granularity: "565 gemeenten, 10 provincies, 3 gewesten, België en afgeleid de Duitstalige Gemeenschap",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Ruimte en bodemgebruik", "Statistieken · Bodembezetting"],
+    status: "validated",
+    referencePeriod: "Vergelijkbare reeks 2018–2026; historische brongegevens 1983–2026",
+    license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
+    sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.6%20Bodembezetting%20volgens%20het%20Kadasterregister/Bodembezetting%20volgens%20het%20Kadaster%20opp%20per%20gemeente.xlsx",
+    retrievedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.retrievedAt,
+    sourceUpdatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt,
+    sourceUpdateDetails: [{ source: "be.STAT provincie- en gewestaggregaten", updatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt }],
   },
 ];
 
