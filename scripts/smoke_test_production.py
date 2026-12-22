@@ -116,9 +116,11 @@ async def main():
                         selection_reload = await page.reload(wait_until="domcontentloaded", timeout=60000)
                         item["municipalitySelection"]["selectionReloadStatus"] = selection_reload.status if selection_reload else None
                         item["municipalitySelection"]["selectionReloadUrl"] = page.url
-                        item["municipalitySelection"]["selectionSurvivesReload"] = (
-                            await page.get_by_role("heading", name="Antwerpen", exact=True).count() > 0
-                        )
+                        try:
+                            await page.get_by_role("heading", name="Antwerpen", exact=True).wait_for(state="visible", timeout=15000)
+                            item["municipalitySelection"]["selectionSurvivesReload"] = True
+                        except Exception:
+                            item["municipalitySelection"]["selectionSurvivesReload"] = False
                         if not item["municipalitySelection"]["selectionSurvivesReload"]:
                             item.setdefault("findings", []).append("municipality_selection_not_restored_after_reload")
                         population_switch = page.get_by_role("switch", name="Bevolking")
