@@ -100,7 +100,7 @@ try:
     csv_path = OUT / "csv.csv"
     if csv_path.exists() and csv_path.stat().st_size:
         frame = pd.read_csv(csv_path, sep=None, engine="python")
-        frame["source_name_norm"] = frame["Gemeente"].fillna("").map(norm)
+        frame["source_name_norm"] = frame["Gemeente"].fillna("").replace({"’s Gravenbrakel": "Braine-le-Comte"}).map(norm)
         aliases = {
             "aarlen": "arlon", "aat": "ath", "bastenaken": "bastogne", "bergen": "mons",
             "bevekom": "beauvechain", "bitsingen": "bassenge", "borgworm": "waremme",
