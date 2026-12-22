@@ -137,7 +137,7 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
               fillOpacity={0.85}
               isAnimationActive={false}
               shape={(props) => {
-                const point = props.payload as { name?: string; x?: number; y?: number };
+                const point = (props.payload ?? {}) as { name?: string; x?: number; y?: number };
                 const accessibleName = (point.name || "Gemeente") + ": " +
                   x.shortLabel + " " + formatValue(x, point.x) + "; " +
                   y.shortLabel + " " + formatValue(y, point.y);
