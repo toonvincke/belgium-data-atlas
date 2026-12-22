@@ -75,7 +75,7 @@ try:
         report["html_tables"] = []
         for index, frame in enumerate(tables):
             columns = [" | ".join(str(part) for part in col if str(part) != "nan") if isinstance(col, tuple) else str(col) for col in frame.columns]
-            record = {"index": index, "shape": list(frame.shape), "columns": columns, "sample": frame.head(8).fillna("").astype(str).to_dict(orient="records")}
+            record = {"index": index, "shape": list(frame.shape), "columns": columns, "sample": frame.head(8).fillna("").astype(str).values.tolist()}
             report["html_tables"].append(record)
             frame.to_csv(OUT / f"table-{index}.csv", index=False)
             municipality_column = next((i for i, label in enumerate(columns) if "gemeente" in norm(label) or "municipality" in norm(label)), None)
@@ -100,7 +100,7 @@ try:
         report["csv_parse"] = {
             "shape": list(frame.shape),
             "columns": [str(c) for c in frame.columns],
-            "sample": frame.head(10).fillna("").astype(str).to_dict(orient="records"),
+            "sample": frame.head(10).fillna("").astype(str).values.tolist(),
         }
 except Exception as exc:
     report.setdefault("errors", []).append(f"CSV parsing: {exc!r}")
