@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build the production municipal vehicle-fleet JSON from the validated source probe."""
+"""Build the production municipal vehicle-fleet JSON from the validated source probe.
+
+Only categories with complete 565-municipality coverage and exact national reconciliation
+(including Statbel's separate 'onbekend' row) are exported. Unavailable categories are
+deliberately omitted rather than converted to zero.
+"""
 from __future__ import annotations
 
 import json
