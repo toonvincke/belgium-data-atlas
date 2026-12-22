@@ -200,16 +200,27 @@ def parse_year_block(
     )
 
     source_rows: dict[str, dict[str, float | None]] = {}
+    unmapped_rows: list[dict[str, Any]] = []
     for row_index in range(3, sheet.nrows):
         source_code = as_nis(sheet.cell_value(row_index, nis_col))
-        if not source_code or source_code == "99999":
-            continue
-        if source_code in source_rows:
-            raise RuntimeError(f"{year}: duplicate source NIS code {source_code}")
-        source_rows[source_code] = {
+        row_values = {
             key: as_number(sheet.cell_value(row_index, col))
             for key, col in category_columns.items()
         }
+        if not source_code or source_code == "99999":
+            if any(value is not None for value in row_values.values()):
+                unmapped_rows.append({
+                    "rowNumber": row_index + 1,
+                    "locationFields": [
+                        str(sheet.cell_value(row_index, col)).strip()
+                        for col in range(max(0, nis_col - 2), nis_col + 2)
+                    ],
+                    "values": row_values,
+                })
+            continue
+        if source_code in source_rows:
+            raise RuntimeError(f"{year}: duplicate source NIS code {source_code}")
+        source_rows[source_code] = row_values
 
     grouped: dict[str, list[dict[str, float | None]]] = {}
     for source_code, values in source_rows.items():
@@ -252,6 +263,10 @@ def parse_year_block(
             **values,
         }
 
+    unmapped_sums = {
+        key: sum(row["values"][key] for row in unmapped_rows if row["values"][key] is not None)
+        for key in CATEGORY_KEYS.values()
+    }
     coverage = {}
     comparisons = {}
     for key in [*CATEGORY_KEYS.values(), "vehicleFleetTotal", "allCategoriesTotal"]:
@@ -291,6 +306,8 @@ def parse_year_block(
         "officialVehicleFleetTotal": official_fleet_total,
         "coverage": coverage,
         "nationalComparisons": comparisons,
+        "unmappedRows": unmapped_rows,
+        "unmappedSums": unmapped_sums,
         "municipalData": municipal_data,
     }
 
@@ -369,6 +386,14 @@ def main() -> None:
             item["coverage"]["vehicleFleetTotal"]["numericMunicipalities"] == 565
             for item in results
         ),
+        "unmappedRowsByYear": {
+            str(item["year"]): {
+                "count": len(item["unmappedRows"]),
+                "sums": item["unmappedSums"],
+                "preview": item["unmappedRows"][:10],
+            }
+            for item in results
+        },
         "nationalMismatches": [
             {"year": item["year"], "category": key, **comparison}
             for item in results
