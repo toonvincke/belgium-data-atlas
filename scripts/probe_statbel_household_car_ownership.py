@@ -57,7 +57,7 @@ PROVINCE_CODE_BY_NAME = {
 }
 REGION_CODE_BY_NAME = {
     "vlaanderen": 2000,
-    "wallonie": 3000,
+    "walloni": 3000,
     "brussel": 4000,
 }
 
@@ -332,6 +332,13 @@ def analyse() -> dict[str, Any]:
             "carsPerHousehold": round(total_cars / total_households, 4),
             "brusselsHouseholdsWithoutCarPct": round(brussels_no_car / brussels_households * 100, 4),
         }
+
+    if round(national_summary["2024"]["householdsWithAtLeastOneCarPct"]) != 72 or round(national_summary["2025"]["householdsWithAtLeastOneCarPct"]) != 72:
+        raise RuntimeError("National car-ownership shares do not match Statbel's published rounded 72% benchmark")
+    if round(national_summary["2024"]["brusselsHouseholdsWithoutCarPct"], 1) != 56.4:
+        raise RuntimeError("2024 Brussels no-car share does not match Statbel's published 56.4% benchmark")
+    if round(national_summary["2025"]["brusselsHouseholdsWithoutCarPct"], 1) != 56.9:
+        raise RuntimeError("2025 Brussels no-car share does not match Statbel's published 56.9% benchmark")
 
     return {
         "years": years,
