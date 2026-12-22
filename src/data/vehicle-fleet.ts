@@ -28,7 +28,6 @@ interface VehicleFleetData {
     title: string;
     sourcePageUrl: string;
     sourceWorkbooks: { url: string; sha256: string; bytes: number }[];
-    retrievedAt: string;
     referenceDate: string;
     populationReferenceDate: string;
     license: string;
