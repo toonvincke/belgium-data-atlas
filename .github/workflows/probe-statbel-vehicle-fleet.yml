@@ -1,0 +1,38 @@
+name: Probe Statbel vehicle fleet
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "scripts/probe_statbel_vehicle_fleet.py"
+      - ".github/workflows/probe-statbel-vehicle-fleet.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: statbel-vehicle-fleet-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install XLS reader
+        run: python -m pip install --disable-pip-version-check xlrd
+      - name: Download and inspect Statbel vehicle fleet workbooks
+        run: python scripts/probe_statbel_vehicle_fleet.py
+      - name: Upload source probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-vehicle-fleet-probe
+          path: artifacts/statbel-vehicle-fleet-probe.json
+          if-no-files-found: warn
+          retention-days: 14
