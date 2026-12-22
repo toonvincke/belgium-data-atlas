@@ -58,14 +58,21 @@ describe("Statbel cadastral land-area dataset", () => {
     expect(CADASTRAL_LAND_AREA_SOURCE_METADATA.reconciliation2026.maxAbsoluteDifferenceHa).toBeLessThanOrEqual(0.001);
 
     for (const comparison of comparisons) {
+      const comparisonLabel = comparison.level === "region"
+        ? ({
+          "Vlaams Gewest": "Vlaanderen",
+          "Waals Gewest": "Wallonië",
+          "Brussels Hoofdstedelijk Gewest": "Brussels Hoofdstedelijk Gewest",
+        } as Record<string, string>)[comparison.geography]
+        : comparison.geography;
       const municipality = municipalities.find((item) =>
         getHousingComparisonGeographies(item.id).some(
-          (geo) => geo.level === comparison.level && geo.label === comparison.geography,
+          (geo) => geo.level === comparison.level && geo.label === comparisonLabel,
         ),
       );
       expect(municipality, comparison.geography).toBeDefined();
       const geography = getHousingComparisonGeographies(municipality!.id).find(
-        (geo) => geo.level === comparison.level && geo.label === comparison.geography,
+        (geo) => geo.level === comparison.level && geo.label === comparisonLabel,
       );
       const summary = getCadastralLandAreaSummary(geography!.code, 2026, comparison.category);
       expect(summary?.totalAreaHa).not.toBeNull();
