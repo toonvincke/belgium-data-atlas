@@ -300,7 +300,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             );
           })}
         </dl>
-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-3 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
         {getValue(m.id, "activeVatEnterprises") !== undefined && (
