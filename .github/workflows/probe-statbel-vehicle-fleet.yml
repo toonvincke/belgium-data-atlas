@@ -39,6 +39,8 @@ jobs:
               raise SystemExit("At least one year does not map to all 565 current municipalities.")
           if not summary["allYearsPassengerCarsFullyCovered"]:
               raise SystemExit("Passenger-car counts are not available for all 565 municipalities in every year.")
+          if not summary["allYearsPassengerCarsNationallyReconciled"]:
+              raise SystemExit("Municipal passenger-car counts plus the explicit unknown-registration row do not reconcile to Statbel's national totals.")
           # Other vehicle categories contain source blanks for some municipalities.
           # Keep those cells visible in the report; passenger-car coverage is the
           # core check for this source probe. National residuals are reviewed separately
