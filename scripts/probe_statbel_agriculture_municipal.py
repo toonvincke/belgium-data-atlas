@@ -24,7 +24,7 @@ BASE = (
 )
 PAGE_URL = "https://statbel.fgov.be/nl/themas/landbouw-visserij/landbouw-en-tuinbouwbedrijven"
 YEARS = list(range(2015, 2026))
-VARIABLE_PATTERN = re.compile(r"^[A-Z]\\d{6}$")
+VARIABLE_PATTERN = re.compile(r"^[A-Z]\d{6}$")
 KEY_VARIABLES = ("H010000", "C000001", "A100000", "A200000", "A600000")
 
 # Same official 2019 and 2025 REFNIS change crosswalk as the validated
