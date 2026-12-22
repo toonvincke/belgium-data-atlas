@@ -187,6 +187,10 @@ def main() -> None:
     ):
         comparison_files.append(inspect_workbook(download(BASE + filename, filename)))
 
+    # Keep the year explicit in each workbook record before calculating the summary.
+    for year, item in zip(YEARS, files):
+        item["year"] = year
+
     report = {
         "probe": "Statbel agriculture Tab B2 municipal coverage and schema",
         "sourcePageUrl": PAGE_URL,
@@ -208,10 +212,6 @@ def main() -> None:
             ],
         },
     }
-
-    # Keep the year explicit in each workbook record.
-    for year, item in zip(YEARS, report["municipalTabB2"]):
-        item["year"] = year
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
