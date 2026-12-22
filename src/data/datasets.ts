@@ -1,4 +1,5 @@
 import type { DataSource, Dataset, SourceId } from "./types";
+import { CADASTRAL_LAND_AREA_SOURCE_METADATA } from "./cadastral-land-area";
 
 /**
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
@@ -676,9 +677,9 @@ const DATASETS: Dataset[] = [
     referencePeriod: "Vergelijkbare reeks 2018–2026; historische brongegevens 1983–2026",
     license: "Statbel Open Data-licentie; hergebruik met bronvermelding en vermelding van wijzigingen.",
     sourceUrl: "https://statbel.fgov.be/sites/default/files/files/documents/Bouwen%20%26%20wonen/2.6%20Bodembezetting%20volgens%20het%20Kadasterregister/Bodembezetting%20volgens%20het%20Kadaster%20opp%20per%20gemeente.xlsx",
-    retrievedAt: "2026-12-22T10:09:07Z",
-    sourceUpdatedAt: "2026-11-18",
-    sourceUpdateDetails: [{ source: "be.STAT provincie- en gewestaggregaten", updatedAt: "2026-11-18" }],
+    retrievedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.retrievedAt,
+    sourceUpdatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt,
+    sourceUpdateDetails: [{ source: "be.STAT provincie- en gewestaggregaten", updatedAt: CADASTRAL_LAND_AREA_SOURCE_METADATA.sourceUpdatedAt }],
   },
 ];
 
