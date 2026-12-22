@@ -26,6 +26,19 @@ describe("Statbel municipal vehicle fleet", () => {
     }
   });
 
+  it("exports only the six consistently published municipal vehicle categories", () => {
+    expect(Object.keys(VEHICLE_FLEET_CATEGORIES).sort()).toEqual([
+      "agriculturalTractors",
+      "goodsVehicles",
+      "motorcycles",
+      "passengerCars",
+      "specialVehicles",
+      "trailers",
+    ]);
+    expect(getVehicleFleetMunicipalSummary("99999", 2026)).toBeUndefined();
+    expect(getVehicleFleetMunicipalSummary("11001", 2027)).toBeUndefined();
+  });
+
   it("reconciles all included municipal categories with the national totals plus the explicit unknown row", () => {
     for (const year of VEHICLE_FLEET_YEARS) {
       const national = getVehicleFleetNationalTotals(year);
