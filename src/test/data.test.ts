@@ -98,6 +98,7 @@ describe("Belgium Insight data modules", () => {
         else if (["newDwellingsPermitted", "residentialRenovationPermits"].includes(ind.id)) expect(expectedYears).toEqual(Array.from({ length: 30 }, (_, index) => 1996 + index));
         else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") expect(expectedYears).toEqual(Array.from({ length: 16 }, (_, index) => 2010 + index));
         else if (ind.id === "activeVatEnterprises") expect(expectedYears).toEqual([2025]);
+        else if (ind.id === "carsPer1000") expect(expectedYears).toEqual([...VEHICLE_FLEET_YEARS]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
