@@ -2,6 +2,7 @@ import type { DataSource, Dataset, SourceId } from "./types";
 import { CADASTRAL_LAND_AREA_SOURCE_METADATA } from "./cadastral-land-area";
 import { VEHICLE_FLEET_METADATA } from "./vehicle-fleet";
 import { HOUSEHOLD_CAR_OWNERSHIP_METADATA } from "./household-car-ownership";
+import { COMMUTING_METADATA } from "./commuting";
 
 /**
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
@@ -18,7 +19,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "45 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "46 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -712,6 +713,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "2017–2025",
     license: HOUSEHOLD_CAR_OWNERSHIP_METADATA.license,
     sourceUrl: HOUSEHOLD_CAR_OWNERSHIP_METADATA.sourcePageUrl,
+  },
+  {
+    id: "statbel-census-commuting-2021",
+    title: "Census 2021 — woon-werkverkeer per gemeente",
+    source: "statbel",
+    theme: "Werk en mobiliteit",
+    description: "Matrix van werkende bevolking naar gemeente van verblijfplaats en gemeente van tewerkstelling. De 581 Census 2021-gemeenten zijn via de officiële REFNIS-overgangen geharmoniseerd naar de huidige 565 gemeenten; 99,35% van de Belgische werkplaatsen is op gemeentelijk niveau toegewezen. De overige 31.202 worden niet verdeeld.",
+    granularity: "565 huidige gemeenten; bronmatrix 581 × 581 gemeenten",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Eenmalig; Census 2021 (geen jaarlijkse tijdreeks)",
+    feeds: ["Gemeenteprofiel · Woon-werkverkeer", "Statistieken · Netto pendelsaldo", "Statistieken · Lokaal werkende bevolking"],
+    status: "validated",
+    referencePeriod: COMMUTING_METADATA.referencePeriod,
+    license: COMMUTING_METADATA.license,
+    sourceUrl: COMMUTING_METADATA.sourcePageUrl,
   },
 ];
 
