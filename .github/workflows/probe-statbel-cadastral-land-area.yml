@@ -1,0 +1,33 @@
+name: Probe Statbel cadastral land-area dataset
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_statbel_cadastral_land_area.py"
+      - ".github/workflows/probe-statbel-cadastral-land-area.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas lxml openpyxl
+      - name: Inspect official be.STAT exports and municipal workbook
+        run: python scripts/probe_statbel_cadastral_land_area.py
+      - name: Upload source responses for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statbel-cadastral-land-area-probe
+          path: statbel-cadastral-land-area-probe/
+          if-no-files-found: error
+          retention-days: 7
