@@ -40,11 +40,11 @@ def save_response(path: Path, response: requests.Response):
 
 report = {
     "publisher": "Statbel / FPS Finance (AAPD cadastral administrative data)",
-    "municipal_view_id": VIEW_ID,
+    "province_view_id": VIEW_ID,
     "regional_view_id": REGIONAL_VIEW_ID,
-    "municipal_view_url": f"{BASE}/crosstable.xhtml?view={VIEW_ID}",
-    "municipal_csv_url": f"{BASE}/api/views/{VIEW_ID}/result/CSV",
-    "municipal_json_url": f"{BASE}/api/views/{VIEW_ID}/result/JSON",
+    "province_view_url": f"{BASE}/crosstable.xhtml?view={VIEW_ID}",
+    "province_csv_url": f"{BASE}/api/views/{VIEW_ID}/result/CSV",
+    "province_json_url": f"{BASE}/api/views/{VIEW_ID}/result/JSON",
     "regional_view_url": f"{BASE}/crosstable.xhtml?view={REGIONAL_VIEW_ID}",
     "regional_csv_url": f"{BASE}/api/views/{REGIONAL_VIEW_ID}/result/CSV",
     "workbook_url": WORKBOOK_URL,
@@ -57,10 +57,10 @@ report = {
     ],
 }
 urls = {
-    "municipal_page": report["municipal_view_url"],
-    "municipal_metadata": f"{BASE}/api/views/{VIEW_ID}",
-    "municipal_csv": report["municipal_csv_url"],
-    "municipal_json": report["municipal_json_url"],
+    "province_page": report["province_view_url"],
+    "province_metadata": f"{BASE}/api/views/{VIEW_ID}",
+    "province_csv": report["province_csv_url"],
+    "province_json": report["province_json_url"],
     "regional_csv": report["regional_csv_url"],
     "workbook": WORKBOOK_URL,
 }
@@ -68,13 +68,17 @@ responses = {}
 for key, url in urls.items():
     try:
         response = session.get(url, timeout=120)
-        ext = {"municipal_page": "html", "municipal_metadata": "json", "municipal_csv": "csv", "municipal_json": "json", "regional_csv": "csv", "workbook": "xlsx"}[key]
+        ext = {"province_page": "html", "province_metadata": "json", "province_csv": "csv", "province_json": "json", "regional_csv": "csv", "workbook": "xlsx"}[key]
         responses[key] = save_response(OUT / f"{key}.{ext}", response)
         if response.status_code != 200:
             report.setdefault("errors", []).append(f"{key}: HTTP {response.status_code}")
     except Exception as exc:
         responses[key] = {"error": repr(exc)}
 report["responses"] = responses
+
+def norm(value):
+    text = unicodedata.normalize("NFKD", str(value)).casefold()
+    return "".join(ch for ch in text if ch.isalnum())
 
 municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
 current_codes = {str(item["id"]).zfill(5) for item in municipalities}
@@ -90,10 +94,6 @@ municipality_meta = {
     for item in municipalities
 }
 report["reference_municipality_count"] = len(current_codes)
-
-def norm(value):
-    text = unicodedata.normalize("NFKD", str(value)).casefold()
-    return "".join(ch for ch in text if ch.isalnum())
 
 try:
     path = OUT / "workbook.xlsx"
@@ -207,13 +207,13 @@ try:
 
                 # Compare the municipal sums with the official be.STAT province and region aggregates.
                 def category_code(label):
-                    match = re.search(r"\\(([0-9A-Z]+)\\)", str(label))
+                    match = re.search(r"\(([0-9A-Z]+)\)", str(label))
                     return match.group(1) if match else None
-                municipal_csv_path = OUT / "municipal_csv.csv"
+                province_csv_path = OUT / "province_csv.csv"
                 regional_csv_path = OUT / "regional_csv.csv"
                 reconciliations = []
-                if municipal_csv_path.exists():
-                    province_frame = pd.read_csv(municipal_csv_path)
+                if province_csv_path.exists():
+                    province_frame = pd.read_csv(province_csv_path)
                     for _, source_row in province_frame.iterrows():
                         category = category_code(source_row["Rubrieken niveau 1"])
                         province_label = norm(str(source_row["Provincie"]).replace("Provincie", "").strip())
@@ -255,7 +255,7 @@ try:
 except Exception as exc:
     report.setdefault("errors", []).append(f"Workbook inspection: {exc!r}")
 
-for key in ("municipal_csv", "regional_csv"):
+for key in ("province_csv", "regional_csv"):
     try:
         path = OUT / f"{key}.csv"
         if path.exists() and path.stat().st_size:
