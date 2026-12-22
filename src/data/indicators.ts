@@ -3,6 +3,7 @@ import { getMunicipalities } from "./municipalities";
 import { getADISeries } from "./adi";
 import { getActiveVatEnterpriseCount } from "./active-vat-enterprises";
 import { getPassengerCarsPer1000Series, VEHICLE_FLEET_YEARS } from "./vehicle-fleet";
+import { getHouseholdCarOwnershipSeries, HOUSEHOLD_CAR_OWNERSHIP_YEARS } from "./household-car-ownership";
 import {
   getMunicipalNationalityAcquisitions,
   getNationalityAcquisitionSeries,
@@ -355,6 +356,24 @@ const INDICATORS: Indicator[] = [
     description: "Aantal personenwagens ingeschreven in de gemeente op 1 augustus, per 1.000 inwoners op 1 januari van hetzelfde jaar. Dit meet de plaats van inschrijving, niet noodzakelijk het autobezit of de gebruikslocatie van inwoners.",
     proposedSource: "statbel",
   },
+  {
+    id: "householdsWithoutCarPct",
+    label: "Huishoudens zonder wagen",
+    shortLabel: "Zonder wagen",
+    unit: "%",
+    decimals: 1,
+    description: "Aandeel huishoudens zonder aan het huishouden gekoppelde wagen, 2017–2025. Statbel DataLab-experimentele koppeling van Rijksregister, DIV en Belcotax; sommige salariswagens ontbreken, waardoor het autobezit licht onderschat kan zijn.",
+    proposedSource: "statbel",
+  },
+  {
+    id: "carsPerHousehold",
+    label: "Gemiddeld aantal wagens per huishouden",
+    shortLabel: "Wagens per huishouden",
+    unit: "wagens per huishouden",
+    decimals: 2,
+    description: "Totaal aantal aan huishoudens gekoppelde wagens gedeeld door het aantal huishoudens, 2017–2025. Statbel DataLab-experimentele koppeling; niet alle bedrijfswagens zijn aan huishoudens toe te wijzen.",
+    proposedSource: "statbel",
+  },
 ];
 
 const DERIVED_METRICS: Metric[] = [
@@ -511,6 +530,8 @@ function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
     });
   }
   if (id === "carsPer1000") return getPassengerCarsPer1000Series(m.id);
+  if (id === "householdsWithoutCarPct") return getHouseholdCarOwnershipSeries(m.id, "householdsWithoutCarPct");
+  if (id === "carsPerHousehold") return getHouseholdCarOwnershipSeries(m.id, "carsPerHousehold");
   return [];
 }
 
@@ -535,11 +556,12 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
   if (indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits") return [...BUILDING_PERMIT_ANNUAL_YEARS];
   if (indicator === "medianHousePrice" || indicator === "medianApartmentPrice") return [...REAL_ESTATE_ANNUAL_YEARS];
   if (indicator === "carsPer1000") return [...VEHICLE_FLEET_YEARS];
+  if (indicator === "householdsWithoutCarPct" || indicator === "carsPerHousehold") return [...HOUSEHOLD_CAR_OWNERSHIP_YEARS];
   return [...YEARS];
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "activeVatEnterprises" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice" || indicator === "carsPer1000";
+  return indicator === "income" || indicator === "activeVatEnterprises" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice" || indicator === "carsPer1000" || indicator === "householdsWithoutCarPct" || indicator === "carsPerHousehold";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {

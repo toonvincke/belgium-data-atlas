@@ -99,6 +99,7 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "medianHousePrice" || ind.id === "medianApartmentPrice") expect(expectedYears).toEqual(Array.from({ length: 16 }, (_, index) => 2010 + index));
         else if (ind.id === "activeVatEnterprises") expect(expectedYears).toEqual([2025]);
         else if (ind.id === "carsPer1000") expect(expectedYears).toEqual([...VEHICLE_FLEET_YEARS]);
+        else if (ind.id === "householdsWithoutCarPct" || ind.id === "carsPerHousehold") expect(expectedYears).toEqual(Array.from({ length: 9 }, (_, index) => 2017 + index));
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -260,7 +261,7 @@ describe("Belgium Insight data modules", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(44);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(45);
   });
 
   it("covers all nine sources in the catalogue", () => {
