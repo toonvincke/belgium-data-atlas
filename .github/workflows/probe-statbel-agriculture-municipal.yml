@@ -2,11 +2,15 @@ name: Probe Statbel agriculture municipal tables
 
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - "scripts/probe_statbel_agriculture_municipal.py"
       - ".github/workflows/probe-statbel-agriculture-municipal.yml"
   workflow_dispatch:
+
+concurrency:
+  group: statbel-agriculture-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
