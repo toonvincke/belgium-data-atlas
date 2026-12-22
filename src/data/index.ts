@@ -27,6 +27,7 @@ export * from "./households";
 export * from "./housing";
 export * from "./cadastral-land-area";
 export * from "./vehicle-fleet";
+export * from "./household-car-ownership";
 export * from "./income-aggregates";
 export * from "./adi";
 export * from "./indicators";
