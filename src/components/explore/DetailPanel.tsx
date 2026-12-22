@@ -865,7 +865,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             <SectionLabel>Leeftijdsopbouw</SectionLabel>
             <span className="text-[0.625rem] tabular-nums text-subtle">{AGE_COMPOSITION_METADATA.referenceDate}</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <dl className="grid grid-cols-2 gap-2">
             {[
               {
                 label: "Jonger dan 18",
@@ -897,20 +897,20 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
                 <dd className="mt-1 text-lg font-extrabold tabular-nums">
                   {formatValue({ decimals: 0 }, item.count)}
                   <span className="ml-1 text-[0.625rem] font-normal text-subtle">inwoners</span>
+                  <p className="mt-0.5 text-xs font-medium tabular-nums">{formatValue({ decimals: 1 }, item.share)}%</p>
+                  <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted-foreground">{item.explanation}</p>
                 </dd>
-                <p className="mt-0.5 text-xs font-medium tabular-nums">{formatValue({ decimals: 1 }, item.share)}%</p>
-                <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted-foreground">{item.explanation}</p>
-              </div>
+              </dl>
             ))}
             <div className="col-span-2 rounded-sm border border-border bg-card p-3">
               <dt className="text-xs text-muted-foreground">Grijze druk</dt>
               <dd className="mt-1 text-lg font-extrabold tabular-nums">
                 {formatValue({ decimals: 1 }, ageComposition.greyPressure)}
                 <span className="ml-1 text-[0.625rem] font-normal text-subtle">per 100 inwoners</span>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  Aantal inwoners van 65 jaar en ouder per 100 inwoners van 20 tot en met 64 jaar. De noemer is dus 20–64 jaar, niet 18–64 jaar.
+                </p>
               </dd>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Aantal inwoners van 65 jaar en ouder per 100 inwoners van 20 tot en met 64 jaar. De noemer is dus 20–64 jaar, niet 18–64 jaar.
-              </p>
             </div>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
