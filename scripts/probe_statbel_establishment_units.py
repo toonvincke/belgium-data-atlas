@@ -121,7 +121,10 @@ try:
             "sintpieterswoluwe": "sintpieterswoluwewoluwesaintpierre",
             "soignies": "zinnik", "tubize": "tubeke", "ukkel": "ukkeluccle",
             "vloesberg": "flobecq", "vorst": "vorstforest", "waver": "wavre",
-            "wezet": "vise", "sgravenbrakel": "brainelcomte",\n            "opzullik": "silly", "terhulpen": "lahulpe", "tubeke": "tubize",\n            "watermaalbosvoorde": "watermaalbosvoordewatermaelboitsfort",\n            "weismes": "waimes", "zinnik": "soignies",
+            "wezet": "vise", "sgravenbrakel": "brainelcomte",
+            "opzullik": "silly", "terhulpen": "lahulpe", "tubeke": "tubize",
+            "watermaalbosvoorde": "watermaalbosvoordewatermaelboitsfort",
+            "weismes": "waimes", "zinnik": "soignies",
         }
         frame["canonical_name_norm"] = frame["source_name_norm"].map(lambda name: aliases.get(name, name))
         municipality_rows = frame[frame["Gemeente"].notna() & (frame["source_name_norm"] != "onbekendegemeente")].copy()
