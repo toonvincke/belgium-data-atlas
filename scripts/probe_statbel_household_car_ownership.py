@@ -213,7 +213,7 @@ def analyse() -> dict[str, Any]:
         if province_code is None:
             raise RuntimeError(f"Cannot determine historical province for source municipality {source_code}")
         region_code = REGION_BY_PROVINCE[province_code]
-        for geo_code in (1000, region_code, province_code):
+        for geo_code in {1000, region_code, province_code}:
             source_geographic_totals[(year, geo_code, household_key, category)][0] += households
             source_geographic_totals[(year, geo_code, household_key, category)][1] += cars
 
