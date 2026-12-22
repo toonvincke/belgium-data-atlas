@@ -696,7 +696,6 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1 augustus 2016–2026",
     license: VEHICLE_FLEET_METADATA.license,
     sourceUrl: VEHICLE_FLEET_METADATA.sourcePageUrl,
-    retrievedAt: VEHICLE_FLEET_METADATA.retrievedAt,
   },
 ];
 
