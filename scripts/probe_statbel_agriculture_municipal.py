@@ -277,9 +277,13 @@ def main() -> None:
     official, geography_columns = inspect_tab_a(tab_a_path)
 
     comparisons = []
-    for variable, municipalities_by_code in current["data"].items():
+    for variable in current["variables"]:
         if variable not in official:
             continue
+        municipalities_by_code = {
+            code: values.get(variable)
+            for code, values in current["data"].items()
+        }
         for geo in ("Belgium", "Flanders", "Wallonia", "Brussels"):
             members = [
                 code for code, meta in municipality_meta.items()
