@@ -240,7 +240,7 @@ def parse_year_block(
             sum(fleet_parts) if all(value is not None for value in fleet_parts) else None
         )
         values["allCategoriesTotal"] = (
-            sum(value for value in values.values() if value is not None)
+            sum(values[key] for key in CATEGORY_KEYS.values())
             if all(values[key] is not None for key in CATEGORY_KEYS.values())
             else None
         )
