@@ -8,6 +8,7 @@ on:
       - ".github/workflows/integrated-statistics-audit.yml"
       - "src/data/datasets.ts"
       - "docs/INTEGRATED_STATISTICS_AUDIT.md"
+      - "src/**"
   push:
     branches: [main]
     paths:
