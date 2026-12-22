@@ -37,7 +37,7 @@ jobs:
         with:
           name: statbel-household-car-ownership-probe
           path: |
-            artifacts/TF_CAR_HHTYPE_MUNTY.xlsx
+            artifacts/*.xlsx
             artifacts/statbel-household-car-ownership-probe.json
           if-no-files-found: warn
           retention-days: 14
