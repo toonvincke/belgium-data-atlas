@@ -121,7 +121,7 @@ try:
             "sintpieterswoluwe": "sintpieterswoluwewoluwesaintpierre",
             "soignies": "zinnik", "tubize": "tubeke", "ukkel": "ukkeluccle",
             "vloesberg": "flobecq", "vorst": "vorstforest", "waver": "wavre",
-            "wezet": "vise", "sgravenbrakel": "brainelcomte",
+            "wezet": "vise", "sgravenbrakel": "brainelcomte",\n            "opzullik": "silly", "terhulpen": "lahulpe", "tubeke": "tubize",\n            "watermaalbosvoorde": "watermaalbosvoordewatermaelboitsfort",\n            "weismes": "waimes", "zinnik": "soignies",
         }
         frame["canonical_name_norm"] = frame["source_name_norm"].map(lambda name: aliases.get(name, name))
         municipality_rows = frame[frame["Gemeente"].notna() & (frame["source_name_norm"] != "onbekendegemeente")].copy()
@@ -162,6 +162,22 @@ try:
             "columns": [str(col) for col in regional.columns],
             "sample": regional.head(20).fillna("").astype(str).values.tolist(),
         }
+        validation = report.get("municipal_validation", {})
+        published = regional[regional["Kwartaal"] == "4de kwartaal 2024"].set_index("Gewest")["Aantal vestigingseenheden"].to_dict()
+        municipal_sums = validation.get("municipal_sums_by_region", {})
+        non_municipal = validation.get("non_municipal_rows_by_region", {})
+        report["regional_reconciliation"] = []
+        for region in ("Vlaams Gewest", "Waals Gewest", "Brussels Hoofdstedelijk Gewest"):
+            municipal_sum = int(municipal_sums.get(region, 0))
+            unknown_sum = int(non_municipal.get(region, 0))
+            published_total = int(published[region]) if region in published else None
+            report["regional_reconciliation"].append({
+                "region": region,
+                "municipality_sum": municipal_sum,
+                "unallocated_source_rows": unknown_sum,
+                "published_regional_total": published_total,
+                "difference": None if published_total is None else published_total - municipal_sum - unknown_sum,
+            })
 except Exception as exc:
     report.setdefault("errors", []).append(f"Regional CSV parsing: {exc!r}")
 
