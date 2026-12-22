@@ -78,6 +78,17 @@ report["responses"] = responses
 
 municipalities = json.loads(Path("src/data/generated/municipalities.json").read_text(encoding="utf-8"))
 current_codes = {str(item["id"]).zfill(5) for item in municipalities}
+municipality_meta = {
+    str(item["id"]).zfill(5): {
+        "province": norm(item.get("province")),
+        "region": {
+            "vlaanderen": "Vlaams Gewest",
+            "wallonie": "Waals Gewest",
+            "brussel": "Brussels Hoofdstedelijk Gewest",
+        }.get(norm(item.get("region"))),
+    }
+    for item in municipalities
+}
 report["reference_municipality_count"] = len(current_codes)
 
 def norm(value):
@@ -106,29 +117,140 @@ try:
             }
             report["workbook"]["sheets"].append(sheet_report)
             # Inspect each sheet for a 5-digit municipality code column.
-            for row_index, row in enumerate(ws.iter_rows(min_row=1, max_row=min(ws.max_row or 1, 30), values_only=True), start=1):
-                headers = [str(v).strip().casefold() if v is not None else "" for v in row]
-                code_index = next((i for i, h in enumerate(headers) if h in ("refnis", "nis-code", "nis code", "code nis", "nis")), None)
-                if code_index is None:
-                    continue
-                codes = set()
-                for data_row in ws.iter_rows(min_row=row_index + 1, values_only=True):
+            header_row = 2
+            headers = [str(v).strip().casefold() if v is not None else "" for v in preview_rows[header_row - 1]]
+            code_index = next((i for i, h in enumerate(headers) if h in ("refnis", "nis-code", "nis code", "code nis", "nis")), None)
+            if code_index is not None:
+                year_row = next(ws.iter_rows(min_row=1, max_row=1, values_only=True))
+                year_columns = [(i, int(value)) for i, value in enumerate(year_row) if isinstance(value, (int, float)) and 1900 <= value <= 2100]
+                years = [year for _, year in year_columns]
+                category_labels = {}
+                category_counts = {}
+                code_counts = {}
+                code_categories = {}
+                municipal_2026 = {}
+                region_sums = {}
+                province_sums = {}
+                data_row_count = 0
+                for data_row in ws.iter_rows(min_row=header_row + 1, values_only=True):
                     value = data_row[code_index] if len(data_row) > code_index else None
                     if value is None:
                         continue
                     raw = str(int(value)) if isinstance(value, float) and value.is_integer() else str(value).strip()
                     raw = raw[:-2] if raw.endswith(".0") else raw
-                    if raw.isdigit() and len(raw) <= 5:
-                        codes.add(raw.zfill(5))
+                    if not raw.isdigit() or len(raw) > 5:
+                        continue
+                    code = raw.zfill(5)
+                    category = str(data_row[2]).strip()
+                    category_labels[category] = str(data_row[3]).strip()
+                    category_counts[category] = category_counts.get(category, 0) + 1
+                    code_counts[code] = code_counts.get(code, 0) + 1
+                    code_categories.setdefault(code, set()).add(category)
+                    data_row_count += 1
+                    region = municipality_meta.get(code, {}).get("region")
+                    province = municipality_meta.get(code, {}).get("province")
+                    for year_column, year in year_columns:
+                        if year != 2026:
+                            continue
+                        total_area = data_row[year_column + 3] if len(data_row) > year_column + 3 else None
+                        if isinstance(total_area, (int, float)):
+                            if region:
+                                key = (region, category)
+                                region_sums[key] = region_sums.get(key, 0.0) + float(total_area)
+                            if province:
+                                key = (province, category)
+                                province_sums[key] = province_sums.get(key, 0.0) + float(total_area)
+                            municipal_2026.setdefault(code, {})[category] = float(total_area)
+                        else:
+                            municipal_2026.setdefault(code, {})[category] = None
+
+                duplicates = sorted(code for code, count in code_counts.items() if count != 31)
                 sheet_report["code_validation"] = {
-                    "header_row": row_index,
+                    "header_row": header_row,
                     "code_column": headers[code_index],
-                    "unique_codes": len(codes),
-                    "matched_current_municipalities": len(codes & current_codes),
-                    "missing_current_codes": sorted(current_codes - codes),
-                    "unexpected_codes": sorted(codes - current_codes)[:50],
+                    "data_rows": data_row_count,
+                    "unique_codes": len(code_counts),
+                    "matched_current_municipalities": len(set(code_counts) & current_codes),
+                    "missing_current_codes": sorted(current_codes - set(code_counts)),
+                    "unexpected_codes": sorted(set(code_counts) - current_codes),
+                    "rows_per_municipality_other_than_31": duplicates,
+                    "categories": category_labels,
+                    "category_row_counts": category_counts,
+                    "years": years,
+                    "missing_years_within_span": sorted(set(range(min(years), max(years) + 1)) - set(years)),
+                    "latest_year": max(years),
+                    "methodology_break": "Total administrative area through 2017 is based on the historical cadastral register; from 2018 onward it is based on CADGIS.",
                 }
-                break
+
+                # Validate nested category arithmetic for every municipality in 2026.
+                unbuilt_children = ("1AE", "1BC", "1DI", "1F", "1G", "1H", "1J", "1K", "1L", "1MNOP")
+                built_children = ("2A1A2", "2B", "2C", "2DEF", "2G", "2H", "2I", "2JK", "2L", "2M", "2N", "2O", "2P", "2Q", "2RST")
+                arithmetic_failures = []
+                for code, values in municipal_2026.items():
+                    def total(key):
+                        value = values.get(key)
+                        return float(value) if isinstance(value, (int, float)) else 0.0
+                    checks = (
+                        ("unbuilt_subcategories", total("1TOT"), sum(total(key) for key in unbuilt_children)),
+                        ("built_subcategories", total("2TOT"), sum(total(key) for key in built_children)),
+                        ("cadastral_area", total("4TOT"), total("1TOT") + total("2TOT")),
+                        ("total_area", total("6TOT"), total("4TOT") + total("5TOT")),
+                    )
+                    for name, actual, expected in checks:
+                        if abs(actual - expected) > 0.001:
+                            arithmetic_failures.append({"municipality": code, "check": name, "actual": actual, "expected": expected})
+                sheet_report["municipal_2026_arithmetic"] = {
+                    "municipalities_checked": len(municipal_2026),
+                    "failures_over_0_001_ha": arithmetic_failures[:30],
+                    "failure_count": len(arithmetic_failures),
+                }
+
+                # Compare the municipal sums with the official be.STAT province and region aggregates.
+                def category_code(label):
+                    match = re.search(r"\\(([0-9A-Z]+)\\)", str(label))
+                    return match.group(1) if match else None
+                municipal_csv_path = OUT / "municipal_csv.csv"
+                regional_csv_path = OUT / "regional_csv.csv"
+                reconciliations = []
+                if municipal_csv_path.exists():
+                    province_frame = pd.read_csv(municipal_csv_path)
+                    for _, source_row in province_frame.iterrows():
+                        category = category_code(source_row["Rubrieken niveau 1"])
+                        province_label = norm(str(source_row["Provincie"]).replace("Provincie", "").strip())
+                        if not category or not province_label or pd.isna(source_row["Totale oppervlakte"]):
+                            continue
+                        published = float(source_row["Totale oppervlakte"])
+                        calculated = province_sums.get((province_label, category))
+                        reconciliations.append({
+                            "level": "province",
+                            "geography": source_row["Provincie"],
+                            "category": category,
+                            "published_ha": published,
+                            "municipal_sum_ha": calculated,
+                            "difference_ha": None if calculated is None else calculated - published,
+                        })
+                if regional_csv_path.exists():
+                    region_frame = pd.read_csv(regional_csv_path)
+                    for _, source_row in region_frame.iterrows():
+                        category = category_code(source_row["Rubrieken niveau 1"])
+                        if not category or pd.isna(source_row["Totale oppervlakte"]):
+                            continue
+                        published = float(source_row["Totale oppervlakte"])
+                        calculated = region_sums.get((source_row["Gewest"], category))
+                        reconciliations.append({
+                            "level": "region",
+                            "geography": source_row["Gewest"],
+                            "category": category,
+                            "published_ha": published,
+                            "municipal_sum_ha": calculated,
+                            "difference_ha": None if calculated is None else calculated - published,
+                        })
+                sheet_report["municipal_aggregate_reconciliation_2026"] = {
+                    "comparisons": reconciliations,
+                    "comparison_count": len(reconciliations),
+                    "max_absolute_difference_ha": max((abs(item["difference_ha"]) for item in reconciliations if item["difference_ha"] is not None), default=None),
+                    "differences_over_0_001_ha": [item for item in reconciliations if item["difference_ha"] is not None and abs(item["difference_ha"]) > 0.001],
+                }
         wb.close()
 except Exception as exc:
     report.setdefault("errors", []).append(f"Workbook inspection: {exc!r}")
