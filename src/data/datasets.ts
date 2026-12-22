@@ -1,6 +1,7 @@
 import type { DataSource, Dataset, SourceId } from "./types";
 import { CADASTRAL_LAND_AREA_SOURCE_METADATA } from "./cadastral-land-area";
 import { VEHICLE_FLEET_METADATA } from "./vehicle-fleet";
+import { HOUSEHOLD_CAR_OWNERSHIP_METADATA } from "./household-car-ownership";
 
 /**
  * Dataset catalogue with explicit per-dataset ingestion status and provenance.
@@ -17,7 +18,7 @@ const SOURCES: DataSource[] = [
   { id: "asylum", name: "DVZ / CGVS", publisher: "Dienst Vreemdelingenzaken en Commissariaat-generaal voor de Vluchtelingen en de Staatlozen", portal: "dofi.ibz.be / cgrs.be", url: "https://www.cgrs.be/en/figures" },
 ];
 
-export const DATASET_STATUS = "44 datasets ingeladen en gevalideerd";
+export const DATASET_STATUS = "45 datasets ingeladen en gevalideerd";
 
 export const PIPELINE_STEPS = ["Bron gevonden", "Licentie nagekeken", "Ingeladen", "Gevalideerd"] as const;
 /** Number of pipeline steps completed for every catalogue entry in this prototype. */
@@ -696,6 +697,21 @@ const DATASETS: Dataset[] = [
     referencePeriod: "1 augustus 2016–2026",
     license: VEHICLE_FLEET_METADATA.license,
     sourceUrl: VEHICLE_FLEET_METADATA.sourcePageUrl,
+  },
+  {
+    id: "statbel-household-car-ownership",
+    title: "Wagenbezit van huishoudens per gemeente",
+    source: "statbel",
+    theme: "Mobiliteit",
+    description: "Statbel DataLab-statistiek over het aantal huishoudens en hun wagenbezit per huishoudtype, 2017–2025. De 581 historische broncodes zijn via de officiële 2019→2025 REFNIS-overgangen geharmoniseerd naar de huidige 565 gemeenten; alle gemeentelijke waarden sluiten exact aan op de provinciale en nationale Statbel-totalen. De experimentele koppeling kan salariswagens onderschatten omdat niet alle bedrijfswagens aan een huishouden worden gekoppeld.",
+    granularity: "565 huidige gemeenten, 10 provincies, 3 gewesten en België",
+    expectedFormat: "XLSX → JSON",
+    expectedCadence: "Jaarlijks",
+    feeds: ["Gemeenteprofiel · Autobezit van huishoudens", "Statistieken · Huishoudens zonder wagen", "Statistieken · Wagens per huishouden"],
+    status: "validated",
+    referencePeriod: "2017–2025",
+    license: HOUSEHOLD_CAR_OWNERSHIP_METADATA.license,
+    sourceUrl: HOUSEHOLD_CAR_OWNERSHIP_METADATA.sourcePageUrl,
   },
 ];
 
