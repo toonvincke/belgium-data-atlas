@@ -21,7 +21,7 @@ BASE_URL = (
     "mobiliteit/1.1%20Verkeer/1.1.2%20Voertuigenparkallen%20en%20-slachtoffers/"
 )
 PAGE_URL = "https://statbel.fgov.be/nl/themas/mobiliteit/verkeer/voertuigenpark"
-NIS_PATTERN = re.compile(r"^\\d{5}$")
+NIS_PATTERN = re.compile(r"^\d{5}$")
 
 
 def clean(value: Any) -> Any:
@@ -155,7 +155,7 @@ def main() -> None:
         "annualResults": results,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"Probe report written to {OUT.relative_to(ROOT)} ({OUT.stat().st_size:,} bytes)")
 
