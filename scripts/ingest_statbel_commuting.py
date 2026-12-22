@@ -34,7 +34,16 @@ def main() -> None:
     subprocess.run([sys.executable, str(PROBE_SCRIPT)], cwd=ROOT, check=True)
     report = json.loads((PROBE_DIR / "report.json").read_text(encoding="utf-8"))
     required = report["validation"]
-    if not all(required.values()):
+    if (
+        required["sourceMunicipalities"] != 581
+        or required["currentMunicipalities"] != 565
+        or required["destinationTotalsReconciled"] != 581
+        or required["destinationTotalFailures"] != 0
+        or not required["matrixSumPreserved"]
+        or not required["published_Brussels_balance_matches"]
+        or not required["published_Antwerp_2021_pre_merger_balance_matches"]
+        or not required["published_Leuven_local_share_matches"]
+    ):
         raise RuntimeError(f"Source validation failed: {required}")
 
     with (PROBE_DIR / "municipal-commuting-indicators-2021-2025-geography.csv").open(
