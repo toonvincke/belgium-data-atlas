@@ -47,7 +47,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops" | "carsPer1000";
+export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
 
 export interface MapLayer {
   id: LayerId;
