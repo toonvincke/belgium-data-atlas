@@ -111,7 +111,7 @@ def inspect_sheet(ws) -> dict[str, Any]:
                     stat["max"] = max(stat["max"], value)
         counts = Counter(codes)
         unique_codes = set(counts)
-        header_values = list(top_rows[header_row]) if header_row < len(top_rows) else []
+        header_values = list(next(ws.iter_rows(min_row=header_row + 1, max_row=header_row + 1, values_only=True)))
         numeric_columns = []
         for column_index, stat in sorted(numeric_stats.items()):
             header = header_values[column_index] if column_index < len(header_values) else None
