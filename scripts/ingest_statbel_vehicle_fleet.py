@@ -121,7 +121,6 @@ def main() -> None:
             "title": "Statbel-voertuigenpark per gemeente",
             "sourcePageUrl": report["sourcePageUrl"],
             "sourceWorkbooks": summary["workbooksDownloaded"],
-            "retrievedAt": report["retrievedAt"],
             "referenceDate": "1 augustus van het referentiejaar",
             "populationReferenceDate": "1 januari van hetzelfde jaar",
             "license": LICENSE,
