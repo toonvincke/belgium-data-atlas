@@ -8,13 +8,8 @@ import {
 } from "@/data";
 import { SourceTag } from "@/components/common/SourceTag";
 
-const numberFormat = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 0 });
 const areaFormat = new Intl.NumberFormat("nl-BE", { maximumFractionDigits: 1 });
 const percentFormat = new Intl.NumberFormat("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-function count(value: number | null | undefined): string {
-  return typeof value === "number" ? numberFormat.format(value) : "—";
-}
 
 function area(value: number | null | undefined): string {
   return typeof value === "number" ? areaFormat.format(value) + " ha" : "Niet gepubliceerd";
@@ -161,8 +156,9 @@ export default function CadastralLandAreaContext({ municipality }: { municipalit
           Dit is een administratieve kadastrale indeling, geen satellietmeting of rechtstreeks gebouwoppervlak. De vergelijkbare reeks begint in 2018: vanaf dat jaar gebruikt Statbel CADGIS. Voor tien kustgemeenten zit de kuststrook vanaf 2018 in de niet-gekadastreerde oppervlakte.
         </p>
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          <SourceTag source="statbel" status="actual" className="inline-flex align-middle" /> De bron bevat ook oudere jaren, maar die zijn wegens de methodologische breuk niet in deze vergelijkbare reeks gemengd.
+          De bron bevat ook oudere jaren, maar die zijn wegens de methodologische breuk niet in deze vergelijkbare reeks gemengd.
         </p>
+        <SourceTag source="statbel" status="actual" className="mt-2 block" />
       </div>
     </section>
   );
