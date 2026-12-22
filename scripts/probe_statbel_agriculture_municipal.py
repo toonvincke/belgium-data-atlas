@@ -28,7 +28,7 @@ CURRENT_CODES = {
     for item in json.loads((ROOT / "src/data/generated/municipalities.json").read_text(encoding="utf-8"))
 }
 YEARS = list(range(2015, 2026))
-PREVIEW_ROWS = 14
+PREVIEW_ROWS = 30
 PREVIEW_COLUMNS = 24
 
 def normalise(value: Any) -> str:
@@ -82,26 +82,74 @@ def find_code_header(rows: list[tuple[Any, ...]]) -> tuple[int, int] | None:
                 return row_index, column_index
     return None
 
-def inspect_sheet(ws) -> dict[str, Any]:
-    preview = []
-    top_rows = list(ws.iter_rows(min_row=1, max_row=min(PREVIEW_ROWS, ws.max_row or PREVIEW_ROWS),
-                                 max_col=min(PREVIEW_COLUMNS, ws.max_column or PREVIEW_COLUMNS),
-                                 values_only=True))
-    for index, row in enumerate(top_rows, start=1):
-        preview.append({"row": index, "values": [json_value(value) for value in row]})
+def find_code_column_by_values(rows: list[tuple[Any, ...]]) -> int | None:
+    width = max((len(row) for row in rows), default=0)
+    counts = [set() for _ in range(width)]
+    for row in rows:
+        for column_index, value in enumerate(row):
+            code = municipality_code(value)
+            if code in CURRENT_CODES:
+                counts[column_index].add(code)
+    candidates = [(len(values), column_index) for column_index, values in enumerate(counts)]
+    best_count, best_column = max(candidates, default=(0, 0))
+    return best_column if best_count >= 100 else None
 
-    code_header = find_code_header(top_rows)
+def find_variable_code_row(rows: list[tuple[Any, ...]]) -> tuple[int, list[dict[str, Any]]] | None:
+    pattern = re.compile(r"^[A-Z]\d{6}$")
+    best_index = None
+    best_codes: list[dict[str, Any]] = []
+    for row_index, row in enumerate(rows[:30]):
+        codes = [
+            {"column": column_index + 1, "code": str(value).strip()}
+            for column_index, value in enumerate(row)
+            if pattern.fullmatch(str(value).strip())
+        ]
+        if len(codes) > len(best_codes):
+            best_index, best_codes = row_index, codes
+    return (best_index, best_codes) if len(best_codes) >= 5 else None
+
+def extract_variable_catalogue(rows: list[tuple[Any, ...]], sheet_name: str) -> list[dict[str, str]]:
+    if "gereduceerde" not in normalise(sheet_name) and "reduced" not in normalise(sheet_name):
+        return []
+    pattern = re.compile(r"^[A-Z]\d{6}$")
+    catalogue = []
+    for row in rows:
+        if not row:
+            continue
+        code = str(row[0] or "").strip()
+        if not pattern.fullmatch(code):
+            continue
+        label = next((str(value).strip() for value in row[2:] if value is not None and str(value).strip()), None)
+        if not label and len(row) > 1 and row[1] is not None:
+            label = str(row[1]).strip()
+        catalogue.append({"code": code, "label": label or ""})
+    return catalogue
+
+def inspect_rows(sheet_name: str, max_row: int, max_column: int, rows: list[tuple[Any, ...]]) -> dict[str, Any]:
+    preview_rows = [tuple(row) for row in rows[:PREVIEW_ROWS]]
+    preview = [
+        {"row": index + 1, "values": [json_value(value) for value in row[:PREVIEW_COLUMNS]]}
+        for index, row in enumerate(preview_rows)
+    ]
+
+    code_header = find_code_header(preview_rows)
+    code_column = code_header[1] if code_header else find_code_column_by_values(rows)
+    detection_method = "header" if code_header else "value-match" if code_column is not None else None
+    data_start = code_header[0] + 1 if code_header else 0
+
+    variable_row = find_variable_code_row(preview_rows)
+    variable_row_index = variable_row[0] if variable_row else None
+    variable_codes_used = variable_row[1] if variable_row else []
+    variable_header_values = preview_rows[variable_row_index] if variable_row_index is not None else ()
+
     coverage = None
-    if code_header:
-        header_row, code_column = code_header
+    if code_column is not None:
         codes = []
-        data_rows = 0
         numeric_stats: dict[int, dict[str, Any]] = {}
-        for row in ws.iter_rows(min_row=header_row + 2, values_only=True):
+        for row in rows[data_start:]:
             code = municipality_code(row[code_column] if len(row) > code_column else None)
             if not code:
                 continue
-            data_rows += 1
             codes.append(code)
             for column_index, value in enumerate(row):
                 if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -111,21 +159,17 @@ def inspect_sheet(ws) -> dict[str, Any]:
                     stat["max"] = max(stat["max"], value)
         counts = Counter(codes)
         unique_codes = set(counts)
-        header_values = list(next(ws.iter_rows(min_row=header_row + 1, max_row=header_row + 1, values_only=True)))
         numeric_columns = []
         for column_index, stat in sorted(numeric_stats.items()):
-            header = header_values[column_index] if column_index < len(header_values) else None
-            numeric_columns.append({
-                "index": column_index + 1,
-                "header": json_value(header),
-                **stat,
-            })
+            header = variable_header_values[column_index] if column_index < len(variable_header_values) else None
+            numeric_columns.append({"index": column_index + 1, "header": json_value(header), **stat})
         coverage = {
-            "headerRow": header_row + 1,
+            "detectionMethod": detection_method,
+            "headerRow": code_header[0] + 1 if code_header else None,
             "codeColumn": code_column + 1,
-            "codeHeader": json_value(header_values[code_column] if code_column < len(header_values) else None),
-            "municipalityRows": data_rows,
-            "uniqueMunicipalityCodes": len(unique_codes),
+            "codeHeader": json_value(preview_rows[code_header[0]][code_column]) if code_header else None,
+            "municipalityRows": len(codes),
+            "uniqueCodes": len(unique_codes),
             "matchedCurrentCodes": len(unique_codes & CURRENT_CODES),
             "missingCurrentCodes": sorted(CURRENT_CODES - unique_codes),
             "unexpectedCodes": sorted(unique_codes - CURRENT_CODES),
@@ -134,60 +178,23 @@ def inspect_sheet(ws) -> dict[str, Any]:
         }
 
     return {
-        "sheetName": ws.title,
-        "maxRow": ws.max_row,
-        "maxColumn": ws.max_column,
+        "sheetName": sheet_name,
+        "maxRow": max_row,
+        "maxColumn": max_column,
         "preview": preview,
         "codeCoverage": coverage,
+        "variableCodeRow": variable_row_index + 1 if variable_row_index is not None else None,
+        "variableCodesUsed": variable_codes_used,
+        "variableCatalogue": extract_variable_catalogue(rows, sheet_name),
     }
 
+def inspect_sheet(ws) -> dict[str, Any]:
+    rows = [tuple(row) for row in ws.iter_rows(values_only=True)]
+    return inspect_rows(ws.title, ws.max_row, ws.max_column, rows)
+
 def inspect_xls_sheet(sheet) -> dict[str, Any]:
-    preview_rows = [tuple(sheet.row_values(row)) for row in range(min(PREVIEW_ROWS, sheet.nrows))]
-    preview = [{"row": index + 1, "values": [json_value(value) for value in row[:PREVIEW_COLUMNS]]}
-               for index, row in enumerate(preview_rows)]
-    code_header = find_code_header(preview_rows)
-    coverage = None
-    if code_header:
-        header_row, code_column = code_header
-        codes = []
-        numeric_stats: dict[int, dict[str, Any]] = {}
-        for row_index in range(header_row + 1, sheet.nrows):
-            row = sheet.row_values(row_index)
-            code = municipality_code(row[code_column] if len(row) > code_column else None)
-            if not code:
-                continue
-            codes.append(code)
-            for column_index, value in enumerate(row):
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    stat = numeric_stats.setdefault(column_index, {"numeric": 0, "min": value, "max": value})
-                    stat["numeric"] += 1
-                    stat["min"] = min(stat["min"], value)
-                    stat["max"] = max(stat["max"], value)
-        counts = Counter(codes)
-        unique_codes = set(counts)
-        header_values = list(preview_rows[header_row])
-        coverage = {
-            "headerRow": header_row + 1,
-            "codeColumn": code_column + 1,
-            "codeHeader": json_value(header_values[code_column] if code_column < len(header_values) else None),
-            "municipalityRows": len(codes),
-            "uniqueMunicipalityCodes": len(unique_codes),
-            "matchedCurrentCodes": len(unique_codes & CURRENT_CODES),
-            "missingCurrentCodes": sorted(CURRENT_CODES - unique_codes),
-            "unexpectedCodes": sorted(unique_codes - CURRENT_CODES),
-            "duplicateCodes": {code: count for code, count in sorted(counts.items()) if count > 1},
-            "numericColumns": [
-                {"index": index + 1, "header": json_value(header_values[index] if index < len(header_values) else None), **stat}
-                for index, stat in sorted(numeric_stats.items())
-            ][:80],
-        }
-    return {
-        "sheetName": sheet.name,
-        "maxRow": sheet.nrows,
-        "maxColumn": sheet.ncols,
-        "preview": preview,
-        "codeCoverage": coverage,
-    }
+    rows = [tuple(sheet.row_values(row)) for row in range(sheet.nrows)]
+    return inspect_rows(sheet.name, sheet.nrows, sheet.ncols, rows)
 
 def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
     if file_info.get("status") != "downloaded":
@@ -214,6 +221,16 @@ def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
             sheets = [inspect_sheet(ws) for ws in wb.worksheets]
             sheet_names = wb.sheetnames
             wb.close()
+        catalogue = {
+            entry["code"]: entry["label"]
+            for sheet in sheets
+            for entry in sheet.get("variableCatalogue", [])
+        }
+        used_codes = [
+            {"code": entry["code"], "column": entry["column"], "label": catalogue.get(entry["code"], "")}
+            for sheet in sheets
+            for entry in sheet.get("variableCodesUsed", [])
+        ]
         best_coverage = max(
             (sheet.get("codeCoverage") for sheet in sheets if sheet.get("codeCoverage")),
             key=lambda item: item["matchedCurrentCodes"],
@@ -225,6 +242,8 @@ def inspect_workbook(file_info: dict[str, Any]) -> dict[str, Any]:
             "sheetNames": sheet_names,
             "sheets": sheets,
             "bestMunicipalCoverage": best_coverage,
+            "variableCatalogueUsed": used_codes,
+            "variableCatalogueCount": len(catalogue),
         }
     except Exception as error:
         return {**{key: value for key, value in file_info.items() if key != "path"}, "inspectionError": repr(error)}
