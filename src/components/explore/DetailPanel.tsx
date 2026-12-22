@@ -8,6 +8,7 @@ import { PopulationOriginContext } from "@/components/common/PopulationOriginCon
 import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
 import HousingContext from "@/components/explore/HousingContext";
 import CadastralLandAreaContext from "@/components/explore/CadastralLandAreaContext";
+import VehicleFleetContext from "@/components/explore/VehicleFleetContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { TransitAttribution } from "@/components/common/TransitAttribution";
 import { SectionLabel } from "@/components/common/Panel";
@@ -111,7 +112,7 @@ function RankList({ title, rows, onSelect }: { title: string; rows: LayerRow[]; 
 
 function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onSelect: (id: string) => void }) {
   const isElectionLayer = fillLayer === "elections" || fillLayer === "electionsEuropean" || fillLayer === "electionsRegional";
-  const theme = fillLayer === "density" ? "density" : fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : "population";
+  const theme = fillLayer === "density" ? "density" : fillLayer === "medianAge" ? "medianAge" : fillLayer === "unemployment" ? "unemployment" : fillLayer === "income" ? "income" : fillLayer === "carsPer1000" ? "carsPer1000" : "population";
   const label = fillLayer === "electionsEuropean"
     ? "Europese verkiezingen 2024"
     : fillLayer === "electionsRegional"
@@ -159,7 +160,7 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
       {!isElectionLayer && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <SectionLabel>{`${label} · ${theme === "income" ? "2024" : "2026"}`}</SectionLabel>
+            <SectionLabel>{`${label} · ${theme === "income" ? "2024" : theme === "carsPer1000" ? "2026" : "2026"}`}</SectionLabel>
             <SourceTag source={theme === "unemployment" ? "rva" : "statbel"} status="actual" />
           </div>
           <RankList title="Hoogste" rows={ranked.slice(0, 5)} onSelect={onSelect} />
@@ -173,6 +174,8 @@ function Overview({ fillLayer, onSelect }: { fillLayer: LayerId | undefined; onS
               <><span className="font-medium text-primary">Statbel 2026.</span> De mediane leeftijd is berekend uit de verdeling per leeftijdsjaar, nadat nationaliteits- en burgerlijke-staatcategorieën zijn samengevoegd.</>
             ) : theme === "income" ? (
               <><span className="font-medium text-primary">Officiële Statbel-cijfers.</span> De welvaartsindex vergelijkt het gemiddeld fiscaal inkomen per inwoner met het Belgische gemiddelde (België = 100), inkomstenjaar 2024.</>
+            ) : theme === "carsPer1000" ? (
+              <><span className="font-medium text-primary">Statbel 2016–2026.</span> Personenwagens volgens gemeente van inschrijving op 1 augustus, gedeeld door de bevolking op 1 januari. Voertuigen van leasingmaatschappijen kunnen aan de gemeente van hun maatschappelijke zetel zijn toegewezen.</>
             ) : (
               <><span className="font-medium text-primary">Officiële RVA-cijfers.</span> De rangschikking toont het jaargemiddelde van werkzoekende uitkeringsgerechtigde volledig werklozen in 2026 (t/m oktober). Dit is een administratieve telling, geen werkloosheidsgraad.</>
             )}
@@ -1019,6 +1022,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
 
       <HousingContext municipality={m} />
       <CadastralLandAreaContext municipality={m} />
+      <VehicleFleetContext municipality={m} />
 
       <section>
         <SectionLabel className="mb-2">Spoorwegpunten</SectionLabel>
