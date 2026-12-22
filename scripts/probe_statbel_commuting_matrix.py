@@ -242,29 +242,50 @@ for code, municipality in sorted(current_by_code.items()):
     })
 
 by_code = {item["nis_code"]: item for item in municipal_results}
+def source_2021_balance(code: str) -> int:
+    source_row = rows[origin_rows[code]]
+    source_column = destination_columns[code]
+    return (
+        number(belgium_row[source_column], f"2021 workplace total {code}")
+        - number(source_row[2], f"2021 employed residents {code}")
+    )
+
+
 benchmarks = {
-    "Brussels": {
+    "Brussels_2021_geography": {
         "code": "21004",
         "expected_balance_from_Statbel_article": 207842,
-        "actual": by_code["21004"],
+        "actual_source_2021_balance": source_2021_balance("21004"),
+        "current_565_geography": by_code["21004"],
     },
-    "Antwerp": {
+    "Antwerp_2021_geography_before_Borsbeek_merger": {
         "code": "11002",
         "expected_balance_from_Statbel_article": 69746,
-        "actual": by_code["11002"],
+        "actual_source_2021_balance": source_2021_balance("11002"),
+        "current_565_geography_after_Borsbeek_merger": by_code["11002"],
     },
-    "Leuven": {
+    "Leuven_2021_geography": {
         "code": "24062",
         "expected_local_workplace_share_percent_from_Statbel_article": 30.8,
-        "actual": by_code["24062"],
+        "actual_source_2021_local_workplace_share_percent": round(
+            number(belgium_row[destination_columns["24062"]], "Leuven workplace total")
+            and number(rows[origin_rows["24062"]][destination_columns["24062"]], "Leuven local workers")
+            / number(belgium_row[destination_columns["24062"]], "Leuven workplace total") * 100,
+            4
+        ),
+        "current_565_geography": by_code["24062"],
     },
 }
-if by_code["21004"]["net_commuting_balance"] != 207842:
-    raise ValueError("Brussels commuting-balance benchmark does not match Statbel")
-if by_code["11002"]["net_commuting_balance"] != 69746:
-    raise ValueError("Antwerp commuting-balance benchmark does not match Statbel")
-if round(by_code["24062"]["share_of_workplace_workers_living_locally_percent"], 1) != 30.8:
-    raise ValueError("Leuven local-workplace-share benchmark does not match Statbel")
+if source_2021_balance("21004") != 207842:
+    raise ValueError("Brussels 2021 commuting-balance benchmark does not match Statbel")
+if source_2021_balance("11002") != 69746:
+    raise ValueError("Antwerp 2021 pre-merger commuting-balance benchmark does not match Statbel")
+if round(
+    number(rows[origin_rows["24062"]][destination_columns["24062"]], "Leuven local workers")
+    / number(belgium_row[destination_columns["24062"]], "Leuven workplace total") * 100,
+    1,
+) != 30.8:
+    raise ValueError("Leuven 2021 local-workplace-share benchmark does not match Statbel")
 
 csv_path = OUT / "municipal-commuting-indicators-2021-2025-geography.csv"
 with csv_path.open("w", newline="", encoding="utf-8") as handle:
@@ -309,7 +330,7 @@ report = {
         "The source uses the 581-municipality geography applicable on 1 January 2021.",
         "The official Statbel REFNIS merger crosswalk maps 30 old municipality codes to 14 current codes; unchanged codes map to themselves.",
         "Some employed residents have a workplace known only at province/region level or not known within Belgium. They are retained as an explicit residual and are not allocated to a municipality.",
-        "The net commuting balance is workplace total minus employed residents, matching the published Statbel municipality balances; it must retain the source's unknown-workplace caveat.",
+        "The net commuting balance is workplace total minus employed residents, matching the published Statbel municipality balances. Benchmarks are checked on 2021 boundaries before the 2025 merger aggregation; Antwerp's published 2021 balance must not be compared with the post-merger Antwerp total. Retain the source's unknown-workplace caveat.",
         "This is a source probe only. No application import or UI change is approved by this result.",
     ],
     "validation": {
@@ -324,8 +345,8 @@ report = {
         "published_Brussels_balance_matches": (
             by_code["21004"]["net_commuting_balance"] == 207842
         ),
-        "published_Antwerp_balance_matches": (
-            by_code["11002"]["net_commuting_balance"] == 69746
+        "published_Antwerp_2021_pre_merger_balance_matches": (
+            source_2021_balance("11002") == 69746
         ),
         "published_Leuven_local_share_matches": (
             round(by_code["24062"]["share_of_workplace_workers_living_locally_percent"], 1)
