@@ -213,7 +213,7 @@ function DatabasePage() {
           {sources.map((s) => (
             <Chip key={s.id} active={sourceFilter === s.id} onClick={() => update({ source: sourceFilter === s.id ? "" : s.id })}>
               {s.name}
-              <span className="tabular-nums text-[0.625rem] opacity-70">{getDatasets().filter((d) => d.source === s.id).length}</span>
+              <span className="tabular-nums text-[0.625rem] text-foreground/80">{getDatasets().filter((d) => d.source === s.id).length}</span>
             </Chip>
           ))}
         </div>

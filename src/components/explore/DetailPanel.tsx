@@ -280,24 +280,24 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
             const periodLabel = series.length === 1
               ? String(series[0]?.year ?? LATEST_YEAR)
               : series.length > 1
-                ? `${series[0]?.year}–${series[series.length - 1]?.year ?? LATEST_YEAR}`
+                ? String(series[0]?.year) + "–" + String(series[series.length - 1]?.year ?? LATEST_YEAR)
                 : "Geen data";
             return (
-            <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
-              <div className="flex items-center justify-between gap-1">
-                <dt className="truncate text-xs text-muted-foreground">{ind.shortLabel}</dt>
-                <SourceTag source={ind.proposedSource} status="actual" />
+              <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
+                <dt className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs text-muted-foreground">{ind.shortLabel}</span>
+                  <SourceTag source={ind.proposedSource} status="actual" />
+                </dt>
+                <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
+                  {formatValue(ind, getValue(m.id, ind.id))}
+                  <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
+                  <div className="mt-1.5 flex items-center justify-between">
+                    <Sparkline series={series} />
+                    <span className="tabular-nums text-[0.5625rem] text-subtle">{periodLabel}</span>
+                  </div>
+                </dd>
               </div>
-              <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
-                {formatValue(ind, getValue(m.id, ind.id))}
-                <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
-              </dd>
-              <div className="mt-1.5 flex items-center justify-between">
-                <Sparkline series={series} />
-                <span className="tabular-nums text-[0.5625rem] text-subtle">{periodLabel}</span>
-              </div>
-            </div>
-          );
+            );
           })}
         </dl>
         <p className="mt-3 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">

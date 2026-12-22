@@ -447,7 +447,8 @@ function StatisticsPage() {
             </Panel>
           </div>
 
-          <Panel title="Waarden per jaar" aside={dataBadge} bodyClassName="overflow-x-auto p-0">
+          <Panel title="Waarden per jaar" aside={dataBadge} bodyClassName="p-0">
+            <div role="region" aria-label="Waarden per jaar" tabIndex={0} className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-[0.8125rem]">
               <thead>
                 <tr className="border-b border-border text-left">
@@ -480,6 +481,7 @@ function StatisticsPage() {
                 })}
               </tbody>
             </table>
+            </div>
           </Panel>
 
           <Panel title="Arbeidsmarktcontext per gewest" aside={<SourceTag source="statbel" status="actual" />}>
@@ -495,12 +497,12 @@ function StatisticsPage() {
                       const series = getLabourMarketSeries(metric.id, geography);
                       const latest = series.at(-1)?.value;
                       return (
-                        <div key={metric.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                          <div>
-                            <dt className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</dt>
-                            <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest)}%</dd>
-                          </div>
-                          <Sparkline series={series} />
+                        <div key={metric.id} className="space-y-0.5">
+                          <dt className="text-xs text-muted-foreground">{metric.label} · {metric.ageLabel}</dt>
+                          <dd className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest)}%</span>
+                            <Sparkline series={series} />
+                          </dd>
                         </div>
                       );
                     })}
@@ -528,17 +530,17 @@ function StatisticsPage() {
                       const regionSeries = getBusinessSurvivalSeries(horizon.id, region);
                       const regionLatest = regionSeries.at(-1);
                       return (
-                        <div key={horizon.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                          <div>
-                            <dt className="text-xs text-muted-foreground">{horizon.label} · cohort {latest?.year}</dt>
-                            <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</dd>
-                            {geography.level === "province" && regionLatest && (
-                              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">
-                                {region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
-                              </p>
-                            )}
-                          </div>
-                          <Sparkline series={series} />
+                        <div key={horizon.id} className="space-y-0.5">
+                          <dt className="text-xs text-muted-foreground">{horizon.label} · cohort {latest?.year}</dt>
+                          <dd className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold tabular-nums">{formatValue({ decimals: 1 }, latest?.value)}%</span>
+                            <Sparkline series={series} />
+                          </dd>
+                          {geography.level === "province" && regionLatest && (
+                            <dd className="text-[0.6875rem] text-muted-foreground">
+                              {region.name}: {formatValue({ decimals: 1 }, regionLatest.value)}%
+                            </dd>
+                          )}
                         </div>
                       );
                     })}

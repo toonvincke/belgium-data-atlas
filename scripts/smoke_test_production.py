@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from playwright.async_api import async_playwright
 
@@ -96,8 +97,13 @@ async def main():
                         await search.fill("Antwerpen")
                         antwerp = page.get_by_role("button", name=re.compile("^Antwerpen"))
                         await antwerp.first.click()
+                        raw_municipality = parse_qs(urlparse(page.url).query).get("m", [""])[0]
+                        try:
+                            selected_nis = json.loads(raw_municipality)
+                        except json.JSONDecodeError:
+                            selected_nis = raw_municipality
                         item["municipalitySelection"] = {
-                            "urlContainsNis": "m=11002" in page.url,
+                            "urlContainsNis": str(selected_nis) == "11002",
                             "selectedButtonPressed": await page.get_by_role("button", name=re.compile("^Antwerpen")).first.get_attribute("aria-pressed"),
                             "url": page.url,
                         }
@@ -105,6 +111,18 @@ async def main():
                             item.setdefault("findings", []).append("municipality_search_selection_not_reflected_in_url")
                         if item["municipalitySelection"]["selectedButtonPressed"] not in {"true", None}:
                             item.setdefault("findings", []).append("municipality_selection_state_not_confirmed")
+
+                        # Verify that the selected municipality survives a hard refresh of the deep link.
+                        selection_reload = await page.reload(wait_until="domcontentloaded", timeout=60000)
+                        item["municipalitySelection"]["selectionReloadStatus"] = selection_reload.status if selection_reload else None
+                        item["municipalitySelection"]["selectionReloadUrl"] = page.url
+                        try:
+                            await page.get_by_role("heading", name="Antwerpen", exact=True).wait_for(state="visible", timeout=15000)
+                            item["municipalitySelection"]["selectionSurvivesReload"] = True
+                        except Exception:
+                            item["municipalitySelection"]["selectionSurvivesReload"] = False
+                        if not item["municipalitySelection"]["selectionSurvivesReload"]:
+                            item.setdefault("findings", []).append("municipality_selection_not_restored_after_reload")
                         population_switch = page.get_by_role("switch", name="Bevolking")
                         initial_switch_state = await population_switch.is_checked()
                         await population_switch.click()

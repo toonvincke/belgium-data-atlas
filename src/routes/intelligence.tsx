@@ -131,7 +131,24 @@ function InsightDetail({ insight, stats }: { insight: Insight; stats: InsightSta
               strokeOpacity={0.7}
               ifOverflow="extendDomain"
             />
-            <Scatter data={stats.points} fill="var(--primary)" fillOpacity={0.85} isAnimationActive={false} />
+            <Scatter
+              data={stats.points}
+              fill="var(--primary)"
+              fillOpacity={0.85}
+              isAnimationActive={false}
+              shape={(props) => {
+                const point = (props.payload ?? {}) as { name?: string; x?: number; y?: number };
+                const accessibleName = (point.name || "Gemeente") + ": " +
+                  x.shortLabel + " " + formatValue(x, point.x) + "; " +
+                  y.shortLabel + " " + formatValue(y, point.y);
+                return (
+                  <>
+                    <title>{accessibleName}</title>
+                    <circle cx={props.cx} cy={props.cy} r={4} fill="var(--primary)" fillOpacity={0.85} />
+                  </>
+                );
+              }}
+            />
           </ScatterChart>
         </ChartFrame>
         <p className="mt-1 text-xs text-subtle">
