@@ -7,6 +7,7 @@ import { NationalityPopulationContext } from "@/components/common/NationalityPop
 import { PopulationOriginContext } from "@/components/common/PopulationOriginContext";
 import { PopulationMovementContext } from "@/components/common/PopulationMovementContext";
 import HousingContext from "@/components/explore/HousingContext";
+import CadastralLandAreaContext from "@/components/explore/CadastralLandAreaContext";
 import { SourceTag } from "@/components/common/SourceTag";
 import { TransitAttribution } from "@/components/common/TransitAttribution";
 import { SectionLabel } from "@/components/common/Panel";
@@ -1017,6 +1018,7 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
       )}
 
       <HousingContext municipality={m} />
+      <CadastralLandAreaContext municipality={m} />
 
       <section>
         <SectionLabel className="mb-2">Spoorwegpunten</SectionLabel>
