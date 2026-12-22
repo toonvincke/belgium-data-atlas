@@ -89,6 +89,8 @@ def as_nis(value: Any) -> str | None:
     text = str(value).strip()
     if text.endswith(".0"):
         text = text[:-2]
+    if not text.isdigit() or len(text) > 5:
+        return None
     return text.zfill(5) if NIS_PATTERN.fullmatch(text.zfill(5)) else None
 
 def as_number(value: Any) -> float | None:
