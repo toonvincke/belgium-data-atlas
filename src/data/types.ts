@@ -24,7 +24,7 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice" | "activeVatEnterprises";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice" | "activeVatEnterprises" | "carsPer1000";
 export type MetricId = IndicatorId | "leadingListShare";
 
 export interface Metric {
@@ -47,7 +47,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
+export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops" | "carsPer1000";
 
 export interface MapLayer {
   id: LayerId;
