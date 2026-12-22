@@ -274,33 +274,33 @@ function Profile({ m, onSelect, onClear }: { m: Municipality; onSelect: (id: str
         <div className="mb-2 flex items-center justify-between gap-2">
           <SectionLabel>Indicatoren</SectionLabel>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <dl className="grid grid-cols-2 gap-2">
           {getIndicators().map((ind) => {
             const series = getSeries(m.id, ind.id);
             const periodLabel = series.length === 1
               ? String(series[0]?.year ?? LATEST_YEAR)
               : series.length > 1
-                ? `${series[0]?.year}–${series[series.length - 1]?.year ?? LATEST_YEAR}`
+                ? String(series[0]?.year) + "–" + String(series[series.length - 1]?.year ?? LATEST_YEAR)
                 : "Geen data";
             return (
-            <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
-              <div className="flex items-center justify-between gap-1">
-                <div className="truncate text-xs text-muted-foreground">{ind.shortLabel}</div>
-                <SourceTag source={ind.proposedSource} status="actual" />
+              <div key={ind.id} className="rounded-sm border border-border bg-card p-3">
+                <dt className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs text-muted-foreground">{ind.shortLabel}</span>
+                  <SourceTag source={ind.proposedSource} status="actual" />
+                </dt>
+                <dd className="mt-1.5 text-xl font-extrabold tabular-nums">
+                  {formatValue(ind, getValue(m.id, ind.id))}
+                  <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
+                  <div className="mt-1.5 flex items-center justify-between">
+                    <Sparkline series={series} />
+                    <span className="tabular-nums text-[0.5625rem] text-subtle">{periodLabel}</span>
+                  </div>
+                </dd>
               </div>
-              <div className="mt-1.5 text-xl font-extrabold tabular-nums">
-                {formatValue(ind, getValue(m.id, ind.id))}
-                <span className="ml-1 text-[0.625rem] font-normal text-subtle">{ind.unit}</span>
-              </div>
-              <div className="mt-1.5 flex items-center justify-between">
-                <Sparkline series={series} />
-                <span className="tabular-nums text-[0.5625rem] text-subtle">{periodLabel}</span>
-              </div>
-            </div>
-          );
+            );
           })}
-        </div>
-        <p className="mt-3 border-l-2 border-primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+        </dl>
+primary bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
           <span className="font-medium text-primary">Over de RVA-cijfers.</span> Dit is het jaargemiddelde van volledig werklozen die een uitkering ontvangen en als werkzoekend geregistreerd zijn (UVW-WZ). Het is een administratieve telling, geen algemeen werkloosheidspercentage. Het omvat dus niet noodzakelijk alle mensen zonder werk of alle werkzoekenden. Voor 2026 zijn de cijfers beschikbaar tot en met oktober.
         </p>
         {getValue(m.id, "activeVatEnterprises") !== undefined && (
