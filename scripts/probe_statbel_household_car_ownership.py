@@ -55,10 +55,23 @@ PROVINCE_CODE_BY_NAME = {
     "namen": 90000,
     "brusselshoofdstedelijkgewest": 4000,
 }
-REGION_CODE_BY_NAME = {
-    "vlaanderen": 2000,
-    "walloni": 3000,
-    "brussel": 4000,
+PROVINCE_BY_NIS_PREFIX = {
+    **{prefix: 10000 for prefix in ("11", "12", "13")},
+    "21": 4000,
+    **{prefix: 20001 for prefix in ("23", "24")},
+    "25": 20002,
+    **{prefix: 30000 for prefix in ("31", "32", "33", "34", "35", "36", "37", "38")},
+    **{prefix: 40000 for prefix in ("41", "42", "43", "44", "45", "46")},
+    **{prefix: 50000 for prefix in ("51", "52", "53", "55", "56", "57", "58")},
+    **{prefix: 60000 for prefix in ("61", "62", "63", "64")},
+    **{prefix: 70000 for prefix in ("71", "72", "73")},
+    **{prefix: 80000 for prefix in ("81", "82", "83", "84", "85")},
+    **{prefix: 90000 for prefix in ("91", "92", "93")},
+}
+REGION_BY_PROVINCE = {
+    10000: 2000, 20001: 2000, 30000: 2000, 40000: 2000, 70000: 2000,
+    20002: 3000, 50000: 3000, 60000: 3000, 80000: 3000, 90000: 3000,
+    4000: 4000,
 }
 
 def clean(value: Any) -> Any:
@@ -160,15 +173,8 @@ def analyse() -> dict[str, Any]:
     if len(current_codes) != 565:
         raise RuntimeError(f"Expected 565 current municipalities, found {len(current_codes)}")
 
-    province_by_municipality: dict[str, int] = {}
-    region_by_municipality: dict[str, int] = {}
-    for code, meta in municipality_meta.items():
-        province_key = normalise(meta.get("province"))
-        region_key = normalise(meta.get("region"))
-        if province_key not in PROVINCE_CODE_BY_NAME or region_key not in REGION_CODE_BY_NAME:
-            raise RuntimeError(f"Unmapped geography for {code}: {meta.get('province')} / {meta.get('region')}")
-        province_by_municipality[code] = PROVINCE_CODE_BY_NAME[province_key]
-        region_by_municipality[code] = REGION_CODE_BY_NAME[region_key]
+    if len(municipality_meta) != len(current_codes):
+        raise RuntimeError("Current municipality metadata contains duplicate NIS codes")
 
     municipal_headers, municipal_rows = read_sheet(WORKBOOKS["municipal"]["path"])
     provincial_headers, provincial_rows = read_sheet(WORKBOOKS["provincial"]["path"])
@@ -185,6 +191,7 @@ def analyse() -> dict[str, Any]:
     source_keys: set[tuple[int, str, str, str]] = set()
     household_type_labels: dict[str, str] = {}
     municipal_totals: dict[tuple[int, str, str, str], list[int]] = defaultdict(lambda: [0, 0])
+    source_geographic_totals: dict[tuple[int, int, str, str], list[int]] = defaultdict(lambda: [0, 0])
 
     for row in municipal_rows:
         if not any(value is not None for value in row):
@@ -214,6 +221,14 @@ def analyse() -> dict[str, Any]:
         cars = integer(row[mi["ms_tot_cars"]], f"{year}/{source_code}/{household_label}/{category} cars")
         municipal_totals[(year, target_code, household_key, category)][0] += households
         municipal_totals[(year, target_code, household_key, category)][1] += cars
+
+        province_code = PROVINCE_BY_NIS_PREFIX.get(source_code[:2])
+        if province_code is None:
+            raise RuntimeError(f"Cannot determine historical province for source municipality {source_code}")
+        region_code = REGION_BY_PROVINCE[province_code]
+        for geo_code in (1000, region_code, province_code):
+            source_geographic_totals[(year, geo_code, household_key, category)][0] += households
+            source_geographic_totals[(year, geo_code, household_key, category)][1] += cars
 
     years = sorted(source_codes_by_year)
     if years != list(range(2017, 2026)):
@@ -260,44 +275,30 @@ def analyse() -> dict[str, Any]:
             integer(row[pi["ms_tot_cars"]], f"{key} cars"),
         )
 
-    geo_members: dict[int, set[str]] = {
-        1000: set(current_codes),
-        2000: {code for code in current_codes if region_by_municipality[code] == 2000},
-        3000: {code for code in current_codes if region_by_municipality[code] == 3000},
-        4000: {code for code in current_codes if region_by_municipality[code] == 4000},
-    }
-    for province_code in set(province_by_municipality.values()):
-        geo_members[province_code] = {
-            code for code in current_codes if province_by_municipality[code] == province_code
-        }
-    if set(geo_members) != provincial_geos:
-        raise RuntimeError(f"Geography mismatch: municipality-derived={sorted(geo_members)}, provincial={sorted(provincial_geos)}")
-    if any(not members for members in geo_members.values()):
-        raise RuntimeError("At least one province/region has no current municipalities")
+    if set(geo for _, geo, _, _ in source_geographic_totals) != provincial_geos:
+        raise RuntimeError(
+            f"Historical NIS-prefix geography mismatch: source={sorted(set(geo for _, geo, _, _ in source_geographic_totals))}, "
+            f"provincial={sorted(provincial_geos)}"
+        )
 
     mismatches = []
     comparison_count = 0
     for year in years:
-        for geo, members in geo_members.items():
+        for geo in provincial_geos:
             for household_key in household_type_labels:
                 for category in CAR_CATEGORIES:
-                    municipal_households = 0
-                    municipal_cars = 0
-                    for code in members:
-                        households, cars = municipal_totals.get((year, code, household_key, category), (0, 0))
-                        municipal_households += households
-                        municipal_cars += cars
+                    municipal_values = source_geographic_totals.get((year, geo, household_key, category), (0, 0))
                     expected = provincial_totals.get((year, geo, household_key, category))
                     if expected is None:
                         raise RuntimeError(f"Missing provincial comparison row: {(year, geo, household_key, category)}")
                     comparison_count += 1
-                    if (municipal_households, municipal_cars) != expected:
+                    if tuple(municipal_values) != expected:
                         mismatches.append({
                             "year": year,
                             "geo": geo,
                             "householdType": household_key,
                             "carsPerHousehold": category,
-                            "municipal": [municipal_households, municipal_cars],
+                            "municipal": list(municipal_values),
                             "provincial": list(expected),
                         })
 
@@ -307,22 +308,20 @@ def analyse() -> dict[str, Any]:
     national_summary = {}
     for year in years:
         total_households = total_cars = households_without_car = 0
-        for code in current_codes:
-            for household_key in household_type_labels:
-                for category in CAR_CATEGORIES:
-                    households, cars = municipal_totals.get((year, code, household_key, category), (0, 0))
-                    total_households += households
-                    total_cars += cars
-                    if category == "0":
-                        households_without_car += households
+        for household_key in household_type_labels:
+            for category in CAR_CATEGORIES:
+                households, cars = source_geographic_totals.get((year, 1000, household_key, category), (0, 0))
+                total_households += households
+                total_cars += cars
+                if category == "0":
+                    households_without_car += households
         brussels_households = brussels_no_car = 0
-        for code in geo_members[4000]:
-            for household_key in household_type_labels:
-                for category in CAR_CATEGORIES:
-                    households, cars = municipal_totals.get((year, code, household_key, category), (0, 0))
-                    brussels_households += households
-                    if category == "0":
-                        brussels_no_car += households
+        for household_key in household_type_labels:
+            for category in CAR_CATEGORIES:
+                households, cars = source_geographic_totals.get((year, 4000, household_key, category), (0, 0))
+                brussels_households += households
+                if category == "0":
+                    brussels_no_car += households
         national_summary[str(year)] = {
             "households": total_households,
             "householdsWithoutCar": households_without_car,
@@ -352,7 +351,7 @@ def analyse() -> dict[str, Any]:
         "currentMunicipalityCoverageByYear": mapped_counts,
         "historicalCodesAggregatedByYear": historical_codes_aggregated,
         "missingMunicipalCombinationsByYear": missing_combinations,
-        "geographiesReconciled": sorted(geo_members),
+        "geographiesReconciled": sorted(provincial_geos),
         "municipalToProvinceAndNationalComparisons": comparison_count,
         "reconciliationMismatches": mismatches,
         "allGeographicTotalsReconcile": not mismatches,
