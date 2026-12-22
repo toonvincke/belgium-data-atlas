@@ -5,13 +5,22 @@ export type CommutingMetric =
   | "netCommutingBalance"
   | "shareOfWorkplaceWorkersLivingLocallyPercent";
 
-export type CommutingMunicipality = (typeof generated.municipalities)[number];
+export interface CommutingMunicipality {
+  id: string;
+  name: string;
+  employedResidents: number;
+  workersAtWorkplace: number;
+  localWorkers: number;
+  netCommutingBalance: number;
+  shareOfWorkplaceWorkersLivingLocallyPercent: number;
+  workplaceNotAssignedToMunicipality: number;
+}
 
 export const COMMUTING_METADATA = generated.metadata;
 export const COMMUTING_REFERENCE_YEAR = generated.metadata.referenceYear;
 
-const BY_MUNICIPALITY = new Map(
-  generated.municipalities.map((item) => [item.id, item] as const),
+const BY_MUNICIPALITY = new Map<string, CommutingMunicipality>(
+  (generated.municipalities as CommutingMunicipality[]).map((item) => [item.id, item]),
 );
 
 export function getCommutingMunicipality(
