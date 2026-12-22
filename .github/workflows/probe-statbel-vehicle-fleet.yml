@@ -26,8 +26,24 @@ jobs:
           python-version: "3.12"
       - name: Install XLS reader
         run: python -m pip install --disable-pip-version-check xlrd
-      - name: Download and inspect Statbel vehicle fleet workbooks
+      - name: Harmonise municipal vehicle-fleet data and reconcile national totals
         run: python scripts/probe_statbel_vehicle_fleet.py
+      - name: Require complete municipal passenger-car and fleet coverage
+        run: |
+          python - <<'PY'
+          import json
+          with open("artifacts/statbel-vehicle-fleet-probe.json", encoding="utf-8") as file:
+              report = json.load(file)
+          summary = report["summary"]
+          if not summary["allYearsMapTo565CurrentMunicipalities"]:
+              raise SystemExit("At least one year does not map to all 565 current municipalities.")
+          if not summary["allYearsPassengerCarsFullyCovered"]:
+              raise SystemExit("Passenger-car counts are not available for all 565 municipalities in every year.")
+          if not summary["allYearsVehicleFleetFullyCovered"]:
+              raise SystemExit("Total vehicle-fleet counts are not available for all 565 municipalities in every year.")
+          if summary["nationalMismatches"]:
+              raise SystemExit(f"Municipal counts disagree with official national totals: {summary['nationalMismatches'][:5]}")
+          PY
       - name: Upload source probe report
         if: always()
         uses: actions/upload-artifact@v4
