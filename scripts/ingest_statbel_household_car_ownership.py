@@ -34,6 +34,7 @@ INTERPRETATION_NOTE = (
 )
 
 def main() -> None:
+    probe.OUT_DIR.mkdir(parents=True, exist_ok=True)
     downloads = {
         name: probe.download_workbook(name, spec)
         for name, spec in probe.WORKBOOKS.items()
