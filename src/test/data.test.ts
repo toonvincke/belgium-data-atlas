@@ -252,11 +252,11 @@ describe("Belgium Insight data modules", () => {
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });
 
-  it("has unique dataset identifiers and exactly forty-one validated datasets", () => {
+  it("has unique dataset identifiers and exactly forty-three validated datasets", () => {
     const datasets = getDatasets();
     const ids = datasets.map((dataset) => dataset.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(42);
+    expect(datasets.filter((dataset) => dataset.status === "validated")).toHaveLength(43);
   });
 
   it("covers all nine sources in the catalogue", () => {
