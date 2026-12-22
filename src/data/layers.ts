@@ -49,6 +49,13 @@ const LAYERS: MapLayer[] = [
     proposedSource: "rva",
   },
   {
+    id: "carsPer1000",
+    label: "Personenwagens per 1.000 inwoners",
+    kind: "fill",
+    description: "Statbel-personenwagens per gemeente van inschrijving op 1 augustus, gedeeld door de bevolking op 1 januari. Reeks 2016–2026; niet hetzelfde als autobezit door inwoners.",
+    proposedSource: "statbel",
+  },
+  {
     id: "rail",
     label: "Spoorwegnet & stations",
     kind: "overlay",
@@ -99,7 +106,7 @@ const GROUPS: { id: string; label: string; layers: LayerId[] }[] = [
   { id: "demography", label: "Demografie", layers: ["medianAge", "density"] },
   { id: "welfare", label: "Welvaart", layers: ["income"] },
   { id: "work", label: "Werk", layers: ["unemployment"] },
-  { id: "mobility", label: "Mobiliteit", layers: ["rail", "transitStops"] },
+  { id: "mobility", label: "Mobiliteit", layers: ["carsPer1000", "rail", "transitStops"] },
   { id: "politics", label: "Politiek", layers: ["elections", "electionsEuropean", "electionsRegional"] },
 ];
 
@@ -148,6 +155,8 @@ export function getLayerColumn(id: LayerId): string | undefined {
       return "Welvaartsindex";
     case "unemployment":
       return "RVA-werkzoekenden (jaargem.)";
+    case "carsPer1000":
+      return "Personenwagens per 1.000 inwoners";
     case "rail":
       return "Operationele punten";
     case "transitStops":
@@ -173,7 +182,8 @@ export function getLayerRows(id: LayerId): LayerRow[] {
       case "density":
       case "medianAge":
       case "income":
-      case "unemployment": {
+      case "unemployment":
+      case "carsPer1000": {
         const indicator = getIndicator(id);
         const v = getValue(mId, id);
         const text = indicator ? formatValue(indicator, v) : "–";
@@ -208,7 +218,7 @@ export function getLayerRows(id: LayerId): LayerRow[] {
 
 /** What the colours of a colour layer mean: lowest and highest value across all municipalities. */
 export function getLayerScale(id: LayerId): { label: string; min: string; max: string } | undefined {
-  if (id !== "population" && id !== "density" && id !== "medianAge" && id !== "income" && id !== "unemployment") return undefined;
+  if (id !== "population" && id !== "density" && id !== "medianAge" && id !== "income" && id !== "unemployment" && id !== "carsPer1000") return undefined;
   const rows = getLayerRows(id);
   const sorted = [...rows].sort((a, b) => a.sortValue - b.sortValue);
   return {
