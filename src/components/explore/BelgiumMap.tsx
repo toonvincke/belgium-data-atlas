@@ -17,6 +17,7 @@ import {
   getElectionResult,
   getElectionResultByType,
   getFillLayer,
+  getLayer,
   getIndicator,
   getLayerScale,
   getMunicipalities,
@@ -81,63 +82,26 @@ const NEIGHBOURS = [
 function buildFills(layer: LayerId | undefined): Map<string, string> {
   const fills = new Map<string, string>();
   const all = getMunicipalities();
-  if (layer === "population") {
-    const sorted = all.map((m) => getValue(m.id, "population") ?? 0).sort((a, b) => a - b);
-    for (const m of all) {
-      const v = getValue(m.id, "population") ?? 0;
-      const t = sorted.findIndex((x) => x >= v) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    }
-  } else if (layer === "density") {
-    const values = all.map((m) => getValue(m.id, "density") ?? 0);
-    const sorted = [...values].sort((a, b) => a - b);
-    all.forEach((m, i) => {
-      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
+  const definition = layer ? getLayer(layer) : undefined;
+  if (definition?.indicatorId) {
+    const values = all.map((municipality) => getValue(municipality.id, definition.indicatorId!));
+    const sorted = values.filter((value): value is number => value !== undefined).sort((a, b) => a - b);
+    const scale = definition.themeId === "economy" || definition.themeId === "housing"
+      ? "var(--scale-income)"
+      : definition.themeId === "work" ? "var(--scale-rate)" : "var(--scale-pop)";
+    all.forEach((municipality, index) => {
+      const value = values[index];
+      if (value === undefined || sorted.length === 0) { fills.set(municipality.id, LAND); return; }
+      const rank = sorted.findIndex((candidate) => candidate >= value) / (sorted.length - 1 || 1);
+      fills.set(municipality.id, `color-mix(in oklab, ${scale} ${Math.round(6 + rank * 90)}%, ${LAND})`);
     });
-  } else if (layer === "medianAge") {
-    const values = all.map((m) => getValue(m.id, "medianAge") ?? 0);
-    const sorted = [...values].sort((a, b) => a - b);
-    all.forEach((m, i) => {
-      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-pop) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    });
-  } else if (layer === "income") {
-    const values = all.map((m) => getValue(m.id, "income") ?? 0);
-    const sorted = [...values].sort((a, b) => a - b);
-    all.forEach((m, i) => {
-      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-income) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    });
-  } else if (layer === "employmentRate") {
-    const values = all.map((m) => getValue(m.id, "employmentRate") ?? 0);
-    const sorted = [...values].sort((a, b) => a - b);
-    all.forEach((m, i) => {
-      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-employment) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    });
-  } else if (layer === "censusUnemploymentRate") {
-    const values = all.map((m) => getValue(m.id, "censusUnemploymentRate") ?? 0);
-    const sorted = [...values].sort((a, b) => a - b);
-    all.forEach((m, i) => {
-      const t = sorted.findIndex((x) => x >= (values[i] ?? 0)) / (sorted.length - 1 || 1);
-      fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    });
-  } else if (layer === "unemployment") {
-    const rates = all.map((m) => getValue(m.id, "unemployment") ?? 0);
-    const min = Math.min(...rates);
-    const span = Math.max(...rates) - min || 1;
-    all.forEach((m, i) => {
-      const t = ((rates[i] ?? 0) - min) / span;
-      fills.set(m.id, `color-mix(in oklab, var(--scale-rate) ${Math.round(6 + t * 90)}%, ${LAND})`);
-    });
-  } else if (layer === "elections" || layer === "electionsEuropean" || layer === "electionsRegional") {
-    for (const m of all) {
-      const result = layer === "elections"
-        ? getElectionResult(m.id)
-        : getElectionResultByType(m.id, layer === "electionsEuropean" ? "european" : "regional");
-      const leading = result?.leadingListId;
-      fills.set(m.id, `color-mix(in oklab, ${getElectionListColor(leading ?? "unknown")} 82%, ${LAND})`);
+    return fills;
+  }
+  if (layer === "elections" || layer === "electionsEuropean" || layer === "electionsRegional") {
+    for (const municipality of all) {
+      const result = layer === "elections" ? getElectionResult(municipality.id)
+        : getElectionResultByType(municipality.id, layer === "electionsEuropean" ? "european" : "regional");
+      fills.set(municipality.id, `color-mix(in oklab, ${getElectionListColor(result?.leadingListId ?? "unknown")} 82%, ${LAND})`);
     }
   }
   return fills;

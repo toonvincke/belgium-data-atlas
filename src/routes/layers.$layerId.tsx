@@ -41,7 +41,7 @@ export const Route = createFileRoute("/layers/$layerId")({
           ? "Infrabel-hoofdsporen in exploitatie en 750 operationele stations/stopplaatsen, met een telling per gemeente."
           : params.layerId === "elections"
             ? "Officiële federale Kamerverkiezingen van 2019 en 2024, geaggregeerd naar de huidige 565 gemeenten. De tabel toont de grootste lijst en het aandeel in 2024."
-            : `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}. De waarden zijn illustratieve voorbeelddata.`;
+            : getLayer(params.layerId)?.description ?? `Volledige lijst van alle Belgische steden en gemeenten voor de laag ${label}.`;
     return {
       meta: [
         { title },
@@ -77,7 +77,7 @@ function LayerListPage() {
   if (!layer) return null;
 
   const source = getSource(layer.proposedSource);
-  const isRealLayer = layerId === "population" || layerId === "income" || layerId === "employmentRate" || layerId === "censusUnemploymentRate" || layerId === "unemployment" || layerId === "rail" || layerId === "elections";
+  const isRealLayer = Boolean(layer.indicatorId) || layerId === "rail" || layerId === "transitStops" || layerId === "elections" || layerId === "electionsEuropean" || layerId === "electionsRegional";
   const datasets = getDatasets().filter((d) => d.source === layer.proposedSource);
   const column = getLayerColumn(layerId);
   const region = getRegion(search.region);

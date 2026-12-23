@@ -7,6 +7,8 @@
 
 export type Region = "Vlaanderen" | "Wallonië" | "Brussel";
 
+export type ThemeId = "demography" | "migration" | "politics" | "economy" | "work" | "housing" | "mobility" | "education" | "safety" | "environment";
+
 export interface Municipality {
   /** NIS code of the municipality. */
   id: string;
@@ -24,8 +26,8 @@ export interface MunicipalityShape {
   d: string;
 }
 
-export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice" | "activeVatEnterprises" | "carsPer1000" | "householdsWithoutCarPct" | "carsPerHousehold" | "netCommutingBalance" | "localWorkplaceShare";
-export type MetricId = IndicatorId | "leadingListShare";
+export type IndicatorId = "population" | "density" | "unemployment" | "income" | "medianAge" | "adiMedianIncome" | "adiPovertyRisk" | "nationalityAcquisitions" | "nonBelgianResidents" | "nonBelgianShare" | "belgianBackgroundResidents" | "belgianBackgroundShare" | "belgianForeignBackgroundResidents" | "belgianForeignBackgroundShare" | "bornAbroadResidents" | "bornAbroadShare" | "internalMigrationIn" | "internalMigrationOut" | "internalMigrationBalance" | "internationalImmigration" | "internationalEmigration" | "internationalMigrationBalance" | "dwellingStock" | "apartmentShare" | "ownerOccupiedShare" | "renterShare" | "unoccupiedDwellingsShare" | "newDwellingsPermitted" | "residentialRenovationPermits" | "medianHousePrice" | "medianApartmentPrice" | "activeVatEnterprises" | "carsPer1000" | "householdsWithoutCarPct" | "carsPerHousehold" | "netCommutingBalance" | "localWorkplaceShare" | "leadingListShare";
+export type MetricId = IndicatorId;
 
 export interface Metric {
   id: MetricId;
@@ -47,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
+export type LayerId = IndicatorId | "municipalities" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
 
 export interface MapLayer {
   id: LayerId;
@@ -56,6 +58,8 @@ export interface MapLayer {
   kind: "fill" | "overlay";
   description: string;
   proposedSource: SourceId;
+  themeId?: ThemeId;
+  indicatorId?: IndicatorId;
 }
 
 /** A main theme in the layer list; `layers` empty means the entry is a single layer on its own. */

@@ -39,3 +39,5 @@ export * from "./datasets";
 
 export * from "./infrabel";
 export * from "./transit";
+
+export * from "./themes";

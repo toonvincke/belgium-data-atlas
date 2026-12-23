@@ -1,5 +1,6 @@
 // Fiscal-income indicators are distinct from Statbel's equivalent disposable-income (ADI) measures.
 import { getMunicipalities } from "./municipalities";
+import { getElectionResult } from "./elections";
 import { getADISeries } from "./adi";
 import { getActiveVatEnterpriseCount } from "./active-vat-enterprises";
 import { getPassengerCarsPer1000Series, VEHICLE_FLEET_YEARS } from "./vehicle-fleet";
@@ -393,9 +394,6 @@ const INDICATORS: Indicator[] = [
     description: "Totaal aantal aan huishoudens gekoppelde wagens gedeeld door het aantal huishoudens, 2017–2025. Statbel DataLab-experimentele koppeling; niet alle bedrijfswagens zijn aan huishoudens toe te wijzen.",
     proposedSource: "statbel",
   },
-];
-
-const DERIVED_METRICS: Metric[] = [
   {
     id: "leadingListShare",
     label: "Aandeel grootste lijst",
@@ -407,7 +405,12 @@ const DERIVED_METRICS: Metric[] = [
   },
 ];
 
+
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
+  if (id === "leadingListShare") {
+    const result = getElectionResult(m.id, 2024);
+    return result ? [{ year: 2024, value: result.leadingListShare }] : [];
+  }
   if (id === "population") {
     const record = POPULATION_BY_MUNICIPALITY.get(m.id);
     return record
@@ -562,6 +565,7 @@ for (const m of getMunicipalities()) {
 }
 
 export function getIndicatorYears(indicator: IndicatorId): number[] {
+  if (indicator === "leadingListShare") return [2024];
   if (indicator === "population" || indicator === "density") return [...POPULATION_YEARS];
   if (indicator === "unemployment") return [...RVA_YEARS];
   if (indicator === "income") return [2024];
@@ -583,7 +587,7 @@ export function getIndicatorYears(indicator: IndicatorId): number[] {
 }
 
 export function isRealIndicator(indicator: IndicatorId): boolean {
-  return indicator === "income" || indicator === "activeVatEnterprises" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice" || indicator === "carsPer1000" || indicator === "householdsWithoutCarPct" || indicator === "carsPerHousehold" || indicator === "netCommutingBalance" || indicator === "localWorkplaceShare";
+  return indicator === "leadingListShare" || indicator === "income" || indicator === "activeVatEnterprises" || indicator === "population" || indicator === "density" || indicator === "unemployment" || indicator === "medianAge" || indicator === "adiMedianIncome" || indicator === "adiPovertyRisk" || indicator === "nationalityAcquisitions" || indicator === "nonBelgianResidents" || indicator === "nonBelgianShare" || indicator === "belgianBackgroundResidents" || indicator === "belgianBackgroundShare" || indicator === "belgianForeignBackgroundResidents" || indicator === "belgianForeignBackgroundShare" || indicator === "bornAbroadResidents" || indicator === "bornAbroadShare" || indicator === "internalMigrationIn" || indicator === "internalMigrationOut" || indicator === "internalMigrationBalance" || indicator === "internationalImmigration" || indicator === "internationalEmigration" || indicator === "internationalMigrationBalance" || indicator === "dwellingStock" || indicator === "apartmentShare" || indicator === "ownerOccupiedShare" || indicator === "renterShare" || indicator === "unoccupiedDwellingsShare" || indicator === "newDwellingsPermitted" || indicator === "residentialRenovationPermits" || indicator === "medianHousePrice" || indicator === "medianApartmentPrice" || indicator === "carsPer1000" || indicator === "householdsWithoutCarPct" || indicator === "carsPerHousehold" || indicator === "netCommutingBalance" || indicator === "localWorkplaceShare";
 }
 
 export function getFiscalIncome(municipalityId: string): FiscalIncomeRecord | undefined {
@@ -615,7 +619,7 @@ export function getIndicator(id: string | undefined): Indicator | undefined {
 }
 
 export function getMetricInfo(id: MetricId): Metric {
-  const found = [...INDICATORS, ...DERIVED_METRICS].find((m) => m.id === id);
+  const found = INDICATORS.find((m) => m.id === id);
   if (!found) throw new Error(`Unknown metric: ${id}`);
   return found;
 }

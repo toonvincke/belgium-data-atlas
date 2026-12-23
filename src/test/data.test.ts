@@ -104,6 +104,7 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "carsPer1000") expect(expectedYears).toEqual([...VEHICLE_FLEET_YEARS]);
         else if (ind.id === "householdsWithoutCarPct" || ind.id === "carsPerHousehold") expect(expectedYears).toEqual(Array.from({ length: 9 }, (_, index) => 2017 + index));
         else if (ind.id === "netCommutingBalance" || ind.id === "localWorkplaceShare") expect(expectedYears).toEqual([2021]);
+        else if (ind.id === "leadingListShare") expect(expectedYears).toEqual([2024]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
@@ -252,11 +253,13 @@ describe("Belgium Insight data modules", () => {
 
   it("lists every layer once: population on its own, the rest under a main theme", () => {
     const groups = getLayerGroups();
-    expect(getStandaloneLayers().map((l) => l.id)).toContain("population");
-    expect(groups.find((g) => g.label === "Demografie")?.layers.map((l) => l.id)).toEqual(["medianAge", "density"]);
-    expect(groups.find((g) => g.label === "Werk")?.layers.map((l) => l.id)).toEqual(["unemployment"]);
-    expect(groups.find((g) => g.label === "Mobiliteit")?.layers.map((l) => l.id)).toEqual(["rail", "transitStops"]);
-    expect(groups.find((g) => g.label === "Politiek")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
+    expect(getStandaloneLayers().map((l) => l.id)).toEqual(["municipalities"]);
+    expect(groups.find((g) => g.id === "demography")?.layers.map((l) => l.id)).toEqual(["population", "density", "medianAge"]);
+    expect(groups.find((g) => g.id === "economy")?.layers.map((l) => l.id)).toEqual(["income", "adiPovertyRisk", "activeVatEnterprises"]);
+    expect(groups.find((g) => g.id === "work")?.layers.map((l) => l.id)).toEqual(["unemployment", "netCommutingBalance", "localWorkplaceShare"]);
+    expect(groups.find((g) => g.id === "housing")?.layers.map((l) => l.id)).toEqual(["dwellingStock", "apartmentShare"]);
+    expect(groups.find((g) => g.id === "mobility")?.layers.map((l) => l.id)).toEqual(["carsPer1000", "householdsWithoutCarPct", "rail", "transitStops"]);
+    expect(groups.find((g) => g.id === "politics")?.layers.map((l) => l.id)).toEqual(["elections", "electionsEuropean", "electionsRegional"]);
     const listed = [...getStandaloneLayers(), ...groups.flatMap((g) => g.layers)].map((l) => l.id).sort();
     expect(listed).toEqual(getLayers().map((l) => l.id).sort());
   });

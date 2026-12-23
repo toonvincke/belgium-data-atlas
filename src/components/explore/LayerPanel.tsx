@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, List, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Chip } from "@/components/common/Chip";
 import { SectionLabel } from "@/components/common/Panel";
@@ -41,6 +41,7 @@ export function LayerPanel({
   region,
   province,
   onFilter,
+  preferredTheme,
 }: {
   layers: ReadonlySet<LayerId>;
   onToggleLayer: (id: LayerId) => void;
@@ -49,12 +50,17 @@ export function LayerPanel({
   region: Region | undefined;
   province: string | undefined;
   onFilter: (next: { region: Region | undefined; province: string | undefined }) => void;
+  preferredTheme?: string;
 }) {
   const [query, setQuery] = useState("");
   // A theme starts open when one of its layers is already on.
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set(getLayerGroups().filter((g) => g.layers.some((l) => layers.has(l.id))).map((g) => g.id)),
   );
+  useEffect(() => {
+    if (preferredTheme) setOpenGroups((prev) => new Set([...prev, preferredTheme]));
+  }, [preferredTheme]);
+  const groups = preferredTheme ? [...getLayerGroups()].sort((a, b) => Number(b.id === preferredTheme) - Number(a.id === preferredTheme)) : getLayerGroups();
   const toggleGroup = (id: string) =>
     setOpenGroups((prev) => {
       const next = new Set(prev);
@@ -75,7 +81,7 @@ export function LayerPanel({
               <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} />
             </li>
           ))}
-          {getLayerGroups().map((group) => {
+          {groups.map((group) => {
             const activeCount = group.layers.filter((l) => layers.has(l.id)).length;
             const open = openGroups.has(group.id);
             return (
@@ -98,6 +104,7 @@ export function LayerPanel({
                 </button>
                 {open && (
                   <ul id={`group-${group.id}`} className="border-t border-border bg-background/60 pl-1.5">
+                    {group.layers.length === 0 && <li className="px-3 py-2 text-xs text-subtle">Er zijn nog geen gemeentelijke kaartlagen voor dit thema.</li>}
                     {group.layers.map((layer) => (
                       <li key={layer.id}>
                         <LayerRow layer={layer} on={layers.has(layer.id)} onToggle={onToggleLayer} nested />
