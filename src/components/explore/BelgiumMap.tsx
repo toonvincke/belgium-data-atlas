@@ -410,13 +410,8 @@ export function BelgiumMap({
       ? getLeadingListCountsByType("regional")
       : getLeadingListCounts(2024);
   const minLabelSize = view.k >= 5 ? 1 : view.k >= 3 ? 2 : view.k >= 1.7 ? 3 : 4;
-  const population = getIndicator("population");
-  const density = getIndicator("density");
-  const medianAge = getIndicator("medianAge");
-  const unemployment = getIndicator("unemployment");
-  const income = getIndicator("income");
-  const employmentRate = getIndicator("employmentRate");
-  const censusUnemploymentRate = getIndicator("censusUnemploymentRate");
+  const hoveredMetric = fillLayer ? getIndicator(getLayer(fillLayer)?.indicatorId) : undefined;
+  const hoveredMetricValue = hovered && hoveredMetric ? getValue(hovered.id, hoveredMetric.id) : undefined;
   const hoveredElection = fillLayer === "electionsEuropean"
     ? getElectionResultByType(hoveredId ?? "", "european")
     : fillLayer === "electionsRegional"
@@ -650,15 +645,11 @@ export function BelgiumMap({
             <p className="truncate text-sm font-bold">{hovered.name}</p>
             <p className="truncate text-xs text-muted-foreground">{`${hovered.province} · ${hovered.region}`}</p>
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 text-xs">
-              <dt className="text-muted-foreground">Bevolking (2026)</dt>
-              <dd className="text-right font-semibold tabular-nums">{population ? formatValue(population, getValue(hovered.id, "population")) : "–"}</dd>
-              {fillLayer === "density" && density && <><dt className="text-muted-foreground">Bevolkingsdichtheid</dt><dd className="text-right font-semibold tabular-nums">{formatValue(density, getValue(hovered.id, "density"))} inw./km²</dd></>}
-              {fillLayer === "medianAge" && medianAge && <><dt className="text-muted-foreground">Mediane leeftijd</dt><dd className="text-right font-semibold tabular-nums">{formatValue(medianAge, getValue(hovered.id, "medianAge"))} jaar</dd></>}
-              {show("unemployment") && (
+              {hoveredMetric && (
                 <>
-                  <dt className="text-muted-foreground">RVA-werkzoekenden</dt>
+                  <dt className="text-muted-foreground">{hoveredMetric.label}</dt>
                   <dd className="text-right font-semibold tabular-nums">
-                    {unemployment ? formatValue(unemployment, getValue(hovered.id, "unemployment")) : "–"}
+                    {hoveredMetricValue === undefined ? "–" : `${formatValue(hoveredMetric, hoveredMetricValue)} ${hoveredMetric.unit}`}
                   </dd>
                 </>
               )}
@@ -674,24 +665,7 @@ export function BelgiumMap({
                   <dd className="text-right font-semibold tabular-nums">{getTransitStopCount(hovered.id)}</dd>
                 </>
               )}
-              {show("income") && (
-                <>
-                  <dt className="text-muted-foreground">Welvaartsindex (2024)</dt>
-                  <dd className="text-right font-semibold tabular-nums">{income ? formatValue(income, getValue(hovered.id, "income")) : "–"}</dd>
-                </>
-              )}
-              {show("employmentRate") && (
-                <>
-                  <dt className="text-muted-foreground">Werkgelegenheidsgraad 20-64 (2021)</dt>
-                  <dd className="text-right font-semibold tabular-nums">{employmentRate ? `${formatValue(employmentRate, getValue(hovered.id, "employmentRate"))}%` : "–"}</dd>
-                </>
-              )}
-              {show("censusUnemploymentRate") && (
-                <>
-                  <dt className="text-muted-foreground">Werkloosheidsgraad 15-64 (2021)</dt>
-                  <dd className="text-right font-semibold tabular-nums">{censusUnemploymentRate ? `${formatValue(censusUnemploymentRate, getValue(hovered.id, "censusUnemploymentRate"))}%` : "–"}</dd>
-                </>
-              )}
+
               {(show("elections") || show("electionsEuropean") || show("electionsRegional")) && hoveredLeading && (
                 <>
                   <dt className="text-muted-foreground">Grootste lijst</dt>
