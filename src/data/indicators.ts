@@ -405,17 +405,6 @@ const INDICATORS: Indicator[] = [
   },
 ];
 
-const DERIVED_METRICS: Metric[] = [];
-  {
-    id: "leadingListShare",
-    label: "Aandeel grootste lijst",
-    shortLabel: "Grootste lijst",
-    unit: "%",
-    decimals: 1,
-    description: "Aandeel van de geldige stemmen voor de grootste lijst bij de Kamerverkiezingen van 2024.",
-    proposedSource: "elections",
-  },
-];
 
 function buildSeries(m: Municipality, id: IndicatorId): SeriesPoint[] {
   if (id === "leadingListShare") {
