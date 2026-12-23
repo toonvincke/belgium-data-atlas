@@ -18,7 +18,7 @@ const report = indicators.map((indicator) => {
     flags.push("invalid_or_unsorted_reference_years");
   }
   if (!isRealIndicator(indicator.id)) flags.push("not_marked_as_real_indicator");
-  const explicitDenominator = /(van de totale bevolking|gedeeld door de totale bevolking|de noemer is het totaal|van alle kadastrale woongelegenheden|in de totale conventionele woningvoorraad)/i.test(indicator.description);
+  const explicitDenominator = /(van de totale bevolking|gedeeld door de totale bevolking|de noemer is het totaal|van alle huishoudens|van alle werkenden met werkplaats in de gemeente|van alle kadastrale woongelegenheden|in de totale conventionele woningvoorraad)/i.test(indicator.description);
   if (indicator.unit.includes("%") && !explicitDenominator) {
     flags.push("percentage_denominator_needs_manual_review");
   }

@@ -120,7 +120,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Woont en werkt lokaal",
     unit: "%",
     decimals: 1,
-    description: "Aandeel van de personen met werkplaats in de gemeente dat ook in die gemeente woont. Statbel Census 2021; eenmalige momentopname.",
+    description: "Aandeel van alle werkenden met werkplaats in de gemeente dat ook in die gemeente woont (lokale werkenden gedeeld door alle werkenden met werkplaats in de gemeente). Statbel Census 2021; eenmalige momentopname.",
     proposedSource: "statbel",
   },
   {
@@ -381,7 +381,7 @@ const INDICATORS: Indicator[] = [
     shortLabel: "Zonder wagen",
     unit: "%",
     decimals: 1,
-    description: "Aandeel huishoudens zonder aan het huishouden gekoppelde wagen, 2017–2025. Statbel DataLab-experimentele koppeling van Rijksregister, DIV en Belcotax; sommige salariswagens ontbreken, waardoor het autobezit licht onderschat kan zijn.",
+    description: "Aandeel van alle huishoudens in de gemeente zonder aan het huishouden gekoppelde wagen, 2017–2025 (huishoudens zonder gekoppelde wagen gedeeld door alle huishoudens). Statbel DataLab-experimentele koppeling van Rijksregister, DIV en Belcotax; sommige salariswagens ontbreken, waardoor het autobezit licht onderschat kan zijn.",
     proposedSource: "statbel",
   },
   {
