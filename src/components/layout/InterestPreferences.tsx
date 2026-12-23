@@ -60,7 +60,7 @@ export function InterestPreferences() {
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Waar ben je in geïnteresseerd?</DialogTitle>
-            <DialogDescription>Kies de thema's die je wilt volgen. Belgium Insight zet relevante kaartlagen en statistieken dan bovenaan. Je kunt je keuze later aanpassen.</DialogDescription>
+            <DialogDescription>Kies de thema's die je wilt volgen. Je eerste gekozen thema bepaalt de startfocus; de andere thema's blijven altijd beschikbaar. Je kunt je keuze later aanpassen.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 sm:grid-cols-2">
             {THEMES.map((theme) => (

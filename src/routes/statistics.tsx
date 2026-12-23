@@ -126,7 +126,7 @@ function StatisticsPage() {
     const applyPreferred = () => {
       const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
       const hasStatistics = preferred && getIndicators().some((item) => getThemeForMetric(item.id) === preferred);
-      if (hasStatistics || !preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: hasStatistics ? preferred : undefined }), replace: true, resetScroll: false });
+      if (hasStatistics || !preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: hasStatistics ? preferred : "all" }), replace: true, resetScroll: false });
     };
     if (!search.theme) applyPreferred();
     window.addEventListener("belgium-insight:preferences-updated", applyPreferred);
@@ -143,7 +143,7 @@ function StatisticsPage() {
     const nextIndicator = matches.some((item) => item.id === search.ind) ? search.ind : matches[0]?.id;
     navigate({
       to: ".",
-      search: (prev) => ({ ...prev, theme: theme?.id, q: query || undefined, ind: nextIndicator, from: undefined, to: undefined }),
+      search: (prev) => ({ ...prev, theme: theme?.id ?? "all", q: query || undefined, ind: nextIndicator, from: undefined, to: undefined }),
       replace: true,
       resetScroll: false,
     });
