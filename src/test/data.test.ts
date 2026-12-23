@@ -104,6 +104,7 @@ describe("Belgium Insight data modules", () => {
         else if (ind.id === "carsPer1000") expect(expectedYears).toEqual([...VEHICLE_FLEET_YEARS]);
         else if (ind.id === "householdsWithoutCarPct" || ind.id === "carsPerHousehold") expect(expectedYears).toEqual(Array.from({ length: 9 }, (_, index) => 2017 + index));
         else if (ind.id === "netCommutingBalance" || ind.id === "localWorkplaceShare") expect(expectedYears).toEqual([2021]);
+        else if (ind.id === "leadingListShare") expect(expectedYears).toEqual([2024]);
         else expect(expectedYears).toEqual([...YEARS]);
       }
     }
