@@ -16,6 +16,7 @@ on:
       - "scripts/smoke_test_production.py"
       - ".github/workflows/integrated-statistics-audit.yml"
       - "src/data/datasets.ts"
+      - "src/**"
       - "docs/INTEGRATED_STATISTICS_AUDIT.md"
   workflow_dispatch:
 
