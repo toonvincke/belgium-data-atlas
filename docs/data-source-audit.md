@@ -274,3 +274,11 @@ The indicator metadata audit covered 32 unique indicators. All have labels, unit
 - Interpretation: this is an administrative cadastral classification, not satellite-derived land cover or a direct building-footprint measure. Do not mix it with the separate cadastral-income workbook.
 - Reuse: Statbel Open Data terms permit free commercial and non-commercial reuse with attribution and notice of modifications.
 - Presentation: municipality profile context and province/region/Belgium comparisons; no new map layer. German-speaking Community totals are derived transparently from its nine municipalities.
+
+
+## Source URL audit exceptions — 23 December 2026
+
+The refreshed automated audit checked 42 distinct source URLs across 43 catalogue records. It verified 30 source pages and 10 direct files, and identified two items requiring manual interpretation:
+
+- **Statbel cadastral land-area workbook** (`statbel-cadastral-land-area`): the generic audit user agent received HTTP 200 with a human-verification HTML page instead of the XLSX. The production importer uses `Belgium-Data-Atlas-Statbel-Importer/1.0`; the audit now uses that same importer user agent for this dataset so it can validate the actual XLSX signature rather than misclassifying the CAPTCHA response.
+- **Federal Police Safety Monitor 2024** (`federal-police-safety-monitor-2024`): the official page returned HTTP 403 and an explicit scheduled-maintenance notice in Dutch, French, English and German. The URL remains the official source and the dataset is already imported; this is a temporary publisher availability limitation, not evidence that the source has been withdrawn. Recheck after the maintenance window.
