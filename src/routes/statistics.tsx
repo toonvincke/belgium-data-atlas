@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Plus, X } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
 import { z } from "zod";
@@ -15,10 +16,16 @@ import { Sparkline } from "@/components/common/Sparkline";
 import { Panel, SectionLabel } from "@/components/common/Panel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import {
   clamp,
   formatValue,
   getIndicator,
+  getTheme,
+  getThemes,
+  getThemeForMetric,
+  getFirstPreferredTheme,
+  THEME_PREFERENCES_STORAGE_KEY,
   getIndicatorYears,
   getIndicators,
   isRealIndicator,
@@ -74,6 +81,8 @@ const searchSchema = z.object({
   from: z.number().optional(),
   to: z.number().optional(),
   cmp: z.array(z.string()).optional(),
+  theme: z.string().optional(),
+  q: z.string().optional(),
 });
 
 export const Route = createFileRoute("/statistics")({
@@ -102,7 +111,77 @@ function StatisticsPage() {
   const navigate = Route.useNavigate();
 
   const indicators = getIndicators();
-  const indicator = getIndicator(search.ind) ?? indicators[1] ?? indicators[0];
+  const selectedTheme = getTheme(search.theme);
+  const filterQuery = (search.q ?? "").trim().toLocaleLowerCase("nl-BE");
+  const filteredIndicators = indicators.filter((item) =>
+    (!selectedTheme || getThemeForMetric(item.id) === selectedTheme.id) &&
+    (!filterQuery || `${item.label} ${item.description}`.toLocaleLowerCase("nl-BE").includes(filterQuery)),
+  );
+  const defaultIndicator = indicators[1] ?? indicators[0];
+  const indicator = filteredIndicators.find((item) => item.id === search.ind)
+    ?? filteredIndicators.find((item) => item.id === defaultIndicator?.id)
+    ?? filteredIndicators[0];
+
+  useEffect(() => {
+    if (search.theme) return;
+    const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
+    if (preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: preferred }), replace: true, resetScroll: false });
+  }, [search.theme, navigate]);
+
+  const applyFilters = (themeId?: string, query = "") => {
+    const theme = getTheme(themeId);
+    const normalized = query.trim().toLocaleLowerCase("nl-BE");
+    const matches = indicators.filter((item) =>
+      (!theme || getThemeForMetric(item.id) === theme.id) &&
+      (!normalized || `${item.label} ${item.description}`.toLocaleLowerCase("nl-BE").includes(normalized)),
+    );
+    const nextIndicator = matches.some((item) => item.id === search.ind) ? search.ind : matches[0]?.id;
+    navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, theme: theme?.id, q: query || undefined, ind: nextIndicator, from: undefined, to: undefined }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
+
+  const filterBar = (
+    <div className="flex flex-col gap-3">
+      <div className="relative max-w-xl">
+        <Input
+          type="search"
+          value={search.q ?? ""}
+          onChange={(event) => applyFilters(selectedTheme?.id, event.target.value)}
+          placeholder="Zoek een statistiek, bijvoorbeeld inkomen of migratie"
+          aria-label="Zoek statistieken"
+          className="h-9 bg-card text-sm"
+        />
+      </div>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter statistieken op thema">
+        <Chip active={!selectedTheme} onClick={() => applyFilters(undefined, "")}>Alle thema's</Chip>
+        {getThemes().filter((theme) => indicators.some((item) => getThemeForMetric(item.id) === theme.id)).map((theme) => (
+          <Chip key={theme.id} active={selectedTheme?.id === theme.id} onClick={() => applyFilters(theme.id, "")}>
+            {theme.label}
+          </Chip>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {filteredIndicators.length} van {indicators.length} statistieken{selectedTheme ? ` · ${selectedTheme.label}` : ""}
+      </p>
+    </div>
+  );
+
+  if (!indicator) {
+    return (
+      <div className="flex w-full flex-col">
+        <PageHeader eyebrow="02 — Statistieken" title="Vergelijken, helder en precies." description="Zoek en filter officiële Belgische statistieken per thema." />
+        <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
+          {filterBar}
+          <Panel><p className="text-sm text-muted-foreground">Geen statistieken gevonden. Pas je zoekterm of themakeuze aan.</p></Panel>
+        </div>
+      </div>
+    );
+  }
+
   const availableYears = indicator ? getIndicatorYears(indicator.id) : [2024];
   const minYear = availableYears[0] ?? 2024;
   const maxYear = availableYears[availableYears.length - 1] ?? 2024;
@@ -157,8 +236,6 @@ function StatisticsPage() {
   const setCompared = (ids: string[]) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, cmp: ids }), replace: true, resetScroll: false });
 
-  if (!indicator) return null;
-
   const colorOf = (id: string) => SERIES_COLORS[comparedIds.indexOf(id)] ?? "var(--subtle)";
   const fmt = (v: number | undefined) => formatValue(indicator, v);
   const dataBadge = <SourceTag source={indicator.proposedSource} status="actual" />;
@@ -189,6 +266,8 @@ function StatisticsPage() {
       />
       <div className="flex flex-col gap-5 p-4 md:p-6 lg:px-8">
 
+      {filterBar}
+
       <Panel bodyClassName="grid gap-4 md:grid-cols-[14rem_auto_minmax(0,1fr)]">
         <div>
           <SectionLabel className="mb-1.5">Indicator</SectionLabel>
@@ -200,7 +279,7 @@ function StatisticsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {indicators.map((i) => (
+              {filteredIndicators.map((i) => (
                 <SelectItem key={i.id} value={i.id}>
                   {i.label}
                 </SelectItem>

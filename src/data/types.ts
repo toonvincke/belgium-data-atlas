@@ -7,6 +7,8 @@
 
 export type Region = "Vlaanderen" | "Wallonië" | "Brussel";
 
+export type ThemeId = "demography" | "migration" | "politics" | "economy" | "work" | "housing" | "mobility" | "education" | "safety" | "environment";
+
 export interface Municipality {
   /** NIS code of the municipality. */
   id: string;
@@ -47,7 +49,7 @@ export interface SeriesPoint {
   value: number;
 }
 
-export type LayerId = "municipalities" | "population" | "density" | "medianAge" | "income" | "unemployment" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
+export type LayerId = IndicatorId | "municipalities" | "rail" | "elections" | "electionsEuropean" | "electionsRegional" | "transitStops";
 
 export interface MapLayer {
   id: LayerId;
@@ -56,6 +58,8 @@ export interface MapLayer {
   kind: "fill" | "overlay";
   description: string;
   proposedSource: SourceId;
+  themeId?: ThemeId;
+  indicatorId?: IndicatorId;
 }
 
 /** A main theme in the layer list; `layers` empty means the entry is a single layer on its own. */

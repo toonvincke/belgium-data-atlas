@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { z } from "zod";
 
 import { BelgiumMap } from "@/components/explore/BelgiumMap";
@@ -10,6 +10,8 @@ import {
   DEFAULT_LAYERS,
   filterMunicipalities,
   getFillLayer,
+  getFirstPreferredTheme,
+  THEME_PREFERENCES_STORAGE_KEY,
   getMunicipality,
   getProvinces,
   getRegion,
@@ -26,6 +28,7 @@ const searchSchema = z.object({
   region: z.string().optional(),
   prov: z.string().optional(),
   panel: z.string().optional(),
+  theme: z.string().optional(),
 });
 
 export const Route = createFileRoute("/")({
@@ -53,6 +56,12 @@ export const Route = createFileRoute("/")({
 function ExplorePage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+
+  useEffect(() => {
+    if (search.theme) return;
+    const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
+    if (preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: preferred }), replace: true, resetScroll: false });
+  }, [search.theme, navigate]);
 
   const selectedId = getMunicipality(search.m)?.id;
   const activeLayers: LayerId[] = search.layers ? search.layers.filter(isLayerId) : DEFAULT_LAYERS;
@@ -109,6 +118,7 @@ function ExplorePage() {
             region={region}
             province={province}
             onFilter={setFilter}
+            preferredTheme={search.theme}
           />
         </div>
         <div className="order-1 h-[60vh] min-h-96 bg-background p-3 sm:p-4 lg:order-2 lg:h-auto lg:min-h-0">
