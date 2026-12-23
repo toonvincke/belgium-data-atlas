@@ -31,6 +31,7 @@ IMPORTER_USER_AGENTS = {
     "statbel-building-permits": "Belgium-Data-Atlas-Statbel-Importer/1.0",
     "statbel-census-housing": "Belgium-Data-Atlas-Statbel-Importer/1.0",
     "statbel-cadastral-building-stock": "Belgium-Data-Atlas-Statbel-Importer/1.0",
+    "statbel-cadastral-land-area": "Belgium-Data-Atlas-Statbel-Importer/1.0",
     "statbel-real-estate-prices": "Belgium-Data-Atlas-Statbel-Importer/1.0",
 }
 FILE_EXTENSIONS = {".xlsx", ".xlsm", ".xls", ".pdf", ".zip", ".csv", ".txt", ".json", ".xml", ".geojson"}
