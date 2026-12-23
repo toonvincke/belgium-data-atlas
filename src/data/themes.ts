@@ -1,4 +1,4 @@
-import type { MetricId } from "./types";
+import type { MetricId, ThemeId } from "./types";
 
 export const THEMES = [
   { id: "demography", label: "Bevolking & demografie", description: "Bevolkingsomvang, leeftijdsopbouw en bevolkingsspreiding." },
@@ -13,7 +13,6 @@ export const THEMES = [
   { id: "environment", label: "Milieu & landbouw", description: "Leefomgeving, klimaat, ruimtegebruik en landbouw." },
 ] as const;
 
-export type ThemeId = (typeof THEMES)[number]["id"];
 export const THEME_PREFERENCES_STORAGE_KEY = "belgium-insight:theme-preferences:v1";
 
 const INDICATOR_THEMES = {
