@@ -123,9 +123,14 @@ function StatisticsPage() {
     ?? filteredIndicators[0];
 
   useEffect(() => {
-    if (search.theme) return;
-    const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
-    if (preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: preferred }), replace: true, resetScroll: false });
+    const applyPreferred = () => {
+      const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
+      const hasStatistics = preferred && getIndicators().some((item) => getThemeForMetric(item.id) === preferred);
+      if (hasStatistics || !preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: hasStatistics ? preferred : undefined }), replace: true, resetScroll: false });
+    };
+    if (!search.theme) applyPreferred();
+    window.addEventListener("belgium-insight:preferences-updated", applyPreferred);
+    return () => window.removeEventListener("belgium-insight:preferences-updated", applyPreferred);
   }, [search.theme, navigate]);
 
   const applyFilters = (themeId?: string, query = "") => {

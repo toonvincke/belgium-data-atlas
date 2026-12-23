@@ -58,9 +58,13 @@ function ExplorePage() {
   const navigate = Route.useNavigate();
 
   useEffect(() => {
-    if (search.theme) return;
-    const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
-    if (preferred) navigate({ to: ".", search: (prev) => ({ ...prev, theme: preferred }), replace: true, resetScroll: false });
+    const applyPreferred = () => {
+      const preferred = getFirstPreferredTheme(window.localStorage.getItem(THEME_PREFERENCES_STORAGE_KEY));
+      navigate({ to: ".", search: (prev) => ({ ...prev, theme: preferred }), replace: true, resetScroll: false });
+    };
+    if (!search.theme) applyPreferred();
+    window.addEventListener("belgium-insight:preferences-updated", applyPreferred);
+    return () => window.removeEventListener("belgium-insight:preferences-updated", applyPreferred);
   }, [search.theme, navigate]);
 
   const selectedId = getMunicipality(search.m)?.id;

@@ -37,6 +37,7 @@ export function InterestPreferences() {
 
   const persist = (themeIds: ThemeId[]) => {
     window.localStorage.setItem(THEME_PREFERENCES_STORAGE_KEY, JSON.stringify({ themeIds, completed: true }));
+    window.dispatchEvent(new CustomEvent("belgium-insight:preferences-updated"));
     setSelected(themeIds);
     setCompleted(true);
     setOpen(false);
