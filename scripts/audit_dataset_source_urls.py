@@ -311,6 +311,7 @@ async def main():
         "distinctSourceUrls": report["distinctSourceUrls"],
         "statusCounts": report["statusCounts"],
         "manualReviewCount": len(report["manualReviewRequired"]),
+        "manualReviewItems": report["manualReviewRequired"],
         "report": str(target),
     }, indent=2))
 
