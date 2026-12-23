@@ -66,7 +66,9 @@ describe("Statbel age composition", () => {
 
   it("does not add or remove any map layers for profile-only age statistics", () => {
     expect(getLayers().map((layer) => layer.id)).toEqual([
-      "municipalities","population","density","medianAge","income","unemployment","rail","transitStops","elections","electionsEuropean","electionsRegional",
+      "municipalities", "population", "density", "medianAge", "income", "adiPovertyRisk", "activeVatEnterprises",
+      "unemployment", "netCommutingBalance", "localWorkplaceShare", "dwellingStock", "apartmentShare",
+      "carsPer1000", "householdsWithoutCarPct", "rail", "transitStops", "elections", "electionsEuropean", "electionsRegional",
     ]);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getIndicators } from "./indicators";
-import { getLayerGroups, getLayers } from "./layers";
+import { getLayerGroups, getLayerRows, getLayers } from "./layers";
 import { getThemeForMetric, getThemes } from "./themes";
 
 describe("shared theme taxonomy", () => {
@@ -14,6 +14,15 @@ describe("shared theme taxonomy", () => {
     const themes = new Set(getThemes().map((theme) => theme.id));
     for (const layer of getLayers()) if (layer.themeId) expect(themes.has(layer.themeId)).toBe(true);
     expect(getLayerGroups().map((group) => group.id)).toEqual(getThemes().map((theme) => theme.id));
+  });
+
+  it("only exposes choropleths with useful municipal data coverage", () => {
+    for (const layer of getLayers().filter((item) => item.indicatorId)) {
+      const rows = getLayerRows(layer.id);
+      expect(rows).toHaveLength(565);
+      const available = rows.filter((row) => row.value !== "–").length;
+      expect(available / rows.length, layer.id).toBeGreaterThanOrEqual(0.9);
+    }
   });
 
   it("places each themed map layer in exactly one group", () => {

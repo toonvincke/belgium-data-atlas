@@ -102,8 +102,9 @@ describe("Statbel fiscal-income geographic aggregates", () => {
 
   it("does not add or remove any map layers", () => {
     expect(getLayers().map((layer) => layer.id)).toEqual([
-      "municipalities", "population", "density", "medianAge", "income", "unemployment",
-      "rail", "transitStops", "elections", "electionsEuropean", "electionsRegional",
+      "municipalities", "population", "density", "medianAge", "income", "adiPovertyRisk", "activeVatEnterprises",
+      "unemployment", "netCommutingBalance", "localWorkplaceShare", "dwellingStock", "apartmentShare",
+      "carsPer1000", "householdsWithoutCarPct", "rail", "transitStops", "elections", "electionsEuropean", "electionsRegional",
     ]);
   });
 });
